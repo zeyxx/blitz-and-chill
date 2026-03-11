@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import type { Square } from "chess.js";
 import type {
   MoveData,
   MoveRecord,
@@ -87,7 +88,7 @@ export class ChessEngine {
   /** Get all legal moves for a given square. */
   getLegalMovesForSquare(square: string): string[] {
     return this.chess
-      .moves({ square: square as never, verbose: true })
+      .moves({ square: square as Square, verbose: true })
       .map((m) => m.to);
   }
 
