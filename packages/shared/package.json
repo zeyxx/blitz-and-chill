@@ -1,0 +1,21 @@
+{
+  "name": "@blitzchill/shared",
+  "private": true,
+  "version": "0.0.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types/index.ts",
+    "./validation": "./src/validation/index.ts",
+    "./constants": "./src/constants/index.ts"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@blitzchill/tsconfig": "*",
+    "typescript": "^5.7.0"
+  }
+}
