@@ -7,12 +7,14 @@ import type { MoveData } from "@blitzchill/shared";
 
 export function useChessGame() {
   const engineRef = useRef<ChessEngine>(new ChessEngine());
-  const store = useGameStore();
+
+  const updateFromEngine = useGameStore((s) => s.updateFromEngine);
+  const resetGame = useGameStore((s) => s.resetGame);
 
   const syncState = useCallback(() => {
     const state = engineRef.current.getState();
-    store.updateFromEngine(state);
-  }, [store]);
+    updateFromEngine(state);
+  }, [updateFromEngine]);
 
   const makeMove = useCallback(
     (move: MoveData): boolean => {
@@ -46,22 +48,22 @@ export function useChessGame() {
   const newGame = useCallback(
     (fen?: string) => {
       engineRef.current = new ChessEngine(fen);
-      store.resetGame();
+      resetGame();
       syncState();
     },
-    [store, syncState]
+    [resetGame, syncState]
   );
 
   const resign = useCallback(
     (color: "w" | "b") => {
-      store.updateFromEngine({
+      updateFromEngine({
         ...engineRef.current.getState(),
         isGameOver: true,
         result: color === "w" ? "black_win" : "white_win",
         endReason: "resignation",
       });
     },
-    [store]
+    [updateFromEngine]
   );
 
   return {
