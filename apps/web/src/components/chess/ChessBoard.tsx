@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { Chessboard } from "react-chessboard";
 import { useGameStore } from "@/stores/game-store";
 import type { MoveData } from "@blitzchill/shared";
@@ -26,6 +26,36 @@ export default function ChessBoard({
   const setSelectedSquare = useGameStore((s) => s.setSelectedSquare);
 
   const [legalTargets, setLegalTargets] = useState<string[]>([]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [boardSize, setBoardSize] = useState<number>(0);
+
+  // Responsive board sizing via ResizeObserver
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let timeoutId: ReturnType<typeof setTimeout>;
+    const observer = new ResizeObserver((entries) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        const entry = entries[0];
+        if (entry) {
+          const { width, height } = entry.contentRect;
+          setBoardSize(Math.floor(Math.min(width, height)));
+        }
+      }, 100);
+    });
+
+    observer.observe(el);
+    // Initial measurement
+    const { width, height } = el.getBoundingClientRect();
+    setBoardSize(Math.floor(Math.min(width, height)));
+
+    return () => {
+      clearTimeout(timeoutId);
+      observer.disconnect();
+    };
+  }, []);
 
   // Find king square for check highlight
   const kingInCheck = useMemo(() => {
@@ -162,26 +192,31 @@ export default function ChessBoard({
   );
 
   return (
-    <div className="w-full max-w-[min(100vw,80vh)] aspect-square mx-auto touch-none">
-      <Chessboard
-        options={{
-          id: "blitzchill-board",
-          position: fen,
-          boardOrientation,
-          onPieceDrop: handlePieceDrop,
-          onSquareClick: handleSquareClick,
-          onPieceDrag: handlePieceDrag,
-          squareStyles,
-          boardStyle: {
-            borderRadius: "4px",
-            boxShadow: "0 4px 24px rgba(0, 0, 0, 0.3)",
-          },
-          darkSquareStyle: { backgroundColor: "#779952" },
-          lightSquareStyle: { backgroundColor: "#edeed1" },
-          animationDurationInMs: 150,
-          allowDragging: !disabled && !isGameOver,
-        }}
-      />
+    <div
+      ref={containerRef}
+      className="w-full max-w-[min(100vw,80vh)] aspect-square mx-auto touch-none"
+    >
+      {boardSize > 0 && (
+        <Chessboard
+          options={{
+            id: "blitzchill-board",
+            position: fen,
+            boardOrientation,
+            onPieceDrop: handlePieceDrop,
+            onSquareClick: handleSquareClick,
+            onPieceDrag: handlePieceDrag,
+            squareStyles,
+            boardStyle: {
+              borderRadius: "4px",
+              boxShadow: "0 4px 24px rgba(0, 0, 0, 0.3)",
+            },
+            darkSquareStyle: { backgroundColor: "var(--chess-dark, #779952)" },
+            lightSquareStyle: { backgroundColor: "var(--chess-light, #edeed1)" },
+            animationDurationInMs: 150,
+            allowDragging: !disabled && !isGameOver,
+          }}
+        />
+      )}
     </div>
   );
 }
