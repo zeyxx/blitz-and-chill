@@ -1,12 +1,30 @@
 "use client";
 
 import { useRef, useEffect, useCallback } from "react";
+import { Chess } from "chess.js";
 import { StockfishManager } from "@/lib/chess/stockfish-manager";
 import { useGameStore } from "@/stores/game-store";
 import type { MoveData } from "@blitzchill/shared";
 
 interface UseStockfishOptions {
   makeMove: (move: MoveData) => boolean;
+}
+
+/** Pick a random legal move as fallback when Stockfish is unavailable. */
+function getRandomMove(fen: string): MoveData | null {
+  try {
+    const chess = new Chess(fen);
+    const moves = chess.moves({ verbose: true });
+    if (moves.length === 0) return null;
+    const move = moves[Math.floor(Math.random() * moves.length)]!;
+    return {
+      from: move.from,
+      to: move.to,
+      promotion: move.promotion as MoveData["promotion"],
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function useStockfish({ makeMove }: UseStockfishOptions) {
@@ -76,10 +94,15 @@ export function useStockfish({ makeMove }: UseStockfishOptions) {
         setThinking(false);
       })
       .catch((err) => {
-        if (!cancelled) {
-          console.error("Stockfish error:", err);
-          setThinking(false);
+        if (cancelled) return;
+        console.error("Stockfish error, falling back to random move:", err);
+
+        // Fallback: play a random legal move
+        const randomMove = getRandomMove(fen);
+        if (randomMove) {
+          makeMove(randomMove);
         }
+        setThinking(false);
       });
 
     return () => {

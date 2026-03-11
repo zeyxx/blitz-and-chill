@@ -30,7 +30,16 @@ export class StockfishManager {
   private worker: Worker | null = null;
   private isReady = false;
   private pendingResolve: MessageHandler | null = null;
+  private pendingReject: ((err: Error) => void) | null = null;
   private level: number = 3;
+  private timeoutMs: number = 15_000;
+  private timeoutId: ReturnType<typeof setTimeout> | null = null;
+  private _isDegraded = false;
+
+  /** Whether Stockfish has entered a degraded state (WASM crash, timeout, etc.) */
+  get isDegraded(): boolean {
+    return this._isDegraded;
+  }
 
   /** Initialize the Stockfish Web Worker. */
   async init(): Promise<void> {
@@ -50,15 +59,21 @@ export class StockfishManager {
 
           // Parse bestmove response
           if (line.startsWith("bestmove")) {
+            if (this.timeoutId) {
+              clearTimeout(this.timeoutId);
+              this.timeoutId = null;
+            }
             const bestMove = line.split(" ")[1];
             if (bestMove && this.pendingResolve) {
               this.pendingResolve(bestMove);
               this.pendingResolve = null;
+              this.pendingReject = null;
             }
           }
         };
 
         this.worker.onerror = (err) => {
+          this._isDegraded = true;
           reject(new Error(`Stockfish worker error: ${err.message}`));
         };
 
@@ -81,7 +96,7 @@ export class StockfishManager {
     this.send(`setoption name Skill Level value ${config.skillLevel}`);
   }
 
-  /** Get the best move for the current position. */
+  /** Get the best move for the current position. Rejects after timeoutMs. */
   async getBestMove(fen: string): Promise<string> {
     if (!this.worker || !this.isReady) {
       throw new Error("Stockfish not initialized. Call init() first.");
@@ -89,8 +104,18 @@ export class StockfishManager {
 
     const config = LEVEL_CONFIGS[this.level]!;
 
-    return new Promise<string>((resolve) => {
+    return new Promise<string>((resolve, reject) => {
       this.pendingResolve = resolve;
+      this.pendingReject = reject;
+
+      this.timeoutId = setTimeout(() => {
+        this._isDegraded = true;
+        this.pendingResolve = null;
+        this.pendingReject = null;
+        this.send("stop");
+        reject(new Error("Stockfish timed out"));
+      }, this.timeoutMs);
+
       this.send(`position fen ${fen}`);
       this.send(`go depth ${config.depth} movetime ${config.moveTime}`);
     });
@@ -103,10 +128,15 @@ export class StockfishManager {
 
   /** Clean up the worker. */
   destroy(): void {
+    if (this.timeoutId) {
+      clearTimeout(this.timeoutId);
+      this.timeoutId = null;
+    }
     this.stop();
     this.worker?.terminate();
     this.worker = null;
     this.isReady = false;
     this.pendingResolve = null;
+    this.pendingReject = null;
   }
 }
