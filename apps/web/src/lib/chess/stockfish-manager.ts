@@ -1,0 +1,112 @@
+/**
+ * High-level API for Stockfish WASM engine.
+ * Runs in a Web Worker to avoid blocking the UI thread.
+ * Uses single-threaded lite build (~7MB) to avoid COOP/COEP conflicts with OAuth.
+ */
+
+type MessageHandler = (bestMove: string) => void;
+
+interface SkillConfig {
+  skillLevel: number;
+  depth: number;
+  moveTime: number; // ms
+}
+
+// 10 difficulty levels mapped to Stockfish UCI parameters
+const LEVEL_CONFIGS: Record<number, SkillConfig> = {
+  1:  { skillLevel: 0,  depth: 1,  moveTime: 100 },
+  2:  { skillLevel: 2,  depth: 2,  moveTime: 200 },
+  3:  { skillLevel: 4,  depth: 4,  moveTime: 300 },
+  4:  { skillLevel: 6,  depth: 6,  moveTime: 500 },
+  5:  { skillLevel: 8,  depth: 8,  moveTime: 800 },
+  6:  { skillLevel: 10, depth: 10, moveTime: 1000 },
+  7:  { skillLevel: 13, depth: 12, moveTime: 1500 },
+  8:  { skillLevel: 16, depth: 14, moveTime: 2000 },
+  9:  { skillLevel: 18, depth: 16, moveTime: 3000 },
+  10: { skillLevel: 20, depth: 20, moveTime: 5000 },
+};
+
+export class StockfishManager {
+  private worker: Worker | null = null;
+  private isReady = false;
+  private pendingResolve: MessageHandler | null = null;
+  private level: number = 3;
+
+  /** Initialize the Stockfish Web Worker. */
+  async init(): Promise<void> {
+    if (this.worker) return;
+
+    return new Promise<void>((resolve, reject) => {
+      try {
+        this.worker = new Worker("/stockfish/stockfish.js");
+
+        this.worker.onmessage = (e: MessageEvent<string>) => {
+          const line = typeof e.data === "string" ? e.data : String(e.data);
+
+          if (line === "uciok") {
+            this.isReady = true;
+            resolve();
+          }
+
+          // Parse bestmove response
+          if (line.startsWith("bestmove")) {
+            const bestMove = line.split(" ")[1];
+            if (bestMove && this.pendingResolve) {
+              this.pendingResolve(bestMove);
+              this.pendingResolve = null;
+            }
+          }
+        };
+
+        this.worker.onerror = (err) => {
+          reject(new Error(`Stockfish worker error: ${err.message}`));
+        };
+
+        this.send("uci");
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  /** Send a UCI command to Stockfish. */
+  private send(command: string): void {
+    this.worker?.postMessage(command);
+  }
+
+  /** Set the difficulty level (1-10). */
+  setLevel(level: number): void {
+    this.level = Math.max(1, Math.min(10, level));
+    const config = LEVEL_CONFIGS[this.level]!;
+    this.send(`setoption name Skill Level value ${config.skillLevel}`);
+  }
+
+  /** Get the best move for the current position. */
+  async getBestMove(fen: string): Promise<string> {
+    if (!this.worker || !this.isReady) {
+      throw new Error("Stockfish not initialized. Call init() first.");
+    }
+
+    const config = LEVEL_CONFIGS[this.level]!;
+
+    return new Promise<string>((resolve) => {
+      this.pendingResolve = resolve;
+      this.send(`position fen ${fen}`);
+      this.send(`go depth ${config.depth} movetime ${config.moveTime}`);
+    });
+  }
+
+  /** Stop any ongoing search. */
+  stop(): void {
+    this.send("stop");
+  }
+
+  /** Clean up the worker. */
+  destroy(): void {
+    this.stop();
+    this.worker?.terminate();
+    this.worker = null;
+    this.isReady = false;
+    this.pendingResolve = null;
+  }
+}
