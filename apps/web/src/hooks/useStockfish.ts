@@ -8,6 +8,7 @@ import type { MoveData } from "@blitzchill/shared";
 
 interface UseStockfishOptions {
   makeMove: (move: MoveData) => boolean;
+  enabled?: boolean;
 }
 
 /** Pick a random legal move as fallback when Stockfish is unavailable. */
@@ -27,7 +28,7 @@ function getRandomMove(fen: string): MoveData | null {
   }
 }
 
-export function useStockfish({ makeMove }: UseStockfishOptions) {
+export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) {
   const sfRef = useRef<StockfishManager | null>(null);
   const isInitialized = useRef(false);
 
@@ -71,6 +72,7 @@ export function useStockfish({ makeMove }: UseStockfishOptions) {
 
   // Trigger Stockfish when it's the AI's turn
   useEffect(() => {
+    if (!enabled) return;
     if (mode !== "solo") return;
     if (isGameOver) return;
     if (turn === playerColor) return; // Player's turn
@@ -110,7 +112,7 @@ export function useStockfish({ makeMove }: UseStockfishOptions) {
       sf.stop();
       setThinking(false);
     };
-  }, [fen, turn, playerColor, isGameOver, mode, makeMove, setThinking]);
+  }, [fen, turn, playerColor, isGameOver, mode, makeMove, setThinking, enabled]);
 
   const stopThinking = useCallback(() => {
     sfRef.current?.stop();

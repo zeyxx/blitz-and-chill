@@ -88,8 +88,8 @@ export default function SoloPage() {
     [pendingPromotion, makeMove]
   );
 
-  // Stockfish integration
-  useStockfish({ makeMove });
+  // Stockfish integration — only active when game is in progress
+  useStockfish({ makeMove, enabled: gameStarted });
 
   // Handle clock timeout → game over
   useEffect(() => {
@@ -209,7 +209,7 @@ export default function SoloPage() {
         <div className="flex gap-2">
           <button
             onClick={handleNewGame}
-            className="flex-1 py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-lg font-medium transition-colors text-sm"
+            className="flex-1 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors text-sm"
           >
             New Game
           </button>
@@ -223,7 +223,7 @@ export default function SoloPage() {
           <button
             onClick={handleResign}
             disabled={isGameOver}
-            className="py-2.5 px-4 bg-red-900/50 hover:bg-red-800/50 text-red-400 rounded-lg font-medium transition-colors text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+            className="py-2.5 px-4 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg font-medium transition-colors text-sm disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Resign
           </button>
