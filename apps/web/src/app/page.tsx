@@ -18,13 +18,12 @@ export default function Home() {
           >
             Play vs AI
           </Link>
-          <button
-            disabled
-            className="px-8 py-3 bg-card text-muted rounded-lg font-semibold text-lg cursor-not-allowed border border-card-border"
-            title="Coming soon"
+          <Link
+            href="/play/online"
+            className="px-8 py-3 bg-accent hover:opacity-90 text-accent-foreground rounded-lg font-semibold text-lg transition-colors"
           >
             Play Online
-          </button>
+          </Link>
         </div>
 
         <p className="text-xs text-muted pt-2">

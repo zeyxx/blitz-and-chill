@@ -11,6 +11,8 @@ interface GameSetupProps {
     difficulty: number;
     playerColor: PieceColor;
   }) => void;
+  /** Hide AI-specific options in online mode */
+  mode?: "solo" | "online";
 }
 
 const DIFFICULTY_LABELS: Record<number, string> = {
@@ -28,7 +30,7 @@ const DIFFICULTY_LABELS: Record<number, string> = {
 
 const TC_ENTRIES = Object.entries(TIME_CONTROLS);
 
-export default function GameSetup({ onStart }: GameSetupProps) {
+export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
   const [selectedTC, setSelectedTC] = useState("blitz_5_3");
   const [difficulty, setDifficulty] = useState(3);
   const [playerColor, setPlayerColor] = useState<PieceColor | "random">("w");
@@ -70,59 +72,63 @@ export default function GameSetup({ onStart }: GameSetupProps) {
         </div>
       </section>
 
-      {/* Difficulty */}
-      <section className="space-y-3">
-        <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
-          AI Difficulty
-        </h3>
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted">Level {difficulty}</span>
-            <span className="text-foreground font-medium">
-              {DIFFICULTY_LABELS[difficulty]}
-            </span>
+      {/* Difficulty (solo only) */}
+      {mode === "solo" && (
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
+            AI Difficulty
+          </h3>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted">Level {difficulty}</span>
+              <span className="text-foreground font-medium">
+                {DIFFICULTY_LABELS[difficulty]}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={10}
+              value={difficulty}
+              onChange={(e) => setDifficulty(parseInt(e.target.value, 10))}
+              className="w-full accent-accent cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-muted">
+              <span>Beginner</span>
+              <span>Maximum</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min={1}
-            max={10}
-            value={difficulty}
-            onChange={(e) => setDifficulty(parseInt(e.target.value, 10))}
-            className="w-full accent-accent cursor-pointer"
-          />
-          <div className="flex justify-between text-xs text-muted">
-            <span>Beginner</span>
-            <span>Maximum</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Player Color */}
-      <section className="space-y-3">
-        <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
-          Play as
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          {([
-            { value: "w" as const, label: "White", icon: "♔" },
-            { value: "b" as const, label: "Black", icon: "♚" },
-            { value: "random" as const, label: "Random", icon: "🎲" },
-          ]).map(({ value, label, icon }) => (
-            <button
-              key={value}
-              onClick={() => setPlayerColor(value)}
-              className={`py-3 rounded-lg text-sm font-medium transition-all border ${
-                playerColor === value
-                  ? "bg-accent text-accent-foreground border-accent"
-                  : "bg-card border-card-border text-foreground hover:border-muted"
-              }`}
-            >
-              <div className="text-2xl mb-1">{icon}</div>
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
+      {/* Player Color (solo only — online assigns colors automatically) */}
+      {mode === "solo" && (
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
+            Play as
+          </h3>
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              { value: "w" as const, label: "White", icon: "♔" },
+              { value: "b" as const, label: "Black", icon: "♚" },
+              { value: "random" as const, label: "Random", icon: "🎲" },
+            ]).map(({ value, label, icon }) => (
+              <button
+                key={value}
+                onClick={() => setPlayerColor(value)}
+                className={`py-3 rounded-lg text-sm font-medium transition-all border ${
+                  playerColor === value
+                    ? "bg-accent text-accent-foreground border-accent"
+                    : "bg-card border-card-border text-foreground hover:border-muted"
+                }`}
+              >
+                <div className="text-2xl mb-1">{icon}</div>
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Start Button */}
       <button
