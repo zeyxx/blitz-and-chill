@@ -126,11 +126,21 @@ export class StockfishManager {
     this.send("stop");
   }
 
-  /** Clean up the worker. */
+  /** Re-initialize after degraded state. */
+  async reinit(): Promise<void> {
+    this.destroy();
+    this._isDegraded = false;
+    return this.init();
+  }
+
+  /** Clean up the worker. Rejects any pending promise. */
   destroy(): void {
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
       this.timeoutId = null;
+    }
+    if (this.pendingReject) {
+      this.pendingReject(new Error("Stockfish destroyed"));
     }
     this.stop();
     this.worker?.terminate();
