@@ -70,6 +70,30 @@ describe("GameManager", () => {
       manager.removeGame(room.id);
       expect(manager.getGame(room.id)).toBeUndefined();
     });
+
+    it("cleans up socket associations on remove", () => {
+      const room = manager.createGame(makeConfig());
+      manager.associateSocket("socket-1", room.id);
+      manager.associateSocket("socket-2", room.id);
+
+      manager.removeGame(room.id);
+
+      // Socket associations should be cleaned up
+      expect(manager.getGameForSocket("socket-1")).toBeUndefined();
+      expect(manager.getGameForSocket("socket-2")).toBeUndefined();
+    });
+
+    it("does not affect sockets from other games", () => {
+      const room1 = manager.createGame(makeConfig());
+      const room2 = manager.createGame(makeConfig());
+      manager.associateSocket("socket-1", room1.id);
+      manager.associateSocket("socket-2", room2.id);
+
+      manager.removeGame(room1.id);
+
+      expect(manager.getGameForSocket("socket-1")).toBeUndefined();
+      expect(manager.getGameForSocket("socket-2")).toBe(room2);
+    });
   });
 
   describe("stats", () => {
@@ -85,6 +109,19 @@ describe("GameManager", () => {
       r1.addPlayer("s2", { id: "p2", username: "B", rating: 1500, ratingDeviation: 350 });
       expect(manager.stats.active).toBe(1);
       expect(manager.stats.waiting).toBe(0);
+    });
+  });
+
+  describe("destroy", () => {
+    it("clears all rooms and associations", () => {
+      const room = manager.createGame(makeConfig());
+      manager.associateSocket("socket-1", room.id);
+
+      manager.destroy();
+
+      expect(manager.getGame(room.id)).toBeUndefined();
+      expect(manager.getGameForSocket("socket-1")).toBeUndefined();
+      expect(manager.stats.total).toBe(0);
     });
   });
 });
