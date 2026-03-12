@@ -33,9 +33,11 @@ export class ChessEngine {
   private chess: Chess;
   private moveRecords: MoveRecord[] = [];
   private gameStartTime: number;
+  private initialFen: string;
 
   constructor(fen?: string) {
     this.chess = fen ? new Chess(fen) : new Chess();
+    this.initialFen = this.chess.fen();
     this.gameStartTime = Date.now();
   }
 
@@ -154,8 +156,8 @@ export class ChessEngine {
   private getCapturedPieces(): CapturedPieces {
     const captured: CapturedPieces = { w: [], b: [] };
 
-    // Replay moves on a fresh board to detect captures
-    const replay = new Chess();
+    // Replay moves from the initial position to detect captures
+    const replay = new Chess(this.initialFen);
     for (const record of this.moveRecords) {
       const move = replay.move({ from: record.from, to: record.to, promotion: record.san.includes("=") ? record.san.slice(-1).toLowerCase() as "q" | "r" | "b" | "n" : undefined });
       if (move.captured) {
@@ -189,6 +191,7 @@ export class ChessEngine {
   /** Reset to starting position. */
   reset(): void {
     this.chess.reset();
+    this.initialFen = this.chess.fen();
     this.moveRecords = [];
     this.gameStartTime = Date.now();
   }
