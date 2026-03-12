@@ -4,11 +4,14 @@ import type {
   ClientToServerEvents,
   ServerToClientEvents,
 } from "@blitzchill/shared";
+import { GameManager } from "./game/GameManager.js";
+import { registerGameHandlers } from "./handlers/game-handlers.js";
 
 const PORT = parseInt(process.env.PORT || "3001", 10);
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
 
 const httpServer = createServer();
+const manager = new GameManager();
 
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   cors: {
@@ -19,12 +22,17 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
 
 io.on("connection", (socket) => {
   console.log(`[connect] ${socket.id}`);
-
-  socket.on("disconnect", (reason) => {
-    console.log(`[disconnect] ${socket.id}: ${reason}`);
-  });
+  registerGameHandlers(io, socket, manager);
 });
 
 httpServer.listen(PORT, () => {
   console.log(`⚡ Blitz & Chill socket server running on :${PORT}`);
+});
+
+// Graceful shutdown
+process.on("SIGTERM", () => {
+  console.log("Shutting down...");
+  manager.destroy();
+  io.close();
+  httpServer.close();
 });
