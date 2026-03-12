@@ -194,6 +194,35 @@ describe("ChessEngine", () => {
     });
   });
 
+  describe("isPromotion", () => {
+    it("returns true for a pawn on the 7th rank moving to 8th", () => {
+      const eng = new ChessEngine("8/P7/8/8/8/5K2/8/7k w - - 0 1");
+      expect(eng.isPromotion({ from: "a7", to: "a8" })).toBe(true);
+    });
+
+    it("returns true for a black pawn on the 2nd rank moving to 1st", () => {
+      const eng = new ChessEngine("7K/8/8/8/8/8/p7/7k b - - 0 1");
+      expect(eng.isPromotion({ from: "a2", to: "a1" })).toBe(true);
+    });
+
+    it("returns false for a regular pawn move", () => {
+      expect(engine.isPromotion({ from: "e2", to: "e4" })).toBe(false);
+    });
+
+    it("returns false for a non-pawn piece", () => {
+      expect(engine.isPromotion({ from: "g1", to: "f3" })).toBe(false);
+    });
+
+    it("returns false for an empty square", () => {
+      expect(engine.isPromotion({ from: "e4", to: "e5" })).toBe(false);
+    });
+
+    it("returns true for a promotion capture", () => {
+      const eng = new ChessEngine("1n6/P7/8/8/8/5K2/8/7k w - - 0 1");
+      expect(eng.isPromotion({ from: "a7", to: "b8" })).toBe(true);
+    });
+  });
+
   describe("captured pieces", () => {
     it("tracks captures correctly", () => {
       // Italian Game with early capture
@@ -210,6 +239,47 @@ describe("ChessEngine", () => {
       const state = engine.getState();
       expect(state.captured.w).toEqual([]);
       expect(state.captured.b).toEqual([]);
+    });
+
+    it("does not count promoted pawn as captured", () => {
+      // White pawn on a7 promotes to queen — should NOT add a captured piece
+      const eng = new ChessEngine("8/P7/8/8/8/5K2/8/7k w - - 0 1");
+      eng.makeMove({ from: "a7", to: "a8", promotion: "q" });
+
+      const state = eng.getState();
+      expect(state.captured.w).toEqual([]);
+      expect(state.captured.b).toEqual([]);
+    });
+
+    it("tracks capture during promotion correctly", () => {
+      // White pawn captures black knight on b8 and promotes
+      const eng = new ChessEngine("1n6/P7/8/8/8/5K2/8/7k w - - 0 1");
+      eng.makeMove({ from: "a7", to: "b8", promotion: "q" });
+
+      const state = eng.getState();
+      expect(state.captured.w).toContain("n"); // white captured black knight
+      expect(state.captured.b).toEqual([]);
+    });
+
+    it("tracks en passant capture correctly", () => {
+      const eng = new ChessEngine("rnbqkbnr/pppp1ppp/8/4pP2/8/8/PPPPP1PP/RNBQKBNR w KQkq e6 0 3");
+      eng.makeMove({ from: "f5", to: "e6" }); // en passant
+
+      const state = eng.getState();
+      expect(state.captured.w).toContain("p"); // white captured black pawn via en passant
+    });
+
+    it("tracks multiple captures by both sides", () => {
+      engine.makeMove({ from: "e2", to: "e4" });
+      engine.makeMove({ from: "d7", to: "d5" });
+      engine.makeMove({ from: "e4", to: "d5" }); // White captures black pawn
+      engine.makeMove({ from: "d8", to: "d5" }); // Black captures white pawn
+
+      const state = engine.getState();
+      expect(state.captured.w.length).toBe(1);
+      expect(state.captured.b.length).toBe(1);
+      expect(state.captured.w).toContain("p"); // white captured pawn
+      expect(state.captured.b).toContain("p"); // black captured pawn
     });
   });
 
