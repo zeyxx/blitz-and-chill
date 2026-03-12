@@ -25,6 +25,12 @@ export interface MoveResult {
 
 // --- Client -> Server ---
 export interface ClientToServerEvents {
+  /** Create a new game room (challenge link flow) */
+  "game:create": (
+    data: { timeControl: TimeControl },
+    ack: (result: { gameId: string }) => void
+  ) => void;
+
   /** Join a game room (player or spectator) */
   "game:join": (
     data: { gameId: string },
