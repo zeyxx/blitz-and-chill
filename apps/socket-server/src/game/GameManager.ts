@@ -60,12 +60,16 @@ export class GameManager {
     this.socketToGame.delete(socketId);
   }
 
-  /** Remove a completed/abandoned game. */
+  /** Remove a completed/abandoned game. Cleans up socket associations. */
   removeGame(gameId: string): void {
     const room = this.rooms.get(gameId);
     if (room) {
       room.destroy();
       this.rooms.delete(gameId);
+      // Clean up socket→game associations pointing to this game
+      for (const [socketId, gid] of this.socketToGame) {
+        if (gid === gameId) this.socketToGame.delete(socketId);
+      }
     }
   }
 
@@ -85,8 +89,8 @@ export class GameManager {
         this.rooms.delete(id);
       }
 
-      // Remove waiting games that never started (after TTL)
-      if (room.status === "waiting" && now - lastActivity > STALE_GAME_TTL_MS) {
+      // Remove waiting games that never started (after TTL from creation)
+      if (room.status === "waiting" && now - room.createdAt > STALE_GAME_TTL_MS) {
         room.destroy();
         this.rooms.delete(id);
       }

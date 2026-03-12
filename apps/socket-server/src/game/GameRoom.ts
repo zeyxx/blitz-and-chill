@@ -34,6 +34,7 @@ const DISCONNECT_GRACE_MS = 30_000;
 export class GameRoom {
   readonly id: string;
   readonly config: GameConfig;
+  readonly createdAt: number = Date.now();
 
   private chess: Chess;
   private _status: GameStatus = "waiting";
@@ -298,13 +299,15 @@ export class GameRoom {
     };
   }
 
-  /** Get current clock state with live time. */
+  /** Get current clock state with live elapsed deduction. */
   getClockState(): ClockState {
     const now = Date.now();
     let wMs = this.whiteMs;
     let bMs = this.blackMs;
 
-    // If game is active, deduct elapsed time for active side
+    // Deduct elapsed time since last tick for the active side.
+    // This is read-only — does NOT mutate whiteMs/blackMs.
+    // Only makeMove() and tickClock() mutate the stored values.
     if (this._status === "active" && this.lastTickAt > 0) {
       const elapsed = now - this.lastTickAt;
       const turn = getCurrentTurn(this.chess);
@@ -362,10 +365,17 @@ export class GameRoom {
     this._result = result;
     this._endReason = reason;
 
+    // Clean up clock interval
     if (this.clockInterval) {
       clearInterval(this.clockInterval);
       this.clockInterval = null;
     }
+
+    // Clean up disconnect grace timers (C2 fix)
+    for (const timer of this.disconnectTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.disconnectTimers.clear();
 
     this.onGameOver?.(result, reason);
   }
