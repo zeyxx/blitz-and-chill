@@ -21,7 +21,6 @@ export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogPro
   const isDraw = result === "draw";
 
   const title = isWin ? "You won!" : isDraw ? "Draw" : "You lost";
-  const emoji = isWin ? "🏆" : isDraw ? "🤝" : "💀";
 
   const formatReason = (reason: string | null): string => {
     if (!reason) return "";
@@ -39,22 +38,33 @@ export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogPro
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-zinc-800 rounded-xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
-        <div className="text-4xl">{emoji}</div>
-        <h2 className="text-2xl font-bold text-white">{title}</h2>
-        <p className="text-zinc-400">{formatReason(endReason)}</p>
+    <div
+      className="fixed inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="bg-card rounded-xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-card-border"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+        tabIndex={-1}
+      >
+        <h2 className={`text-2xl font-bold ${isWin ? "text-success" : isDraw ? "text-warning" : "text-danger"}`}>
+          {title}
+        </h2>
+        <p className="text-muted">{formatReason(endReason)}</p>
 
         <div className="flex gap-3 justify-center pt-2">
           <button
             onClick={onNewGame}
-            className="px-6 py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-lg font-medium transition-colors"
+            className="px-6 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors"
           >
             New Game
           </button>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded-lg font-medium transition-colors"
+            className="px-6 py-2.5 bg-card-border hover:bg-muted/30 text-foreground rounded-lg font-medium transition-colors"
           >
             Review
           </button>

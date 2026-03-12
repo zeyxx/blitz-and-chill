@@ -24,14 +24,12 @@ export default function PromotionDialog({
 }: PromotionDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Focus trap: focus the dialog when it opens
   useEffect(() => {
     if (isOpen) {
       dialogRef.current?.focus();
     }
   }, [isOpen]);
 
-  // Escape key to cancel
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -45,7 +43,7 @@ export default function PromotionDialog({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+      className="fixed inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center z-50"
       onClick={onCancel}
       role="dialog"
       aria-modal="true"
@@ -56,15 +54,15 @@ export default function PromotionDialog({
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         onClick={(e) => e.stopPropagation()}
-        className="bg-zinc-800 rounded-xl p-4 shadow-2xl"
+        className="bg-card rounded-xl p-4 shadow-2xl border border-card-border"
       >
-        <p className="text-sm text-zinc-400 text-center mb-3">Promote to</p>
+        <p className="text-sm text-muted text-center mb-3">Promote to</p>
         <div className="flex gap-2">
           {PIECES.map(({ type, label, white, black }) => (
             <button
               key={type}
               onClick={() => onSelect(type)}
-              className="w-16 h-16 flex items-center justify-center text-4xl bg-zinc-700 hover:bg-zinc-600 rounded-lg transition-colors"
+              className="w-16 h-16 flex items-center justify-center text-4xl bg-card-border hover:bg-muted/30 rounded-lg transition-colors"
               title={label}
               aria-label={`Promote to ${label}`}
             >

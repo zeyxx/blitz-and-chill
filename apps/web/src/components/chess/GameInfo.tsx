@@ -14,7 +14,7 @@ export default function GameInfo() {
   const endReason = useGameStore((s) => s.endReason);
   const isThinking = useGameStore((s) => s.isThinking);
   const captured = useGameStore((s) => s.captured);
-  const moves = useGameStore((s) => s.moves);
+  const moveCount = useGameStore((s) => s.moves.length);
 
   const formatEndReason = (reason: string | null): string => {
     if (!reason) return "";
@@ -34,26 +34,26 @@ export default function GameInfo() {
       <div className="text-center">
         {isGameOver ? (
           <div>
-            <div className="text-lg font-bold text-amber-400">
+            <div className="text-lg font-bold text-accent">
               {formatResult(result)}
             </div>
-            <div className="text-sm text-zinc-400">
+            <div className="text-sm text-muted">
               {formatEndReason(endReason)}
             </div>
           </div>
         ) : (
           <div className="flex items-center justify-center gap-2">
             <div
-              className={`w-3 h-3 rounded-full ${
-                turn === "w" ? "bg-white" : "bg-zinc-800 border border-zinc-600"
+              className={`w-3 h-3 rounded-full border border-card-border ${
+                turn === "w" ? "bg-foreground" : "bg-card"
               }`}
             />
-            <span className="text-sm text-zinc-300">
+            <span className="text-sm text-foreground">
               {turn === "w" ? "White" : "Black"} to move
-              {isCheck && <span className="text-red-400 ml-1 font-semibold">— Check!</span>}
+              {isCheck && <span className="text-danger ml-1 font-semibold">— Check!</span>}
             </span>
             {isThinking && (
-              <span className="text-xs text-blue-400 animate-pulse">Thinking...</span>
+              <span className="text-xs text-accent animate-pulse">Thinking...</span>
             )}
           </div>
         )}
@@ -74,8 +74,8 @@ export default function GameInfo() {
       </div>
 
       {/* Move count */}
-      <div className="text-xs text-zinc-500 text-center">
-        Move {Math.ceil(moves.length / 2)} · {moves.length} half-moves
+      <div className="text-xs text-muted text-center">
+        Move {Math.ceil(moveCount / 2)} · {moveCount} half-moves
       </div>
     </div>
   );

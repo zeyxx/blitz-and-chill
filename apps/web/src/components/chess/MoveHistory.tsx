@@ -13,7 +13,7 @@ export default function MoveHistory() {
 
   if (moves.length === 0) {
     return (
-      <div className="text-zinc-500 text-sm italic p-3">
+      <div className="text-muted text-sm italic p-3">
         No moves yet
       </div>
     );
@@ -34,11 +34,11 @@ export default function MoveHistory() {
       <div className="grid grid-cols-[2rem_1fr_1fr] gap-x-1 gap-y-0.5 text-sm font-mono p-2">
         {pairs.map((p) => (
           <div key={p.num} className="contents">
-            <span className="text-zinc-500 text-right">{p.num}.</span>
-            <span className="text-white px-1 rounded hover:bg-zinc-700 cursor-default">
+            <span className="text-muted text-right">{p.num}.</span>
+            <span className="text-foreground px-1 rounded hover:bg-card-border/50 cursor-default">
               {p.white}
             </span>
-            <span className="text-zinc-300 px-1 rounded hover:bg-zinc-700 cursor-default">
+            <span className="text-muted px-1 rounded hover:bg-card-border/50 cursor-default">
               {p.black ?? ""}
             </span>
           </div>

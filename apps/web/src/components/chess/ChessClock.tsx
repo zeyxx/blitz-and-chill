@@ -39,20 +39,20 @@ export default function ChessClock({
         ${side === "top" ? "flex-row-reverse" : ""}
         ${
           isFlagged
-            ? "bg-red-900/50 border border-red-800"
+            ? "bg-danger-muted border border-danger"
             : isActive
               ? isCritical
-                ? "bg-red-900/30 border border-red-700 animate-pulse"
+                ? "bg-danger-muted border border-danger animate-pulse"
                 : isLow
-                  ? "bg-amber-900/30 border border-amber-700"
-                  : "bg-zinc-800 border border-green-700"
-              : "bg-zinc-900 border border-zinc-800"
+                  ? "bg-card border border-warning"
+                  : "bg-card border border-success"
+              : "bg-card border border-card-border"
         }
       `}
       aria-live="polite"
       aria-label={`${label} clock: ${formatTime(timeMs)}`}
     >
-      <span className={`text-sm font-medium ${isActive ? "text-white" : "text-zinc-500"}`}>
+      <span className={`text-sm font-medium ${isActive ? "text-foreground" : "text-muted"}`}>
         {label}
       </span>
       <span
@@ -60,14 +60,14 @@ export default function ChessClock({
           text-xl font-mono font-bold tabular-nums
           ${
             isFlagged
-              ? "text-red-400"
+              ? "text-danger"
               : isActive
                 ? isCritical
-                  ? "text-red-400"
+                  ? "text-danger"
                   : isLow
-                    ? "text-amber-400"
-                    : "text-white"
-                : "text-zinc-400"
+                    ? "text-warning"
+                    : "text-foreground"
+                : "text-muted"
           }
         `}
       >
