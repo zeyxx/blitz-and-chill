@@ -3,6 +3,8 @@ import type {
   ClientToServerEvents,
   ServerToClientEvents,
   PlayerInfo,
+  TimeControl,
+  MoveData,
 } from "@blitzchill/shared";
 import { INITIAL_RATING, INITIAL_RD } from "@blitzchill/shared";
 import { GameManager } from "../game/GameManager.js";
@@ -10,6 +12,38 @@ import { GameRoom } from "../game/GameRoom.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
+
+// --- Input validation helpers ---
+
+function isValidTimeControl(tc: unknown): tc is TimeControl {
+  if (!tc || typeof tc !== "object") return false;
+  const t = tc as Record<string, unknown>;
+  return (
+    typeof t.base === "number" &&
+    t.base > 0 &&
+    t.base <= 10800 &&
+    typeof t.increment === "number" &&
+    t.increment >= 0 &&
+    t.increment <= 180 &&
+    typeof t.label === "string" &&
+    typeof t.preset === "string"
+  );
+}
+
+function isValidMoveData(data: unknown): data is MoveData {
+  if (!data || typeof data !== "object") return false;
+  const d = data as Record<string, unknown>;
+  if (typeof d.from !== "string" || typeof d.to !== "string") return false;
+  // Squares are 2 chars: file (a-h) + rank (1-8)
+  const squareRe = /^[a-h][1-8]$/;
+  if (!squareRe.test(d.from) || !squareRe.test(d.to)) return false;
+  if (d.promotion !== undefined && !["q", "r", "b", "n"].includes(d.promotion as string)) return false;
+  return true;
+}
+
+function isValidGameId(id: unknown): id is string {
+  return typeof id === "string" && id.length > 0 && id.length <= 32;
+}
 
 /** Generate an anonymous player identity. */
 function anonPlayer(socketId: string): PlayerInfo {
@@ -59,6 +93,11 @@ function wireRoomEvents(io: TypedServer, room: GameRoom): void {
   };
 }
 
+/** Emit a typed error to a socket. */
+function emitError(socket: TypedSocket, code: string, message: string): void {
+  socket.emit("game:error", { code, message });
+}
+
 /**
  * Register all game-related event handlers on a socket.
  */
@@ -69,92 +108,145 @@ export function registerGameHandlers(
 ): void {
   // --- Create a new game (challenge link flow) ---
   socket.on("game:create", (data, ack) => {
-    const room = manager.createGame({
-      mode: "online",
-      timeControl: data.timeControl,
-      stake: 0,
-    });
-    wireRoomEvents(io, room);
+    try {
+      if (!data || !isValidTimeControl(data.timeControl)) {
+        emitError(socket, "invalid_data", "Invalid time control");
+        ack({ gameId: "" });
+        return;
+      }
 
-    // Creator joins as white
-    const player = anonPlayer(socket.id);
-    room.addPlayer(socket.id, player);
+      const room = manager.createGame({
+        mode: "online",
+        timeControl: data.timeControl,
+        stake: 0,
+      });
+      wireRoomEvents(io, room);
 
-    socket.join(room.id);
-    manager.associateSocket(socket.id, room.id);
+      // Creator joins as white
+      const player = anonPlayer(socket.id);
+      room.addPlayer(socket.id, player);
 
-    ack({ gameId: room.id });
+      socket.join(room.id);
+      manager.associateSocket(socket.id, room.id);
+
+      ack({ gameId: room.id });
+    } catch (err) {
+      console.error("[game:create] error:", err);
+      emitError(socket, "server_error", "Failed to create game");
+      ack({ gameId: "" });
+    }
   });
 
   // --- Join an existing game ---
   socket.on("game:join", (data, ack) => {
-    const room = manager.getGame(data.gameId);
-
-    if (!room) {
-      ack(null);
-      return;
-    }
-
-    const player = anonPlayer(socket.id);
-    const color = room.addPlayer(socket.id, player);
-
-    socket.join(room.id);
-    manager.associateSocket(socket.id, room.id);
-
-    if (color) {
-      ack(room.getState());
-
-      // If game just started (both players present), broadcast full state
-      if (room.status === "active") {
-        io.to(room.id).emit("game:state", room.getState());
+    try {
+      if (!data || !isValidGameId(data.gameId)) {
+        ack(null);
+        return;
       }
-    } else {
-      // Join as spectator
-      room.addSpectator(socket.id);
-      ack(room.getState());
+
+      const room = manager.getGame(data.gameId);
+      if (!room) {
+        ack(null);
+        return;
+      }
+
+      const player = anonPlayer(socket.id);
+      const color = room.addPlayer(socket.id, player);
+
+      socket.join(room.id);
+      manager.associateSocket(socket.id, room.id);
+
+      if (color) {
+        // Joined as player
+        ack(room.getState());
+
+        // If game just started (both players present), broadcast full state
+        if (room.status === "active") {
+          io.to(room.id).emit("game:state", room.getState());
+        }
+      } else {
+        // Room is full — join as spectator
+        room.addSpectator(socket.id);
+        ack(room.getState());
+      }
+    } catch (err) {
+      console.error("[game:join] error:", err);
+      ack(null);
     }
   });
 
   // --- Submit a move ---
   socket.on("game:move", (moveData, ack) => {
-    const room = manager.getGameForSocket(socket.id);
-    if (!room) {
+    try {
+      if (!isValidMoveData(moveData)) {
+        ack({ valid: false, error: "invalid_data" });
+        return;
+      }
+
+      const room = manager.getGameForSocket(socket.id);
+      if (!room) {
+        ack({ valid: false, error: "invalid_data" });
+        return;
+      }
+
+      ack(room.makeMove(socket.id, moveData));
+    } catch (err) {
+      console.error("[game:move] error:", err);
       ack({ valid: false, error: "invalid_data" });
-      return;
     }
-    ack(room.makeMove(socket.id, moveData));
   });
 
   // --- Resign ---
   socket.on("game:resign", () => {
-    manager.getGameForSocket(socket.id)?.resign(socket.id);
+    try {
+      manager.getGameForSocket(socket.id)?.resign(socket.id);
+    } catch (err) {
+      console.error("[game:resign] error:", err);
+    }
   });
 
   // --- Draw flow ---
   socket.on("game:draw:offer", () => {
-    manager.getGameForSocket(socket.id)?.offerDraw(socket.id);
+    try {
+      manager.getGameForSocket(socket.id)?.offerDraw(socket.id);
+    } catch (err) {
+      console.error("[game:draw:offer] error:", err);
+    }
   });
 
   socket.on("game:draw:accept", () => {
-    manager.getGameForSocket(socket.id)?.acceptDraw(socket.id);
+    try {
+      manager.getGameForSocket(socket.id)?.acceptDraw(socket.id);
+    } catch (err) {
+      console.error("[game:draw:accept] error:", err);
+    }
   });
 
   socket.on("game:draw:decline", () => {
-    manager.getGameForSocket(socket.id)?.declineDraw(socket.id);
+    try {
+      manager.getGameForSocket(socket.id)?.declineDraw(socket.id);
+    } catch (err) {
+      console.error("[game:draw:decline] error:", err);
+    }
   });
 
   // --- Disconnect ---
   socket.on("disconnect", () => {
-    const room = manager.getGameForSocket(socket.id);
-    if (!room) return;
+    try {
+      const room = manager.getGameForSocket(socket.id);
+      if (!room) return;
 
-    const color = room.getPlayerColor(socket.id);
-    if (color) {
-      room.handleDisconnect(socket.id);
-    } else {
-      room.removeSpectator(socket.id);
+      const color = room.getPlayerColor(socket.id);
+      if (color) {
+        room.handleDisconnect(socket.id);
+      } else {
+        room.removeSpectator(socket.id);
+      }
+
+      manager.dissociateSocket(socket.id);
+    } catch (err) {
+      console.error("[disconnect] error:", err);
     }
-
-    manager.dissociateSocket(socket.id);
   });
 }

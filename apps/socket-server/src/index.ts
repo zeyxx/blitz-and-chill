@@ -30,9 +30,11 @@ httpServer.listen(PORT, () => {
 });
 
 // Graceful shutdown
-process.on("SIGTERM", () => {
+function shutdown() {
   console.log("Shutting down...");
   manager.destroy();
   io.close();
   httpServer.close();
-});
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
