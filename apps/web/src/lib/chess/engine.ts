@@ -147,31 +147,25 @@ export class ChessEngine {
     return { isOver: false, result: null, endReason: null };
   }
 
+  /**
+   * Compute captured pieces by replaying the move history.
+   * This correctly handles promotions (a promoted pawn is not "captured").
+   */
   private getCapturedPieces(): CapturedPieces {
-    const initial: Record<string, number> = {
-      p: 8, n: 2, b: 2, r: 2, q: 1, k: 1,
-      P: 8, N: 2, B: 2, R: 2, Q: 1, K: 1,
-    };
-    const board = this.chess.board().flat();
-    const current: Record<string, number> = {};
-
-    for (const sq of board) {
-      if (!sq) continue;
-      const key = sq.color === "w" ? sq.type.toUpperCase() : sq.type;
-      current[key] = (current[key] ?? 0) + 1;
-    }
-
     const captured: CapturedPieces = { w: [], b: [] };
 
-    // White pieces captured (by black)
-    for (const p of ["P", "N", "B", "R", "Q"]) {
-      const diff = (initial[p] ?? 0) - (current[p] ?? 0);
-      for (let i = 0; i < diff; i++) captured.b.push(p.toLowerCase());
-    }
-    // Black pieces captured (by white)
-    for (const p of ["p", "n", "b", "r", "q"]) {
-      const diff = (initial[p] ?? 0) - (current[p] ?? 0);
-      for (let i = 0; i < diff; i++) captured.w.push(p);
+    // Replay moves on a fresh board to detect captures
+    const replay = new Chess();
+    for (const record of this.moveRecords) {
+      const move = replay.move({ from: record.from, to: record.to, promotion: record.san.includes("=") ? record.san.slice(-1).toLowerCase() as "q" | "r" | "b" | "n" : undefined });
+      if (move.captured) {
+        // move.color is the side that made the capture
+        if (move.color === "w") {
+          captured.w.push(move.captured); // white captured a black piece
+        } else {
+          captured.b.push(move.captured); // black captured a white piece
+        }
+      }
     }
 
     return captured;
