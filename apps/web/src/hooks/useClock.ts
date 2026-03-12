@@ -28,6 +28,7 @@ export function useClock(timeControl: TimeControl | null) {
   const blackRef = useRef(baseMs);
   const activeSideRef = useRef<"w" | "b" | null>(null);
   const lastTickRef = useRef<number>(0);
+  const lastSyncRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
 
   // React state for rendering (updated from the animation loop)
@@ -49,7 +50,7 @@ export function useClock(timeControl: TimeControl | null) {
     });
   }, []);
 
-  // The tick function — runs via requestAnimationFrame
+  // The tick function — runs via requestAnimationFrame, syncs to React at ~10fps
   const tick = useCallback(() => {
     if (activeSideRef.current === null) return;
 
@@ -63,13 +64,19 @@ export function useClock(timeControl: TimeControl | null) {
       blackRef.current -= delta;
     }
 
-    syncState();
-
     // Check for timeout
     if (whiteRef.current <= 0 || blackRef.current <= 0) {
       activeSideRef.current = null;
       syncState();
       return;
+    }
+
+    // Throttle React state syncs to every 100ms (or every tick under 10s)
+    const activeTime = activeSideRef.current === "w" ? whiteRef.current : blackRef.current;
+    const syncInterval = activeTime < 10_000 ? 50 : 100; // faster updates under 10s
+    if (now - lastSyncRef.current >= syncInterval) {
+      lastSyncRef.current = now;
+      syncState();
     }
 
     rafRef.current = requestAnimationFrame(tick);
@@ -98,6 +105,9 @@ export function useClock(timeControl: TimeControl | null) {
 
   // Switch turn: stop current side's clock, apply increment, start other side
   const switchTurn = useCallback(() => {
+    // Don't switch if already flagged
+    if (whiteRef.current <= 0 || blackRef.current <= 0) return;
+
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
