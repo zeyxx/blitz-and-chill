@@ -151,28 +151,17 @@ export default function ChessBoard({
     [selectedSquare, onMove, getLegalMoves, disabled, isGameOver, setSelectedSquare]
   );
 
-  // Drag-and-drop
+  // Drag-and-drop — delegates promotion detection to onMove (SoloPage.handleMove)
   const handlePieceDrop = useCallback(
-    ({ sourceSquare, targetSquare, piece }: {
-      piece: { pieceType: string };
+    ({ sourceSquare, targetSquare }: {
+      piece: unknown;
       sourceSquare: string;
       targetSquare: string | null;
     }): boolean => {
       if (disabled || isGameOver || !targetSquare) return false;
 
-      // Detect promotion
-      const pieceType = piece.pieceType ?? "";
-      const isWhitePawn = pieceType === "wP" || pieceType === "P";
-      const isBlackPawn = pieceType === "bP" || pieceType === "p";
-      const isPromotion =
-        (isWhitePawn && targetSquare[1] === "8") ||
-        (isBlackPawn && targetSquare[1] === "1");
-
-      const success = onMove({
-        from: sourceSquare,
-        to: targetSquare,
-        promotion: isPromotion ? "q" : undefined,
-      });
+      // Let the parent (handleMove) detect promotion and show the dialog
+      const success = onMove({ from: sourceSquare, to: targetSquare });
 
       setSelectedSquare(null);
       setLegalTargets([]);

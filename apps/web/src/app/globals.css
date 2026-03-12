@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* ============ Default / Fallback (pre-hydration) ============ */
+:root {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --accent: #d4a017;
+  --accent-foreground: #09090b;
+  --card: #18181b;
+  --card-border: #27272a;
+  --muted: #a1a1aa;
+  --chess-light: #e8d5a8;
+  --chess-dark: #b58863;
+  --chess-highlight: rgba(212, 160, 23, 0.4);
+  --danger: #ef4444;
+  --danger-muted: rgba(127, 29, 29, 0.5);
+  --success: #16a34a;
+  --success-hover: #22c55e;
+  --warning: #f59e0b;
+}
+
 /* ============ Theme: Dark Gold ============ */
 [data-theme="dark-gold"] {
   --background: #09090b;
@@ -12,6 +31,11 @@
   --chess-light: #e8d5a8;
   --chess-dark: #b58863;
   --chess-highlight: rgba(212, 160, 23, 0.4);
+  --danger: #ef4444;
+  --danger-muted: rgba(127, 29, 29, 0.5);
+  --success: #16a34a;
+  --success-hover: #22c55e;
+  --warning: #f59e0b;
 }
 
 /* ============ Theme: Light Classic ============ */
@@ -26,6 +50,11 @@
   --chess-light: #edeed1;
   --chess-dark: #779952;
   --chess-highlight: rgba(180, 83, 9, 0.3);
+  --danger: #dc2626;
+  --danger-muted: rgba(254, 226, 226, 0.8);
+  --success: #16a34a;
+  --success-hover: #15803d;
+  --warning: #d97706;
 }
 
 /* ============ Theme: Midnight Blue ============ */
@@ -40,6 +69,11 @@
   --chess-light: #cbd5e1;
   --chess-dark: #475569;
   --chess-highlight: rgba(56, 189, 248, 0.3);
+  --danger: #f87171;
+  --danger-muted: rgba(30, 41, 59, 0.8);
+  --success: #34d399;
+  --success-hover: #10b981;
+  --warning: #fbbf24;
 }
 
 /* ============ Theme Tokens ============ */
@@ -54,6 +88,11 @@
   --color-chess-light: var(--chess-light);
   --color-chess-dark: var(--chess-dark);
   --color-chess-highlight: var(--chess-highlight);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

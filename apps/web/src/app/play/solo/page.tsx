@@ -18,7 +18,7 @@ export default function SoloPage() {
   const [gameStarted, setGameStarted] = useState(false);
   const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
 
-  const { makeMove: rawMakeMove, getLegalMovesForSquare, newGame, resign } = useChessGame();
+  const { makeMove: rawMakeMove, getLegalMovesForSquare, isPromotion, newGame, endGame } = useChessGame();
   const playerColor = useGameStore((s) => s.playerColor);
   const isGameOver = useGameStore((s) => s.isGameOver);
   const isThinking = useGameStore((s) => s.isThinking);
@@ -59,7 +59,7 @@ export default function SoloPage() {
     [rawMakeMove, timeControl, clock, turn]
   );
 
-  // Handle promotion: intercept pawn-to-8th-rank moves
+  // Handle promotion: intercept pawn promotion moves via chess.js flags
   const handleMove = useCallback(
     (move: MoveData): boolean => {
       // If promotion is already specified (e.g. from AI), just make the move
@@ -67,25 +67,15 @@ export default function SoloPage() {
         return makeMove(move);
       }
 
-      // Detect promotion need (pawn reaching last rank)
-      const fromRank = move.from[1];
-      const toRank = move.to[1];
-      const isSecondRank = fromRank === "7" && toRank === "8";
-      const isSeventhRank = fromRank === "2" && toRank === "1";
-
-      if (isSecondRank || isSeventhRank) {
-        // Check if piece at source is a pawn (via legal moves containing promotion)
-        const legalMoves = getLegalMovesForSquare(move.from);
-        if (legalMoves.includes(move.to)) {
-          // Show promotion dialog
-          setPendingPromotion({ from: move.from, to: move.to });
-          return false; // Don't make the move yet
-        }
+      // Use chess.js to detect if this move is a promotion
+      if (isPromotion(move)) {
+        setPendingPromotion({ from: move.from, to: move.to });
+        return false; // Don't make the move yet — wait for dialog
       }
 
       return makeMove(move);
     },
-    [makeMove, getLegalMovesForSquare]
+    [makeMove, isPromotion]
   );
 
   const handlePromotionSelect = useCallback(
@@ -104,10 +94,9 @@ export default function SoloPage() {
   // Handle clock timeout → game over
   useEffect(() => {
     if (clock.flagged && !isGameOver) {
-      const loser = clock.flagged;
-      resign(loser);
+      endGame(clock.flagged, "timeout");
     }
-  }, [clock.flagged, isGameOver, resign]);
+  }, [clock.flagged, isGameOver, endGame]);
 
   // Stop clock when game ends
   useEffect(() => {
@@ -145,10 +134,10 @@ export default function SoloPage() {
   }, [newGame, setShowGameOver, clock]);
 
   const handleResign = useCallback(() => {
-    if (!isGameOver && isPlayerTurn) {
-      resign(playerColor);
+    if (!isGameOver) {
+      endGame(playerColor, "resignation");
     }
-  }, [isGameOver, isPlayerTurn, resign, playerColor]);
+  }, [isGameOver, endGame, playerColor]);
 
   const handleFlipColor = useCallback(() => {
     const newColor = playerColor === "w" ? "b" : "w";
@@ -233,7 +222,7 @@ export default function SoloPage() {
           </button>
           <button
             onClick={handleResign}
-            disabled={isGameOver || !isPlayerTurn}
+            disabled={isGameOver}
             className="py-2.5 px-4 bg-red-900/50 hover:bg-red-800/50 text-red-400 rounded-lg font-medium transition-colors text-sm disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Resign

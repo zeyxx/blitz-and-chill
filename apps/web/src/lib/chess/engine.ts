@@ -85,6 +85,12 @@ export class ChessEngine {
     }
   }
 
+  /** Check if a move is a pawn promotion (using chess.js verbose moves). */
+  isPromotion(move: MoveData): boolean {
+    const moves = this.chess.moves({ square: move.from as Square, verbose: true });
+    return moves.some((m) => m.to === move.to && !!m.promotion);
+  }
+
   /** Get all legal moves for a given square. */
   getLegalMovesForSquare(square: string): string[] {
     return this.chess

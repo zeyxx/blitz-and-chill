@@ -45,6 +45,10 @@ export function useChessGame() {
     return engineRef.current.isLegal(move);
   }, []);
 
+  const isPromotion = useCallback((move: MoveData): boolean => {
+    return engineRef.current.isPromotion(move);
+  }, []);
+
   const newGame = useCallback(
     (fen?: string) => {
       engineRef.current = new ChessEngine(fen);
@@ -54,25 +58,25 @@ export function useChessGame() {
     [resetGame, syncState]
   );
 
-  const resign = useCallback(
-    (color: "w" | "b") => {
+  const endGame = useCallback(
+    (loser: "w" | "b", reason: "resignation" | "timeout" | "abandoned") => {
       updateFromEngine({
         ...engineRef.current.getState(),
         isGameOver: true,
-        result: color === "w" ? "black_win" : "white_win",
-        endReason: "resignation",
+        result: loser === "w" ? "black_win" : "white_win",
+        endReason: reason,
       });
     },
     [updateFromEngine]
   );
 
   return {
-    engine: engineRef.current,
     makeMove,
     undo,
     getLegalMovesForSquare,
     isLegal,
+    isPromotion,
     newGame,
-    resign,
+    endGame,
   };
 }
