@@ -27,34 +27,13 @@ export default function ChessBoard({
 
   const [legalTargets, setLegalTargets] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [boardSize, setBoardSize] = useState<number>(0);
+  const [boardReady, setBoardReady] = useState(false);
 
-  // Responsive board sizing via ResizeObserver
+  // Wait for container to mount before rendering the board
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    let timeoutId: ReturnType<typeof setTimeout>;
-    const observer = new ResizeObserver((entries) => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        const entry = entries[0];
-        if (entry) {
-          const { width, height } = entry.contentRect;
-          setBoardSize(Math.floor(Math.min(width, height)));
-        }
-      }, 100);
-    });
-
-    observer.observe(el);
-    // Initial measurement
-    const { width, height } = el.getBoundingClientRect();
-    setBoardSize(Math.floor(Math.min(width, height)));
-
-    return () => {
-      clearTimeout(timeoutId);
-      observer.disconnect();
-    };
+    if (containerRef.current) {
+      setBoardReady(true);
+    }
   }, []);
 
   // Find king square for check highlight
@@ -185,7 +164,7 @@ export default function ChessBoard({
       ref={containerRef}
       className="w-full max-w-[min(100vw,80vh)] aspect-square mx-auto touch-none"
     >
-      {boardSize > 0 && (
+      {boardReady && (
         <Chessboard
           options={{
             id: "blitzchill-board",
