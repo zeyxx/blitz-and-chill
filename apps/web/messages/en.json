@@ -1,0 +1,130 @@
+{
+  "common": {
+    "appName": "Blitz & Chill",
+    "tagline": "Chess, but social. Play solo against AI, challenge friends, stake your coins."
+  },
+  "nav": {
+    "playSolo": "Play Solo",
+    "playOnline": "Play Online",
+    "switchLang": "Switch to French"
+  },
+  "home": {
+    "playVsAi": "Play vs AI",
+    "playOnline": "Play Online",
+    "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels"
+  },
+  "game": {
+    "yourTurn": "Your turn",
+    "opponentTurn": "Opponent's turn",
+    "waiting": "Waiting for opponent...",
+    "check": "Check!",
+    "checkmate": "Checkmate",
+    "stalemate": "Stalemate",
+    "draw": "Draw",
+    "resign": "Resign",
+    "offerDraw": "Offer draw",
+    "acceptDraw": "Accept",
+    "declineDraw": "Decline",
+    "drawOffered": "Draw offered",
+    "drawDeclined": "Draw declined",
+    "drawOfferedToYou": "Your opponent offers a draw",
+    "drawOfferSent": "Draw offer sent...",
+    "whiteWins": "White wins",
+    "blackWins": "Black wins",
+    "gameOver": "Game Over",
+    "newGame": "New Game",
+    "backToHome": "Back to Home",
+    "connecting": "Connecting...",
+    "reconnecting": "Reconnecting...",
+    "loading": "Loading...",
+    "error": "Error",
+    "opponentDisconnected": "Opponent disconnected...",
+    "timeoutIn": "Timeout in {seconds}s",
+    "spectators": "{count, plural, =0 {No spectators} =1 {1 spectator} other {# spectators}}",
+    "white": "White",
+    "black": "Black",
+    "youWon": "You won!",
+    "youLost": "You lost",
+    "moves": "Moves",
+    "whiteToMove": "White to move",
+    "blackToMove": "Black to move",
+    "capturedByWhite": "Captured by White",
+    "capturedByBlack": "Captured by Black",
+    "moveCounter": "Move {move} · {halfMoves} half-moves",
+    "review": "Review",
+    "noMovesYet": "No moves yet",
+    "promoteTo": "Promote to",
+    "choosePromotion": "Choose promotion piece",
+    "promoteToLabel": "Promote to {piece}",
+    "queen": "Queen",
+    "rook": "Rook",
+    "bishop": "Bishop",
+    "knight": "Knight",
+    "reason": {
+      "checkmate": "by checkmate",
+      "stalemate": "by stalemate",
+      "resignation": "by resignation",
+      "timeout": "on time",
+      "draw_agreement": "by agreement",
+      "insufficient_material": "insufficient material",
+      "threefold_repetition": "threefold repetition",
+      "fifty_move_rule": "50-move rule",
+      "abandoned": "abandoned"
+    }
+  },
+  "solo": {
+    "title": "Play vs AI",
+    "difficulty": "Difficulty",
+    "timeControl": "Time Control",
+    "start": "Start Game",
+    "thinking": "AI is thinking...",
+    "white": "White",
+    "blackAi": "Black (AI)",
+    "flip": "Flip",
+    "switchSides": "Switch sides"
+  },
+  "online": {
+    "title": "Play Online",
+    "createGame": "Create Game",
+    "joinGame": "Join Game",
+    "gameNotFound": "Game not found",
+    "shareLink": "Share this link to invite someone:",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "creating": "Creating game...",
+    "waitingForOpponent": "Waiting for an opponent"
+  },
+  "meta": {
+    "title": "Blitz & Chill — Social Chess",
+    "description": "Play chess solo against Stockfish AI, or challenge your friends. Social stakes, real fun."
+  },
+  "theme": {
+    "switchTo": "Switch to {theme}",
+    "currentTheme": "Current theme: {theme}. Click to switch."
+  },
+  "setup": {
+    "title": "New Game",
+    "timeControl": "Time Control",
+    "aiDifficulty": "AI Difficulty",
+    "level": "Level {level}",
+    "playAs": "Play as",
+    "white": "White",
+    "black": "Black",
+    "random": "Random",
+    "startGame": "Start Game",
+    "beginner": "Beginner",
+    "maximum": "Maximum",
+    "difficulty": {
+      "1": "Beginner",
+      "2": "Casual",
+      "3": "Easy",
+      "4": "Intermediate",
+      "5": "Club",
+      "6": "Strong",
+      "7": "Advanced",
+      "8": "Expert",
+      "9": "Master",
+      "10": "Maximum"
+    }
+  }
+}

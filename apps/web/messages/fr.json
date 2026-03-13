@@ -1,0 +1,130 @@
+{
+  "common": {
+    "appName": "Blitz & Chill",
+    "tagline": "Les echecs, en mode social. Joue contre l'IA, defie tes amis, mise tes coins."
+  },
+  "nav": {
+    "playSolo": "Jouer Solo",
+    "playOnline": "Jouer en Ligne",
+    "switchLang": "Passer en anglais"
+  },
+  "home": {
+    "playVsAi": "Jouer vs IA",
+    "playOnline": "Jouer en Ligne",
+    "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte"
+  },
+  "game": {
+    "yourTurn": "A ton tour",
+    "opponentTurn": "Tour adverse",
+    "waiting": "En attente d'un adversaire...",
+    "check": "Echec !",
+    "checkmate": "Echec et mat",
+    "stalemate": "Pat",
+    "draw": "Nulle",
+    "resign": "Abandonner",
+    "offerDraw": "Proposer la nulle",
+    "acceptDraw": "Accepter",
+    "declineDraw": "Refuser",
+    "drawOffered": "Nulle proposee",
+    "drawDeclined": "Nulle refusee",
+    "drawOfferedToYou": "Votre adversaire propose la nulle",
+    "drawOfferSent": "Proposition de nulle envoyee...",
+    "whiteWins": "Les blancs gagnent",
+    "blackWins": "Les noirs gagnent",
+    "gameOver": "Partie terminee",
+    "newGame": "Nouvelle partie",
+    "backToHome": "Retour",
+    "connecting": "Connexion...",
+    "reconnecting": "Reconnexion...",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "opponentDisconnected": "Adversaire deconnecte...",
+    "timeoutIn": "Timeout dans {seconds}s",
+    "spectators": "{count, plural, =0 {Aucun spectateur} =1 {1 spectateur} other {# spectateurs}}",
+    "white": "White",
+    "black": "Black",
+    "youWon": "Victoire !",
+    "youLost": "Defaite",
+    "moves": "Coups",
+    "whiteToMove": "Trait aux blancs",
+    "blackToMove": "Trait aux noirs",
+    "capturedByWhite": "Captures blancs",
+    "capturedByBlack": "Captures noirs",
+    "moveCounter": "Coup {move} · {halfMoves} demi-coups",
+    "review": "Revoir",
+    "noMovesYet": "Aucun coup joue",
+    "promoteTo": "Promouvoir en",
+    "choosePromotion": "Choisir la piece de promotion",
+    "promoteToLabel": "Promouvoir en {piece}",
+    "queen": "Dame",
+    "rook": "Tour",
+    "bishop": "Fou",
+    "knight": "Cavalier",
+    "reason": {
+      "checkmate": "par echec et mat",
+      "stalemate": "par pat",
+      "resignation": "par abandon",
+      "timeout": "au temps",
+      "draw_agreement": "par accord mutuel",
+      "insufficient_material": "materiel insuffisant",
+      "threefold_repetition": "triple repetition",
+      "fifty_move_rule": "regle des 50 coups",
+      "abandoned": "abandon"
+    }
+  },
+  "solo": {
+    "title": "Jouer vs IA",
+    "difficulty": "Difficulte",
+    "timeControl": "Cadence",
+    "start": "Lancer la partie",
+    "thinking": "L'IA reflechit...",
+    "white": "Blancs",
+    "blackAi": "Noirs (IA)",
+    "flip": "Inverser",
+    "switchSides": "Changer de camp"
+  },
+  "online": {
+    "title": "Jouer en Ligne",
+    "createGame": "Creer une partie",
+    "joinGame": "Rejoindre",
+    "gameNotFound": "Partie introuvable",
+    "shareLink": "Partagez ce lien pour inviter quelqu'un :",
+    "copyLink": "Copier le lien",
+    "copied": "Copie !",
+    "creating": "Creation de la partie...",
+    "waitingForOpponent": "En attente d'un adversaire"
+  },
+  "meta": {
+    "title": "Blitz & Chill — Echecs Sociaux",
+    "description": "Joue aux echecs solo contre Stockfish, ou defie tes amis. Mises sociales, vrai fun."
+  },
+  "theme": {
+    "switchTo": "Passer au theme {theme}",
+    "currentTheme": "Theme actuel : {theme}. Cliquer pour changer."
+  },
+  "setup": {
+    "title": "Nouvelle partie",
+    "timeControl": "Cadence",
+    "aiDifficulty": "Difficulte IA",
+    "level": "Niveau {level}",
+    "playAs": "Jouer avec",
+    "white": "Blancs",
+    "black": "Noirs",
+    "random": "Aleatoire",
+    "startGame": "Lancer la partie",
+    "beginner": "Debutant",
+    "maximum": "Maximum",
+    "difficulty": {
+      "1": "Debutant",
+      "2": "Casual",
+      "3": "Facile",
+      "4": "Intermediaire",
+      "5": "Club",
+      "6": "Fort",
+      "7": "Avance",
+      "8": "Expert",
+      "9": "Maitre",
+      "10": "Maximum"
+    }
+  }
+}
