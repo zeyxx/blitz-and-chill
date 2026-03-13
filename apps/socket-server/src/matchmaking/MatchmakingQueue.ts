@@ -34,6 +34,17 @@ function currentRange(entry: QueueEntry, now: number): number {
   );
 }
 
+/** Binary search: find insertion index to keep array sorted by rating (ascending). */
+function binaryInsertIndex(queue: QueueEntry[], rating: number): number {
+  let lo = 0, hi = queue.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (queue[mid]!.player.rating < rating) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 export class MatchmakingQueue {
   /** queueKey -> entries waiting for a match */
   private queues = new Map<string, QueueEntry[]>();
@@ -88,13 +99,14 @@ export class MatchmakingQueue {
       return 0;
     }
 
-    // No match — add to queue
+    // No match — binary insert to keep queue sorted by rating
     let queue = this.queues.get(key);
     if (!queue) {
       queue = [];
       this.queues.set(key, queue);
     }
-    queue.push(entry);
+    const insertIdx = binaryInsertIndex(queue, entry.player.rating);
+    queue.splice(insertIdx, 0, entry);
     this.socketToKey.set(socketId, key);
 
     return queue.length;
@@ -148,9 +160,8 @@ export class MatchmakingQueue {
 
   /**
    * Try to find a matching opponent in the given queue.
-   * Uses bidirectional rating range: both players must consider
-   * the other within their expanded range.
-   * Returns the matched entry (removed from queue) or null.
+   * Queue is sorted by rating — binary search to insertion point,
+   * then scan outward. O(k) where k = entries within MAX_RANGE.
    */
   private tryMatch(
     key: string,
@@ -161,29 +172,42 @@ export class MatchmakingQueue {
     if (!queue || queue.length === 0) return null;
 
     const newRange = currentRange(newEntry, now);
+    const rating = newEntry.player.rating;
+    const insertIdx = binaryInsertIndex(queue, rating);
+
     let bestIdx = -1;
     let bestDiff = Infinity;
 
-    for (let i = 0; i < queue.length; i++) {
+    // Scan left (lower ratings)
+    for (let i = insertIdx - 1; i >= 0; i--) {
       const candidate = queue[i]!;
-      const diff = Math.abs(candidate.player.rating - newEntry.player.rating);
+      const diff = rating - candidate.player.rating;
+      if (diff > MATCHMAKING_MAX_RANGE) break;
+
+      if (candidate.stake !== newEntry.stake) continue;
       const candidateRange = currentRange(candidate, now);
+      if (diff <= newRange && diff <= candidateRange && diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
 
-      // Bidirectional check: both players must accept the rating gap
-      if (diff <= newRange && diff <= candidateRange) {
-        // Stake must match (both 0, or equal)
-        if (candidate.stake !== newEntry.stake) continue;
+    // Scan right (higher or equal ratings)
+    for (let i = insertIdx; i < queue.length; i++) {
+      const candidate = queue[i]!;
+      const diff = candidate.player.rating - rating;
+      if (diff > MATCHMAKING_MAX_RANGE) break;
 
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestIdx = i;
-        }
+      if (candidate.stake !== newEntry.stake) continue;
+      const candidateRange = currentRange(candidate, now);
+      if (diff <= newRange && diff <= candidateRange && diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
       }
     }
 
     if (bestIdx === -1) return null;
 
-    // Remove matched entry from queue
     const matched = queue.splice(bestIdx, 1)[0]!;
     if (queue.length === 0) this.queues.delete(key);
     this.socketToKey.delete(matched.socketId);
@@ -194,6 +218,7 @@ export class MatchmakingQueue {
   /**
    * Periodic sweep: re-check all queues for matches
    * that became possible due to expanded ranges.
+   * Queue is sorted by rating — early break when diff > MAX_RANGE.
    */
   private sweep(): void {
     const now = Date.now();
@@ -201,7 +226,6 @@ export class MatchmakingQueue {
     for (const [key, queue] of this.queues.entries()) {
       if (queue.length < 2) continue;
 
-      // Try matching pairs with expanded ranges
       let i = 0;
       while (i < queue.length - 1) {
         const entry = queue[i]!;
@@ -210,7 +234,10 @@ export class MatchmakingQueue {
 
         for (let j = i + 1; j < queue.length; j++) {
           const candidate = queue[j]!;
-          const diff = Math.abs(candidate.player.rating - entry.player.rating);
+          const diff = candidate.player.rating - entry.player.rating;
+          // Sorted ascending: if diff > MAX_RANGE, all further are farther
+          if (diff > MATCHMAKING_MAX_RANGE) break;
+
           const candidateRange = currentRange(candidate, now);
 
           if (
@@ -218,7 +245,6 @@ export class MatchmakingQueue {
             diff <= candidateRange &&
             candidate.stake === entry.stake
           ) {
-            // Match found — remove both from queue
             queue.splice(j, 1);
             queue.splice(i, 1);
             this.socketToKey.delete(entry.socketId);
