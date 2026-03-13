@@ -32,6 +32,7 @@ export interface GameStateResult {
   opponentDisconnected: boolean;
   gracePeriodMs: number;
   error: string | null;
+  ratingChange: number | null;
   setDrawOffered: (v: boolean) => void;
   setDrawOfferSent: (v: boolean) => void;
 }
@@ -50,6 +51,7 @@ export function useGameState(gameId: string | null): GameStateResult {
   const [opponentDisconnected, setOpponentDisconnected] = useState(false);
   const [gracePeriodMs, setGracePeriodMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [ratingChange, setRatingChange] = useState<number | null>(null);
 
   const activeRef = useRef(true);
   const joinedRef = useRef(false);
@@ -112,7 +114,12 @@ export function useGameState(gameId: string | null): GameStateResult {
       setDrawOfferSent(false);
     };
 
-    const onGameOver = (data: { result: GameResult; reason: EndReason }) => {
+    const onGameOver = (data: {
+      result: GameResult;
+      reason: EndReason;
+      whiteRatingChange?: number;
+      blackRatingChange?: number;
+    }) => {
       if (!activeRef.current) return;
       setGame((prev) => {
         if (!prev) return prev;
@@ -123,6 +130,13 @@ export function useGameState(gameId: string | null): GameStateResult {
           endReason: data.reason,
         };
       });
+      setRatingChange(
+        playerColorRef.current === "w"
+          ? data.whiteRatingChange ?? null
+          : playerColorRef.current === "b"
+            ? data.blackRatingChange ?? null
+            : null
+      );
       setDrawOffered(false);
       setDrawOfferSent(false);
     };
@@ -261,6 +275,7 @@ export function useGameState(gameId: string | null): GameStateResult {
     opponentDisconnected,
     gracePeriodMs,
     error,
+    ratingChange,
     setDrawOffered,
     setDrawOfferSent,
   };

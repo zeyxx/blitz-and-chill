@@ -58,6 +58,7 @@ export default function OnlineGamePage() {
     drawOffered,
     drawOfferSent,
     error,
+    ratingChange,
     socket,
     reconnectFailed,
     makeMove: serverMakeMove,
@@ -355,6 +356,11 @@ export default function OnlineGamePage() {
                 <div className="text-sm text-muted">
                   {game.endReason ? t(`game.reason.${game.endReason}`) : ""}
                 </div>
+                {ratingChange !== null && (
+                  <div className={`text-sm font-medium ${ratingChange >= 0 ? "text-success" : "text-danger"}`}>
+                    {ratingChange >= 0 ? "+" : ""}{ratingChange} ELO
+                  </div>
+                )}
               </div>
             )}
             {isActive && !drawOffered && !drawOfferSent && !opponentDisconnected && (

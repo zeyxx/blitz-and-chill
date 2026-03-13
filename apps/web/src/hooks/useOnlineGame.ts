@@ -24,6 +24,7 @@ interface OnlineGameState {
   drawOfferSent: boolean;
   isCheck: boolean;
   error: string | null;
+  ratingChange: number | null;
   socket: TypedSocket | null;
   reconnectFailed: boolean;
 }
@@ -55,6 +56,7 @@ export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGa
     opponentDisconnected,
     gracePeriodMs,
     error,
+    ratingChange,
     setDrawOffered,
     setDrawOfferSent,
   } = useGameState(gameId);
@@ -77,6 +79,7 @@ export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGa
     drawOfferSent,
     isCheck,
     error,
+    ratingChange,
     socket,
     reconnectFailed,
     ...actions,
