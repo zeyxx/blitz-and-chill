@@ -480,6 +480,89 @@ describe("GameRoom", () => {
     });
   });
 
+  describe("move idempotence", () => {
+    it("returns cached result when same player retries after success", () => {
+      room.addPlayer("socket-w", makePlayer("white"));
+      room.addPlayer("socket-b", makePlayer("black"));
+
+      const result1 = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      expect(result1.valid).toBe(true);
+
+      // Retry same socket — it's now black's turn, but cache should return success
+      const result2 = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      expect(result2.valid).toBe(true);
+      expect(result2.fen).toBe(result1.fen);
+    });
+
+    it("does not return stale cache after opponent moves", () => {
+      room.addPlayer("socket-w", makePlayer("white"));
+      room.addPlayer("socket-b", makePlayer("black"));
+
+      room.makeMove("socket-w", { from: "e2", to: "e4" });
+      room.makeMove("socket-b", { from: "e7", to: "e5" });
+
+      // White retries their old e2-e4 — moveCount advanced, cache stale
+      const result = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      // e2 is empty now, so this should fail
+      expect(result.valid).toBe(false);
+    });
+  });
+
+  describe("move idempotence — edge cases", () => {
+    beforeEach(() => {
+      room.addPlayer("socket-w", makePlayer("white"));
+      room.addPlayer("socket-b", makePlayer("black"));
+    });
+
+    it("reconnect migrates cache so retry with new socketId returns cached result", () => {
+      // White makes a move
+      const result1 = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      expect(result1.valid).toBe(true);
+
+      // White disconnects and reconnects with a new socket ID
+      room.handleDisconnect("socket-w");
+      room.handleReconnect("socket-w", "socket-w-new");
+
+      // Retry with the new socket ID — cache should have migrated
+      const result2 = room.makeMove("socket-w-new", { from: "e2", to: "e4" });
+      expect(result2.valid).toBe(true);
+      expect(result2.fen).toBe(result1.fen);
+      expect(result2.san).toBe(result1.san);
+    });
+
+    it("endGame clears cache so post-game moves return game_over not cached result", () => {
+      // White makes a move (gets cached)
+      const result1 = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      expect(result1.valid).toBe(true);
+
+      // Black resigns — game ends, cache should be cleared
+      room.resign("socket-b");
+      expect(room.status).toBe("completed");
+
+      // White retries their move — should get "game_over", not the cached result
+      const result2 = room.makeMove("socket-w", { from: "e2", to: "e4" });
+      expect(result2.valid).toBe(false);
+      expect(result2.error).toBe("game_over");
+    });
+
+    it("reconnect with no prior moves does not crash", () => {
+      // White disconnects without having made any move (no cache entry)
+      room.handleDisconnect("socket-w");
+
+      // Reconnect — should not throw
+      expect(() => {
+        room.handleReconnect("socket-w", "socket-w-new");
+      }).not.toThrow();
+
+      // Game should still be active and playable
+      expect(room.status).toBe("active");
+      expect(room.getPlayerColor("socket-w-new")).toBe("w");
+
+      const result = room.makeMove("socket-w-new", { from: "e2", to: "e4" });
+      expect(result.valid).toBe(true);
+    });
+  });
+
   describe("endGame idempotency", () => {
     it("calling endGame multiple times doesn't change result", () => {
       room.addPlayer("socket-w", makePlayer("white"));

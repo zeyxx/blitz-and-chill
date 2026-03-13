@@ -56,6 +56,9 @@ export class GameRoom {
   // Disconnect handling
   private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
+  // Move idempotence: cache last successful result per socket
+  private lastMoveResult = new Map<string, { moveCount: number; result: MoveResult }>();
+
   // Callbacks for emitting events
   onMove?: (move: MoveRecord, fen: string, turn: PieceColor, clock: ClockState) => void;
   onGameOver?: (result: GameResult, reason: EndReason) => void;
@@ -130,6 +133,12 @@ export class GameRoom {
 
     const turn = getCurrentTurn(this.chess);
     if (color !== turn) {
+      // Idempotence: if this socket's last successful move matches current
+      // state, return cached result (handles ack-lost retries)
+      const cached = this.lastMoveResult.get(socketId);
+      if (cached && cached.moveCount === this.moves.length) {
+        return cached.result;
+      }
       return { valid: false, error: "not_your_turn" };
     }
 
@@ -195,7 +204,10 @@ export class GameRoom {
     // Emit move event
     this.onMove?.(record, fen, getCurrentTurn(this.chess), clock);
 
-    return { valid: true, fen, san, clock };
+    const result: MoveResult = { valid: true, fen, san, clock };
+    // Cache for idempotence (ack-lost retry protection)
+    this.lastMoveResult.set(socketId, { moveCount: this.moves.length, result });
+    return result;
   }
 
   /** Handle resignation. */
@@ -274,6 +286,13 @@ export class GameRoom {
     if (timer) {
       clearTimeout(timer);
       this.disconnectTimers.delete(socketId);
+    }
+
+    // Migrate idempotence cache to new socket ID
+    const cached = this.lastMoveResult.get(socketId);
+    if (cached) {
+      this.lastMoveResult.delete(socketId);
+      this.lastMoveResult.set(newSocketId, cached);
     }
 
     this.onReconnect?.(newSocketId);
@@ -376,6 +395,9 @@ export class GameRoom {
       clearTimeout(timer);
     }
     this.disconnectTimers.clear();
+
+    // Clear idempotence cache — game is over, no more moves
+    this.lastMoveResult.clear();
 
     this.onGameOver?.(result, reason);
   }

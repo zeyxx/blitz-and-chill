@@ -9,6 +9,7 @@ import type {
 import { INITIAL_RATING, INITIAL_RD } from "@blitzchill/shared";
 import { GameManager } from "../game/GameManager.js";
 import { GameRoom } from "../game/GameRoom.js";
+import { RateLimiter } from "../middleware/rate-limiter.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -104,11 +105,22 @@ function emitError(socket: TypedSocket, code: string, message: string): void {
 export function registerGameHandlers(
   io: TypedServer,
   socket: TypedSocket,
-  manager: GameManager
+  manager: GameManager,
+  rateLimiter: RateLimiter
 ): void {
+  /** Check rate limit; emit error and return true if blocked. */
+  function rateLimited(event: string): boolean {
+    if (!rateLimiter.check(socket.id, event)) {
+      emitError(socket, "rate_limited", "Too many requests, slow down");
+      return true;
+    }
+    return false;
+  }
+
   // --- Create a new game (challenge link flow) ---
   socket.on("game:create", (data, ack) => {
     try {
+      if (rateLimited("game:create")) { ack({ gameId: "" }); return; }
       if (!data || !isValidTimeControl(data.timeControl)) {
         emitError(socket, "invalid_data", "Invalid time control");
         ack({ gameId: "" });
@@ -140,6 +152,7 @@ export function registerGameHandlers(
   // --- Join an existing game ---
   socket.on("game:join", (data, ack) => {
     try {
+      if (rateLimited("game:join")) { ack(null); return; }
       if (!data || !isValidGameId(data.gameId)) {
         ack(null);
         return;
@@ -179,6 +192,7 @@ export function registerGameHandlers(
   // --- Submit a move ---
   socket.on("game:move", (moveData, ack) => {
     try {
+      if (rateLimited("game:move")) { ack({ valid: false, error: "invalid_data" }); return; }
       if (!isValidMoveData(moveData)) {
         ack({ valid: false, error: "invalid_data" });
         return;
@@ -200,6 +214,7 @@ export function registerGameHandlers(
   // --- Resign ---
   socket.on("game:resign", () => {
     try {
+      if (rateLimited("game:resign")) return;
       manager.getGameForSocket(socket.id)?.resign(socket.id);
     } catch (err) {
       console.error("[game:resign] error:", err);
@@ -209,6 +224,7 @@ export function registerGameHandlers(
   // --- Draw flow ---
   socket.on("game:draw:offer", () => {
     try {
+      if (rateLimited("game:draw:offer")) return;
       manager.getGameForSocket(socket.id)?.offerDraw(socket.id);
     } catch (err) {
       console.error("[game:draw:offer] error:", err);
@@ -217,6 +233,7 @@ export function registerGameHandlers(
 
   socket.on("game:draw:accept", () => {
     try {
+      if (rateLimited("game:draw:accept")) return;
       manager.getGameForSocket(socket.id)?.acceptDraw(socket.id);
     } catch (err) {
       console.error("[game:draw:accept] error:", err);
@@ -225,6 +242,7 @@ export function registerGameHandlers(
 
   socket.on("game:draw:decline", () => {
     try {
+      if (rateLimited("game:draw:decline")) return;
       manager.getGameForSocket(socket.id)?.declineDraw(socket.id);
     } catch (err) {
       console.error("[game:draw:decline] error:", err);
@@ -245,6 +263,7 @@ export function registerGameHandlers(
       }
 
       manager.dissociateSocket(socket.id);
+      rateLimiter.removeSocket(socket.id);
     } catch (err) {
       console.error("[disconnect] error:", err);
     }

@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import type { TimeControl, MoveData } from "@blitzchill/shared";
+import { registerGameHandlers } from "../handlers/game-handlers.js";
+import { GameManager } from "../game/GameManager.js";
+import { RateLimiter } from "../middleware/rate-limiter.js";
 
 // We can't easily test the full Socket.IO handler registration without
 // a real socket server, but we CAN import and test the validation helpers
@@ -181,5 +184,344 @@ describe("Input validation helpers", () => {
     it("accepts max length string", () => {
       expect(isValidGameId("a".repeat(32))).toBe(true);
     });
+  });
+});
+
+// ============================================================
+// Integration tests for registerGameHandlers
+// ============================================================
+
+const VALID_TC: TimeControl = { base: 300, increment: 3, label: "5+3", preset: "blitz" };
+
+/** Mock socket with event handler registry */
+function createMockSocket(id = "socket-1") {
+  const handlers = new Map<string, Function>();
+  return {
+    id,
+    on: vi.fn((event: string, handler: Function) => { handlers.set(event, handler); }),
+    emit: vi.fn(),
+    join: vi.fn(),
+    /** Helper to simulate client emitting an event */
+    trigger: (event: string, ...args: unknown[]) => { handlers.get(event)?.(...args); },
+  };
+}
+
+/** Mock io (server) */
+function createMockIO() {
+  const toEmit = vi.fn();
+  return {
+    to: vi.fn(() => ({ emit: toEmit })),
+    _toEmit: toEmit,
+  };
+}
+
+describe("registerGameHandlers integration", () => {
+  let manager: GameManager;
+  let rateLimiter: RateLimiter;
+  let io: ReturnType<typeof createMockIO>;
+  let socket: ReturnType<typeof createMockSocket>;
+
+  beforeEach(() => {
+    manager = new GameManager();
+    rateLimiter = new RateLimiter();
+    io = createMockIO();
+    socket = createMockSocket("socket-1");
+
+    registerGameHandlers(io as any, socket as any, manager, rateLimiter);
+  });
+
+  afterEach(() => {
+    manager.destroy();
+    rateLimiter.destroy();
+  });
+
+  // --- game:create ---
+
+  it("game:create — creates a game, returns gameId via ack, socket joins room", () => {
+    const ack = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ack);
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    const { gameId } = ack.mock.calls[0][0];
+    expect(typeof gameId).toBe("string");
+    expect(gameId.length).toBeGreaterThan(0);
+
+    // Socket should have joined the room
+    expect(socket.join).toHaveBeenCalledWith(gameId);
+
+    // Manager should know about the game
+    const room = manager.getGame(gameId);
+    expect(room).toBeDefined();
+    expect(room!.status).toBe("waiting");
+
+    // Manager should associate the socket
+    expect(manager.getGameForSocket("socket-1")).toBe(room);
+  });
+
+  it("game:create rate limited — ack returns empty gameId, error emitted", () => {
+    // Exhaust the rate limit for game:create (max: 2 in 10s)
+    const ack1 = vi.fn();
+    const ack2 = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ack1);
+    socket.trigger("game:create", { timeControl: VALID_TC }, ack2);
+
+    // Third call should be rate limited
+    const ack3 = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ack3);
+
+    expect(ack3).toHaveBeenCalledWith({ gameId: "" });
+    expect(socket.emit).toHaveBeenCalledWith("game:error", {
+      code: "rate_limited",
+      message: "Too many requests, slow down",
+    });
+  });
+
+  it("game:create invalid data — error emitted, ack returns empty gameId", () => {
+    const ack = vi.fn();
+    // Missing label and preset
+    socket.trigger("game:create", { timeControl: { base: 300, increment: 3 } }, ack);
+
+    expect(ack).toHaveBeenCalledWith({ gameId: "" });
+    expect(socket.emit).toHaveBeenCalledWith("game:error", {
+      code: "invalid_data",
+      message: "Invalid time control",
+    });
+  });
+
+  // --- game:join ---
+
+  it("game:join — joins existing game, ack returns game state", () => {
+    // First, create a game with socket-1
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    // Second socket joins the game
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    expect(ackJoin).toHaveBeenCalledTimes(1);
+    const state = ackJoin.mock.calls[0][0];
+    expect(state).not.toBeNull();
+    expect(state.gameId).toBe(gameId);
+    expect(state.status).toBe("active"); // Both players joined → active
+    expect(state.white).not.toBeNull();
+    expect(state.black).not.toBeNull();
+
+    // Socket2 should have joined the room
+    expect(socket2.join).toHaveBeenCalledWith(gameId);
+
+    // io.to should have broadcast game:state (game just started)
+    expect(io.to).toHaveBeenCalledWith(gameId);
+    expect(io._toEmit).toHaveBeenCalledWith("game:state", expect.objectContaining({ gameId }));
+  });
+
+  it("game:join non-existent game — ack returns null", () => {
+    const ack = vi.fn();
+    socket.trigger("game:join", { gameId: "nonexistent" }, ack);
+
+    expect(ack).toHaveBeenCalledWith(null);
+  });
+
+  // --- game:move ---
+
+  it("game:move — makes a valid move, ack returns valid result", () => {
+    // Set up a full game (create + join with two sockets)
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    // White (socket-1) makes a move
+    const ackMove = vi.fn();
+    socket.trigger("game:move", { from: "e2", to: "e4" }, ackMove);
+
+    expect(ackMove).toHaveBeenCalledTimes(1);
+    const result = ackMove.mock.calls[0][0];
+    expect(result.valid).toBe(true);
+    expect(result.san).toBe("e4");
+    expect(result.fen).toBeDefined();
+    expect(result.clock).toBeDefined();
+  });
+
+  it("game:move rate limited — ack returns error", () => {
+    // Set up a full game
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    // Exhaust the rate limit for game:move (max: 5 in 1s)
+    for (let i = 0; i < 5; i++) {
+      rateLimiter.check("socket-1", "game:move");
+    }
+
+    const ackMove = vi.fn();
+    socket.trigger("game:move", { from: "e2", to: "e4" }, ackMove);
+
+    expect(ackMove).toHaveBeenCalledWith({ valid: false, error: "invalid_data" });
+    expect(socket.emit).toHaveBeenCalledWith("game:error", {
+      code: "rate_limited",
+      message: "Too many requests, slow down",
+    });
+  });
+
+  it("game:move invalid data — ack returns error", () => {
+    // Set up a full game
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    // Send bad move data
+    const ackMove = vi.fn();
+    socket.trigger("game:move", { from: "z9", to: "z1" }, ackMove);
+
+    expect(ackMove).toHaveBeenCalledWith({ valid: false, error: "invalid_data" });
+  });
+
+  // --- game:resign ---
+
+  it("game:resign — calls room.resign", () => {
+    // Set up a full game
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    const room = manager.getGame(gameId)!;
+    expect(room.status).toBe("active");
+
+    // White resigns
+    socket.trigger("game:resign");
+
+    expect(room.status).toBe("completed");
+    expect(room.getState().result).toBe("black_win");
+    expect(room.getState().endReason).toBe("resignation");
+  });
+
+  // --- game:draw:offer ---
+
+  it("game:draw:offer — calls room.offerDraw", () => {
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    const room = manager.getGame(gameId)!;
+
+    // White offers draw
+    socket.trigger("game:draw:offer");
+
+    expect(room.getState().drawOfferFrom).toBe("w");
+    // wireRoomEvents should have emitted via io.to
+    expect(io.to).toHaveBeenCalledWith(gameId);
+    expect(io._toEmit).toHaveBeenCalledWith("game:draw:offered", { from: "w" });
+  });
+
+  // --- game:draw:accept ---
+
+  it("game:draw:accept — calls room.acceptDraw", () => {
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    const room = manager.getGame(gameId)!;
+
+    // White offers draw, black accepts
+    socket.trigger("game:draw:offer");
+    socket2.trigger("game:draw:accept");
+
+    expect(room.status).toBe("completed");
+    expect(room.getState().result).toBe("draw");
+    expect(room.getState().endReason).toBe("draw_agreement");
+  });
+
+  // --- game:draw:decline ---
+
+  it("game:draw:decline — calls room.declineDraw", () => {
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    const room = manager.getGame(gameId)!;
+
+    // White offers draw, black declines
+    socket.trigger("game:draw:offer");
+    expect(room.getState().drawOfferFrom).toBe("w");
+
+    socket2.trigger("game:draw:decline");
+    expect(room.getState().drawOfferFrom).toBeNull();
+
+    // wireRoomEvents should have emitted game:draw:declined
+    expect(io._toEmit).toHaveBeenCalledWith("game:draw:declined");
+  });
+
+  // --- disconnect ---
+
+  it("disconnect — calls room.handleDisconnect, rateLimiter.removeSocket, manager.dissociateSocket", () => {
+    const ackCreate = vi.fn();
+    socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate);
+    const { gameId } = ackCreate.mock.calls[0][0];
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackJoin = vi.fn();
+    socket2.trigger("game:join", { gameId }, ackJoin);
+
+    const room = manager.getGame(gameId)!;
+    expect(room.status).toBe("active");
+
+    // Spy on room and dependencies
+    const handleDisconnectSpy = vi.spyOn(room, "handleDisconnect");
+    const removeSocketSpy = vi.spyOn(rateLimiter, "removeSocket");
+    const dissociateSocketSpy = vi.spyOn(manager, "dissociateSocket");
+
+    // White disconnects
+    socket.trigger("disconnect");
+
+    expect(handleDisconnectSpy).toHaveBeenCalledWith("socket-1");
+    expect(removeSocketSpy).toHaveBeenCalledWith("socket-1");
+    expect(dissociateSocketSpy).toHaveBeenCalledWith("socket-1");
+
+    // Manager should no longer associate socket-1 to a game
+    expect(manager.getGameForSocket("socket-1")).toBeUndefined();
+
+    // wireRoomEvents should have emitted game:opponent:disconnected
+    expect(io.to).toHaveBeenCalledWith(gameId);
+    expect(io._toEmit).toHaveBeenCalledWith("game:opponent:disconnected", expect.objectContaining({ gracePeriodMs: expect.any(Number) }));
   });
 });
