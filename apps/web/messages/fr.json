@@ -139,6 +139,13 @@
     "empty": "Aucun message",
     "system": "Systeme"
   },
+  "leaderboard": {
+    "title": "Classement",
+    "player": "Joueur",
+    "rating": "Classement",
+    "games": "Parties",
+    "noPlayers": "Aucun joueur classe."
+  },
   "games": {
     "title": "Mes parties",
     "noGames": "Aucune partie jouee.",

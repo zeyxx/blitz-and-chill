@@ -139,6 +139,13 @@
     "empty": "No messages yet",
     "system": "System"
   },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "player": "Player",
+    "rating": "Rating",
+    "games": "Games",
+    "noPlayers": "No rated players yet."
+  },
   "games": {
     "title": "My Games",
     "noGames": "No games played yet.",
