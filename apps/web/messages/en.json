@@ -108,6 +108,23 @@
     "switchTo": "Switch to {theme}",
     "currentTheme": "Current theme: {theme}. Click to switch."
   },
+  "review": {
+    "title": "Game Review",
+    "moves": "Moves",
+    "noMoves": "No moves",
+    "first": "Go to start",
+    "previous": "Previous move",
+    "next": "Next move",
+    "last": "Go to end",
+    "backToHome": "Back to Home"
+  },
+  "chat": {
+    "title": "Chat",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "empty": "No messages yet",
+    "system": "System"
+  },
   "setup": {
     "title": "New Game",
     "timeControl": "Time Control",

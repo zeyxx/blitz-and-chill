@@ -124,6 +124,21 @@ export interface GameState {
   spectatorCount: number;
 }
 
+// ============ Chat ============
+
+export interface ChatMessage {
+  /** Unique message ID (server-generated) */
+  id: string;
+  /** Sender color (null = system message) */
+  sender: PieceColor | null;
+  /** Sender display name */
+  username: string;
+  /** Message text */
+  text: string;
+  /** Server timestamp */
+  timestamp: number;
+}
+
 // ============ Initial State ============
 
 export const STARTING_FEN =

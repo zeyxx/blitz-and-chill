@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useSocket } from "./useSocket";
 import { useGameState } from "./useGameState";
 import { useGameActions } from "./useGameActions";
+import type { TypedSocket } from "@/lib/socket";
 import type {
   GameState,
   MoveData,
@@ -23,6 +24,7 @@ interface OnlineGameState {
   drawOfferSent: boolean;
   isCheck: boolean;
   error: string | null;
+  socket: TypedSocket | null;
 }
 
 interface OnlineGameActions {
@@ -38,7 +40,7 @@ interface OnlineGameActions {
  * Composes useSocket + useGameState + useGameActions.
  */
 export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGameActions {
-  const { isConnected } = useSocket();
+  const { socket, isConnected } = useSocket();
 
   const {
     game,
@@ -74,6 +76,7 @@ export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGa
     drawOfferSent,
     isCheck,
     error,
+    socket,
     ...actions,
   };
 }

@@ -9,6 +9,8 @@ import ChessClock from "@/components/chess/ChessClock";
 import MoveHistory from "@/components/chess/MoveHistory";
 import PromotionDialog from "@/components/chess/PromotionDialog";
 import DisconnectBanner from "@/components/chess/DisconnectBanner";
+import ChatPanel from "@/components/chess/ChatPanel";
+import ReviewBoard from "@/components/chess/ReviewBoard";
 import { useOnlineGame } from "@/hooks/useOnlineGame";
 import { useGameStore } from "@/stores/game-store";
 import { createChessInstance } from "@blitzchill/shared";
@@ -56,6 +58,7 @@ export default function OnlineGamePage() {
     drawOffered,
     drawOfferSent,
     error,
+    socket,
     makeMove: serverMakeMove,
     resign,
     offerDraw,
@@ -95,6 +98,9 @@ export default function OnlineGamePage() {
         : null,
     });
   }, [game, isCheck, captured, updateFromEngine]);
+
+  // Review mode
+  const [reviewMode, setReviewMode] = useState(false);
 
   // Promotion state
   const [pendingPromotion, setPendingPromotion] = useState<{
@@ -227,6 +233,27 @@ export default function OnlineGamePage() {
   const topSide = playerColor === "w" ? "b" : "w";
   const bottomSide = playerColor === "w" ? "w" : "b";
 
+  // Review mode
+  if (reviewMode && isOver && game.moves.length > 0) {
+    return (
+      <div className="min-h-[calc(100vh-3.5rem)] flex flex-col gap-4 p-4 max-w-6xl mx-auto">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-foreground">{t("review.title")}</h2>
+          <button
+            onClick={() => setReviewMode(false)}
+            className="px-4 py-2 bg-card border border-card-border rounded-lg text-sm text-foreground hover:opacity-80"
+          >
+            {t("game.backToHome")}
+          </button>
+        </div>
+        <ReviewBoard
+          moves={game.moves}
+          orientation={playerColor === "b" ? "black" : "white"}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
       {/* Board column with clocks */}
@@ -344,6 +371,9 @@ export default function OnlineGamePage() {
           <MoveHistory />
         </div>
 
+        {/* Chat */}
+        <ChatPanel socket={socket} playerColor={playerColor} />
+
         {/* Actions */}
         <div className="flex gap-2">
           <Link
@@ -352,6 +382,14 @@ export default function OnlineGamePage() {
           >
             {t("game.newGame")}
           </Link>
+          {isOver && game.moves.length > 0 && (
+            <button
+              onClick={() => setReviewMode(true)}
+              className="py-2.5 px-4 bg-accent/10 hover:bg-accent/20 text-accent rounded-lg font-medium transition-colors text-sm border border-accent/30"
+            >
+              {t("game.review")}
+            </button>
+          )}
           {isActive && !isSpectator && (
             <>
               <button

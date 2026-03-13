@@ -3,6 +3,7 @@ import {
   isValidTimeControl,
   isValidMoveData,
   isValidGameId,
+  isValidChatMessage,
 } from "../utils/validation";
 
 describe("isValidTimeControl", () => {
@@ -143,5 +144,43 @@ describe("isValidGameId", () => {
     expect(isValidGameId(123)).toBe(false);
     expect(isValidGameId(null)).toBe(false);
     expect(isValidGameId(undefined)).toBe(false);
+  });
+});
+
+describe("isValidChatMessage", () => {
+  it("accepts valid message", () => {
+    expect(isValidChatMessage({ text: "Hello!" })).toBe(true);
+  });
+
+  it("rejects null", () => {
+    expect(isValidChatMessage(null)).toBe(false);
+  });
+
+  it("rejects non-object", () => {
+    expect(isValidChatMessage("hello")).toBe(false);
+  });
+
+  it("rejects empty text", () => {
+    expect(isValidChatMessage({ text: "" })).toBe(false);
+  });
+
+  it("rejects whitespace-only text", () => {
+    expect(isValidChatMessage({ text: "   " })).toBe(false);
+  });
+
+  it("rejects text over 200 characters", () => {
+    expect(isValidChatMessage({ text: "a".repeat(201) })).toBe(false);
+  });
+
+  it("accepts text at max length (200)", () => {
+    expect(isValidChatMessage({ text: "a".repeat(200) })).toBe(true);
+  });
+
+  it("rejects missing text field", () => {
+    expect(isValidChatMessage({ message: "hello" })).toBe(false);
+  });
+
+  it("rejects non-string text", () => {
+    expect(isValidChatMessage({ text: 123 })).toBe(false);
   });
 });

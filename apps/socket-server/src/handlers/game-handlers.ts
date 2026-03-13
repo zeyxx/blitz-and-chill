@@ -7,7 +7,8 @@ import { GameManager } from "../game/GameManager.js";
 import { RateLimiter } from "../middleware/rate-limiter.js";
 import { anonPlayer } from "../utils/player.js";
 import { wireRoomEvents } from "../utils/room-events.js";
-import { isValidTimeControl, isValidMoveData, isValidGameId } from "../utils/validation.js";
+import { randomBytes } from "node:crypto";
+import { isValidTimeControl, isValidMoveData, isValidGameId, isValidChatMessage } from "../utils/validation.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -164,6 +165,31 @@ export function registerGameHandlers(
       manager.getGameForSocket(socket.id)?.declineDraw(socket.id);
     } catch (err) {
       console.error("[game:draw:decline] error:", err);
+    }
+  });
+
+  // --- Chat ---
+  socket.on("game:chat:send", (data) => {
+    try {
+      if (rateLimited("game:chat:send")) return;
+      if (!isValidChatMessage(data)) return;
+
+      const room = manager.getGameForSocket(socket.id);
+      if (!room) return;
+
+      const color = room.getPlayerColor(socket.id);
+      const player = color === "w" ? room.white : color === "b" ? room.black : null;
+      const username = player?.info.username ?? "Spectator";
+
+      io.to(room.id).emit("game:chat:message", {
+        id: randomBytes(4).toString("hex"),
+        sender: color,
+        username,
+        text: data.text.trim(),
+        timestamp: Date.now(),
+      });
+    } catch (err) {
+      console.error("[game:chat:send] error:", err);
     }
   });
 

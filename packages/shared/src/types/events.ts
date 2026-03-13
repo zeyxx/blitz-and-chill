@@ -8,6 +8,7 @@ import type {
   TimeControl,
   PlayerInfo,
   MoveRecord,
+  ChatMessage,
 } from "./game";
 
 // ============ Socket.IO Typed Events ============
@@ -60,6 +61,9 @@ export interface ClientToServerEvents {
 
   /** Leave matchmaking queue */
   "matchmaking:leave": () => void;
+
+  /** Send a chat message */
+  "game:chat:send": (data: { text: string }) => void;
 }
 
 // --- Server -> Client ---
@@ -117,4 +121,7 @@ export interface ServerToClientEvents {
 
   /** Removed from queue */
   "matchmaking:cancelled": (data: { reason: string }) => void;
+
+  /** Chat message received */
+  "game:chat:message": (message: ChatMessage) => void;
 }

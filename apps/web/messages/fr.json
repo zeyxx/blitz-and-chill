@@ -108,6 +108,23 @@
     "switchTo": "Passer au theme {theme}",
     "currentTheme": "Theme actuel : {theme}. Cliquer pour changer."
   },
+  "review": {
+    "title": "Revoir la partie",
+    "moves": "Coups",
+    "noMoves": "Aucun coup",
+    "first": "Retour au debut",
+    "previous": "Coup precedent",
+    "next": "Coup suivant",
+    "last": "Aller a la fin",
+    "backToHome": "Retour"
+  },
+  "chat": {
+    "title": "Chat",
+    "placeholder": "Ecrivez un message...",
+    "send": "Envoyer",
+    "empty": "Aucun message",
+    "system": "Systeme"
+  },
   "setup": {
     "title": "Nouvelle partie",
     "timeControl": "Cadence",

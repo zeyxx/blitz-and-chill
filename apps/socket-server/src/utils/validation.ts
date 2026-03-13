@@ -32,3 +32,15 @@ export function isValidMoveData(data: unknown): data is MoveData {
 export function isValidGameId(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 && id.length <= 32;
 }
+
+const MAX_CHAT_LENGTH = 200;
+
+export function isValidChatMessage(data: unknown): data is { text: string } {
+  if (!data || typeof data !== "object") return false;
+  const d = data as Record<string, unknown>;
+  return (
+    typeof d.text === "string" &&
+    d.text.trim().length > 0 &&
+    d.text.length <= MAX_CHAT_LENGTH
+  );
+}
