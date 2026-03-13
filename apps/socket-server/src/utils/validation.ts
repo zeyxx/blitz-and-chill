@@ -1,5 +1,7 @@
 import type { TimeControl, MoveData } from "@blitzchill/shared";
 
+const VALID_PRESETS = new Set(["bullet", "blitz", "rapid", "classical"]);
+
 export function isValidTimeControl(tc: unknown): tc is TimeControl {
   if (!tc || typeof tc !== "object") return false;
   const t = tc as Record<string, unknown>;
@@ -11,7 +13,8 @@ export function isValidTimeControl(tc: unknown): tc is TimeControl {
     t.increment >= 0 &&
     t.increment <= 180 &&
     typeof t.label === "string" &&
-    typeof t.preset === "string"
+    typeof t.preset === "string" &&
+    VALID_PRESETS.has(t.preset as string)
   );
 }
 
