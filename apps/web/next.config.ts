@@ -5,7 +5,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   // Allow importing from monorepo packages
-  transpilePackages: ["@blitzchill/shared"],
+  transpilePackages: ["@blitzchill/shared", "@blitzchill/db"],
 
   // Headers for Stockfish WASM
   async headers() {
