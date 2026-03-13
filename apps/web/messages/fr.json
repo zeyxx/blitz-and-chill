@@ -92,7 +92,13 @@
     "copyLink": "Copier le lien",
     "copied": "Copie !",
     "creating": "Creation de la partie...",
-    "waitingForOpponent": "En attente d'un adversaire"
+    "waitingForOpponent": "En attente d'un adversaire",
+    "findMatch": "Trouver un adversaire",
+    "createChallenge": "Creer un lien de defi",
+    "searching": "Recherche d'un adversaire...",
+    "matchFound": "Adversaire trouve !",
+    "cancel": "Annuler",
+    "or": "ou"
   },
   "meta": {
     "title": "Blitz & Chill — Echecs Sociaux",
@@ -125,6 +131,7 @@
       "8": "Expert",
       "9": "Maitre",
       "10": "Maximum"
-    }
+    },
+    "or": "ou"
   }
 }

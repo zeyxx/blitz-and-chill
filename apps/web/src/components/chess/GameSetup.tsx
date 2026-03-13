@@ -5,33 +5,57 @@ import { useTranslations } from "next-intl";
 import { TIME_CONTROLS } from "@blitzchill/shared";
 import type { TimeControl, PieceColor } from "@blitzchill/shared";
 
+export interface GameSetupConfig {
+  timeControl: TimeControl;
+  timeControlKey: string;
+  difficulty: number;
+  playerColor: PieceColor;
+}
+
 interface GameSetupProps {
-  onStart: (config: {
-    timeControl: TimeControl;
-    timeControlKey: string;
-    difficulty: number;
-    playerColor: PieceColor;
-  }) => void;
+  onStart: (config: GameSetupConfig) => void;
+  /** Optional secondary action (e.g., "Create Challenge Link") */
+  onSecondaryAction?: (config: GameSetupConfig) => void;
+  /** Custom label for the primary submit button */
+  submitLabel?: string;
+  /** Custom label for the secondary action button */
+  secondaryLabel?: string;
   /** Hide AI-specific options in online mode */
   mode?: "solo" | "online";
 }
 
 const TC_ENTRIES = Object.entries(TIME_CONTROLS);
 
-export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
+export default function GameSetup({
+  onStart,
+  onSecondaryAction,
+  submitLabel,
+  secondaryLabel,
+  mode = "solo",
+}: GameSetupProps) {
   const t = useTranslations("setup");
   const [selectedTC, setSelectedTC] = useState("blitz_5_3");
   const [difficulty, setDifficulty] = useState(3);
   const [playerColor, setPlayerColor] = useState<PieceColor | "random">("w");
 
-  const handleStart = () => {
+  const getConfig = (): GameSetupConfig | null => {
     const tc = TIME_CONTROLS[selectedTC];
-    if (!tc) return;
+    if (!tc) return null;
     const color: PieceColor =
       playerColor === "random"
         ? (Math.random() < 0.5 ? "w" : "b")
         : playerColor;
-    onStart({ timeControl: tc, timeControlKey: selectedTC, difficulty, playerColor: color });
+    return { timeControl: tc, timeControlKey: selectedTC, difficulty, playerColor: color };
+  };
+
+  const handleStart = () => {
+    const config = getConfig();
+    if (config) onStart(config);
+  };
+
+  const handleSecondary = () => {
+    const config = getConfig();
+    if (config) onSecondaryAction?.(config);
   };
 
   return (
@@ -119,13 +143,30 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
         </section>
       )}
 
-      {/* Start Button */}
+      {/* Primary Action */}
       <button
         onClick={handleStart}
         className="w-full py-3.5 bg-success hover:bg-success-hover text-white rounded-lg font-semibold text-lg transition-colors"
       >
-        {t("startGame")}
+        {submitLabel ?? t("startGame")}
       </button>
+
+      {/* Secondary Action */}
+      {onSecondaryAction && secondaryLabel && (
+        <>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-sm text-muted">{t("or") ?? "or"}</span>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+          <button
+            onClick={handleSecondary}
+            className="w-full py-3 px-4 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-surface transition-colors"
+          >
+            {secondaryLabel}
+          </button>
+        </>
+      )}
     </div>
   );
 }

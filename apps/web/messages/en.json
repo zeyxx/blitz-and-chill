@@ -92,7 +92,13 @@
     "copyLink": "Copy link",
     "copied": "Copied!",
     "creating": "Creating game...",
-    "waitingForOpponent": "Waiting for an opponent"
+    "waitingForOpponent": "Waiting for an opponent",
+    "findMatch": "Find Match",
+    "createChallenge": "Create Challenge Link",
+    "searching": "Searching for opponent...",
+    "matchFound": "Opponent found!",
+    "cancel": "Cancel",
+    "or": "or"
   },
   "meta": {
     "title": "Blitz & Chill — Social Chess",
@@ -125,6 +131,7 @@
       "8": "Expert",
       "9": "Master",
       "10": "Maximum"
-    }
+    },
+    "or": "or"
   }
 }
