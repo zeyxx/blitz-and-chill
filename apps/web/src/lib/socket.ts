@@ -28,6 +28,35 @@ export function getSocket(): TypedSocket {
   return socket;
 }
 
+/** True when the socket has exhausted all reconnection attempts. */
+let reconnectFailed = false;
+let reconnectFailedListeners = new Set<() => void>();
+let reconnectListenerAttached = false;
+
+export function getReconnectFailed(): boolean {
+  return reconnectFailed;
+}
+
+export function subscribeReconnectFailed(cb: () => void): () => void {
+  reconnectFailedListeners.add(cb);
+
+  // Lazily attach the one-time listener
+  if (!reconnectListenerAttached) {
+    reconnectListenerAttached = true;
+    const s = getSocket();
+    s.io.on("reconnect_failed", () => {
+      reconnectFailed = true;
+      for (const listener of reconnectFailedListeners) listener();
+    });
+    s.on("connect", () => {
+      reconnectFailed = false;
+      for (const listener of reconnectFailedListeners) listener();
+    });
+  }
+
+  return () => { reconnectFailedListeners.delete(cb); };
+}
+
 /** Check if we're in a browser environment. */
 export function isClientSide(): boolean {
   return typeof window !== "undefined";

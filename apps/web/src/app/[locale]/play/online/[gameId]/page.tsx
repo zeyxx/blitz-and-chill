@@ -59,6 +59,7 @@ export default function OnlineGamePage() {
     drawOfferSent,
     error,
     socket,
+    reconnectFailed,
     makeMove: serverMakeMove,
     resign,
     offerDraw,
@@ -184,7 +185,20 @@ export default function OnlineGamePage() {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
         <div className="text-center space-y-4">
-          <div className="text-accent animate-pulse text-lg">{t("game.connecting")}</div>
+          {reconnectFailed ? (
+            <>
+              <div className="text-danger text-lg font-bold">{t("game.error")}</div>
+              <p className="text-muted text-sm">{t("game.connectionFailed")}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-6 py-2.5 bg-accent text-accent-foreground rounded-lg font-medium transition-colors hover:opacity-90"
+              >
+                {t("game.retry")}
+              </button>
+            </>
+          ) : (
+            <div className="text-accent animate-pulse text-lg">{t("game.connecting")}</div>
+          )}
         </div>
       </div>
     );

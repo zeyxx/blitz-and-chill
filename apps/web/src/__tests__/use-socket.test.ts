@@ -17,6 +17,8 @@ const mockIsClientSide = vi.fn(() => true);
 vi.mock("@/lib/socket", () => ({
   getSocket: (...args: unknown[]) => mockGetSocket(...args),
   isClientSide: (...args: unknown[]) => mockIsClientSide(...args),
+  getReconnectFailed: () => false,
+  subscribeReconnectFailed: () => () => {},
 }));
 
 // Import after mock registration

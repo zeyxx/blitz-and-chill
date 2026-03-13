@@ -25,6 +25,7 @@ interface OnlineGameState {
   isCheck: boolean;
   error: string | null;
   socket: TypedSocket | null;
+  reconnectFailed: boolean;
 }
 
 interface OnlineGameActions {
@@ -40,7 +41,7 @@ interface OnlineGameActions {
  * Composes useSocket + useGameState + useGameActions.
  */
 export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGameActions {
-  const { socket, isConnected } = useSocket();
+  const { socket, isConnected, reconnectFailed } = useSocket();
 
   const {
     game,
@@ -77,6 +78,7 @@ export function useOnlineGame(gameId: string | null): OnlineGameState & OnlineGa
     isCheck,
     error,
     socket,
+    reconnectFailed,
     ...actions,
   };
 }

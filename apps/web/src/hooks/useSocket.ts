@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, useMemo } from "react";
-import { getSocket, isClientSide, type TypedSocket } from "@/lib/socket";
+import { getSocket, isClientSide, getReconnectFailed, subscribeReconnectFailed, type TypedSocket } from "@/lib/socket";
 
 function getConnectionSnapshot(): boolean {
   if (!isClientSide()) return false;
@@ -42,10 +42,16 @@ export function useSocket() {
     getServerSnapshot
   );
 
+  const reconnectFailed = useSyncExternalStore(
+    subscribeReconnectFailed,
+    getReconnectFailed,
+    getServerSnapshot
+  );
+
   const socket = useMemo<TypedSocket | null>(() => {
     if (!isClientSide()) return null;
     return getSocket();
   }, []);
 
-  return { socket, isConnected };
+  return { socket, isConnected, reconnectFailed };
 }

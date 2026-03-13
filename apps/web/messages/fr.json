@@ -38,6 +38,8 @@
     "reconnecting": "Reconnexion...",
     "loading": "Chargement...",
     "error": "Erreur",
+    "connectionFailed": "Connexion au serveur echouee. Verifiez votre connexion.",
+    "retry": "Reessayer",
     "opponentDisconnected": "Adversaire deconnecte...",
     "timeoutIn": "Timeout dans {seconds}s",
     "spectators": "{count, plural, =0 {Aucun spectateur} =1 {1 spectateur} other {# spectateurs}}",
