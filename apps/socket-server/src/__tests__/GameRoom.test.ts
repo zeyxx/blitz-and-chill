@@ -578,4 +578,75 @@ describe("GameRoom", () => {
       expect(room.getState().result).toBe("black_win");
     });
   });
+
+  describe("clock timeout precision (1s check)", () => {
+    it("detects timeout within 1 second in bullet", () => {
+      const bulletRoom = new GameRoom("bullet-test", makeConfig(bullet1));
+      bulletRoom.addPlayer("sw", makePlayer("white"));
+      bulletRoom.addPlayer("sb", makePlayer("black"));
+
+      let gameOverResult: string | null = null;
+      bulletRoom.onGameOver = (result) => { gameOverResult = result; };
+
+      // White plays
+      bulletRoom.makeMove("sw", { from: "e2", to: "e4" });
+
+      // Advance 61 seconds (black has 60s, no increment)
+      vi.advanceTimersByTime(61_000);
+
+      expect(gameOverResult).toBe("white_win");
+      bulletRoom.destroy();
+    });
+
+    it("clock sync fires every 5s, not every 1s", () => {
+      room.addPlayer("sw", makePlayer("white"));
+      room.addPlayer("sb", makePlayer("black"));
+
+      let syncCount = 0;
+      room.onClockSync = () => { syncCount++; };
+
+      room.makeMove("sw", { from: "e2", to: "e4" });
+
+      // 6 seconds → 6 timeout checks, but only 1 clock sync
+      vi.advanceTimersByTime(6_000);
+      expect(syncCount).toBe(1);
+
+      // 10 seconds total → 2 syncs
+      vi.advanceTimersByTime(4_000);
+      expect(syncCount).toBe(2);
+    });
+  });
+
+  describe("draw offer cleared by move", () => {
+    it("making a move with active draw offer emits onDrawDeclined", () => {
+      room.addPlayer("sw", makePlayer("white"));
+      room.addPlayer("sb", makePlayer("black"));
+
+      let declinedCalled = false;
+      room.onDrawDeclined = () => { declinedCalled = true; };
+
+      room.makeMove("sw", { from: "e2", to: "e4" });
+
+      // Black offers draw
+      room.offerDraw("sb");
+      expect(room.getState().drawOfferFrom).toBe("b");
+
+      // White plays instead of accepting — implicit decline
+      room.makeMove("sb", { from: "e7", to: "e5" });
+
+      expect(declinedCalled).toBe(true);
+      expect(room.getState().drawOfferFrom).toBeNull();
+    });
+
+    it("making a move without draw offer does NOT emit onDrawDeclined", () => {
+      room.addPlayer("sw", makePlayer("white"));
+      room.addPlayer("sb", makePlayer("black"));
+
+      let declinedCalled = false;
+      room.onDrawDeclined = () => { declinedCalled = true; };
+
+      room.makeMove("sw", { from: "e2", to: "e4" });
+      expect(declinedCalled).toBe(false);
+    });
+  });
 });

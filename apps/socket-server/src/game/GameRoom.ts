@@ -190,8 +190,11 @@ export class GameRoom {
     };
     this.moves.push(record);
 
-    // Clear draw offer after any move
-    this._drawOfferFrom = null;
+    // Clear draw offer after any move (standard chess: making a move implicitly declines)
+    if (this._drawOfferFrom !== null) {
+      this._drawOfferFrom = null;
+      this.onDrawDeclined?.();
+    }
 
     const clock = this.getClockState();
 
@@ -356,16 +359,22 @@ export class GameRoom {
 
   // --- Private ---
 
+  private clockSyncCounter = 0;
+
   private startGame(): void {
     this._status = "active";
     this.lastTickAt = Date.now();
 
-    // Periodic clock sync every 5 seconds
+    // Check timeout every 1s, broadcast clock sync every 5s
     this.clockInterval = setInterval(() => {
       if (this._status !== "active") return;
       this.checkTimeout();
-      this.onClockSync?.(this.getClockState());
-    }, 5_000);
+      this.clockSyncCounter++;
+      if (this.clockSyncCounter >= 5) {
+        this.clockSyncCounter = 0;
+        this.onClockSync?.(this.getClockState());
+      }
+    }, 1_000);
   }
 
   private checkTimeout(): void {
