@@ -11,13 +11,13 @@ Things the documentation got wrong or that need honest acknowledgment:
 
 1. **Sovereignty gradient violated.** CRYSTAL-chessmate.md prescribes: solo → identity+persistence → social play. We built: solo → online multiplayer (no auth, no DB). The build order broke the gradient. This isn't fatal, but the CRYSTAL doc overpromises an order the code doesn't follow.
 
-2. **Glicko-2 is computational theater.** The algorithm runs correctly, calculates `whiteRatingChange`/`blackRatingChange`, emits them in `game:over`... and the client ignores them. `useGameState.onGameOver` doesn't read rating changes. No persistence, no display. The calculation is correct but purposeless.
+2. ~~**Glicko-2 is computational theater.**~~ **FIXED** — Client now receives and displays rating changes (+/- ELO) after game over. Still not persisted across sessions (requires Phase 3 database).
 
-3. **Wallet system is dead code.** 3 files in `packages/shared` (types/wallet.ts, constants/wallet.ts, validation/bet.ts) — fully defined, zero imports anywhere in web or socket-server. `GameConfig.stake` is hardcoded to 0 in every game creation. This is cognitive overhead with zero value until Phase 4.
+3. **Wallet system has no consumers.** 3 files in `packages/shared` (types/wallet.ts, constants/wallet.ts, validation/bet.ts) — fully defined and tested (15 tests), but zero imports in web or socket-server. `GameConfig.stake` is hardcoded to 0. This is pre-validated foundation for Phase 4, not dead code — but it adds cognitive overhead until Phase 4 ships.
 
-4. **Zero error boundaries.** No `error.tsx`, no `not-found.tsx`, no `loading.tsx` anywhere. An unhandled React error = blank page with no recovery. This is a P0 production gap.
+4. ~~**Zero error boundaries.**~~ **FIXED** — `error.tsx` (retry + back to home) and `not-found.tsx` (404) added at `[locale]` level.
 
-5. **Console.log in production code.** `apps/socket-server/src/index.ts` logs every socket connection. No structured logging, no log levels, no way to silence in production.
+5. ~~**Console.log in production code.**~~ **FIXED** — Structured logger with ISO timestamps, tags, and LOG_LEVEL env var. Connections demoted to debug level.
 
 6. **Test `as any` in mocks.** Socket server tests use `as any` to bypass TypeScript in mocks (~13 instances). If callback signatures change, tests won't catch the mismatch.
 
