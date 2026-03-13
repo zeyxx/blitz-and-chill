@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: blitzchill-socket
+    runtime: node
+    buildCommand: npm install && npm run build --workspace=apps/socket-server
+    startCommand: node apps/socket-server/dist/index.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: CORS_ORIGIN
+        sync: false
+      - key: NODE_ENV
+        value: production
