@@ -31,6 +31,7 @@ function getRandomMove(fen: string): MoveData | null {
 export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) {
   const sfRef = useRef<StockfishManager | null>(null);
   const isInitialized = useRef(false);
+  const initFailed = useRef(false);
 
   const fen = useGameStore((s) => s.fen);
   const turn = useGameStore((s) => s.turn);
@@ -46,6 +47,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
 
     const sf = new StockfishManager();
     sfRef.current = sf;
+    initFailed.current = false;
 
     sf.init()
       .then(() => {
@@ -53,13 +55,15 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
         sf.setLevel(stockfishLevel);
       })
       .catch((err) => {
-        console.error("Failed to init Stockfish:", err);
+        console.error("Failed to init Stockfish, using random moves:", err);
+        initFailed.current = true;
       });
 
     return () => {
       sf.destroy();
       sfRef.current = null;
       isInitialized.current = false;
+      initFailed.current = false;
     };
   }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -76,9 +80,22 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
     if (mode !== "solo") return;
     if (isGameOver) return;
     if (turn === playerColor) return; // Player's turn
-    if (!sfRef.current || !isInitialized.current) return;
+    if (!initFailed.current && (!sfRef.current || !isInitialized.current)) return;
 
     let cancelled = false;
+
+    // If Stockfish init failed, fall back to random moves immediately
+    if (initFailed.current || !sfRef.current) {
+      setThinking(true);
+      setTimeout(() => {
+        if (cancelled) return;
+        const randomMove = getRandomMove(fen);
+        if (randomMove) makeMove(randomMove);
+        setThinking(false);
+      }, 300);
+      return () => { cancelled = true; };
+    }
+
     const sf = sfRef.current;
 
     setThinking(true);
