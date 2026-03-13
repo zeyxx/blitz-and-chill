@@ -73,9 +73,11 @@ export class GameManager {
     }
   }
 
-  /** Clean up stale games. */
+  /** Clean up stale games and orphaned socket associations. */
   private cleanup(): void {
     const now = Date.now();
+    const removedIds = new Set<string>();
+
     for (const [id, room] of this.rooms) {
       const isFinished = room.status === "completed" || room.status === "abandoned" || room.status === "cancelled";
       const state = room.getState();
@@ -87,12 +89,23 @@ export class GameManager {
       if (isFinished && now - lastActivity > STALE_GAME_TTL_MS) {
         room.destroy();
         this.rooms.delete(id);
+        removedIds.add(id);
       }
 
       // Remove waiting games that never started (after TTL from creation)
       if (room.status === "waiting" && now - room.createdAt > STALE_GAME_TTL_MS) {
         room.destroy();
         this.rooms.delete(id);
+        removedIds.add(id);
+      }
+    }
+
+    // Clean up orphaned socket→game associations
+    if (removedIds.size > 0) {
+      for (const [socketId, gameId] of this.socketToGame) {
+        if (removedIds.has(gameId)) {
+          this.socketToGame.delete(socketId);
+        }
       }
     }
   }
