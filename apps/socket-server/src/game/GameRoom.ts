@@ -25,6 +25,7 @@ interface Player {
 }
 
 const DISCONNECT_GRACE_MS = 30_000;
+const MAX_TOTAL_GRACE_MS = 60_000; // Cap total grace time across reconnect cycles
 
 /**
  * Manages a single chess game: players, chess.js state, clock, draw offers.
@@ -55,6 +56,8 @@ export class GameRoom {
 
   // Disconnect handling
   private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private totalGraceUsed = new Map<string, number>(); // socketId → ms of grace used
+  private disconnectStarted = new Map<string, number>(); // socketId → timestamp
 
   // Move idempotence: cache last successful result per socket
   private lastMoveResult = new Map<string, { moveCount: number; result: MoveResult }>();
@@ -263,15 +266,26 @@ export class GameRoom {
     const color = this.getPlayerColor(socketId);
     if (!color || this._status !== "active") return;
 
-    this.onDisconnect?.(socketId, DISCONNECT_GRACE_MS);
+    // Check if total grace time exhausted
+    const used = this.totalGraceUsed.get(socketId) ?? 0;
+    if (used >= MAX_TOTAL_GRACE_MS) {
+      const result: GameResult = color === "w" ? "black_win" : "white_win";
+      this.endGame(result, "abandoned");
+      return;
+    }
+
+    const remaining = Math.min(DISCONNECT_GRACE_MS, MAX_TOTAL_GRACE_MS - used);
+    this.onDisconnect?.(socketId, remaining);
+    this.disconnectStarted.set(socketId, Date.now());
 
     const timer = setTimeout(() => {
       this.disconnectTimers.delete(socketId);
+      this.disconnectStarted.delete(socketId);
       if (this._status === "active") {
         const result: GameResult = color === "w" ? "black_win" : "white_win";
         this.endGame(result, "abandoned");
       }
-    }, DISCONNECT_GRACE_MS);
+    }, remaining);
 
     this.disconnectTimers.set(socketId, timer);
   }
@@ -285,10 +299,26 @@ export class GameRoom {
       this._black.socketId = newSocketId;
     }
 
+    // Track how much grace time was used this cycle
+    const startedAt = this.disconnectStarted.get(socketId);
+    if (startedAt) {
+      const elapsed = Date.now() - startedAt;
+      const prev = this.totalGraceUsed.get(socketId) ?? 0;
+      this.totalGraceUsed.set(socketId, prev + elapsed);
+      this.disconnectStarted.delete(socketId);
+    }
+
     const timer = this.disconnectTimers.get(socketId);
     if (timer) {
       clearTimeout(timer);
       this.disconnectTimers.delete(socketId);
+    }
+
+    // Migrate tracking to new socket ID
+    const graceUsed = this.totalGraceUsed.get(socketId);
+    if (graceUsed !== undefined) {
+      this.totalGraceUsed.delete(socketId);
+      this.totalGraceUsed.set(newSocketId, graceUsed);
     }
 
     // Migrate idempotence cache to new socket ID
