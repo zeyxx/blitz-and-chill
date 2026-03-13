@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useRef } from "react";
+import { useTranslations } from "next-intl";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
 import MoveHistory from "@/components/chess/MoveHistory";
@@ -15,6 +16,7 @@ import { useGameStore } from "@/stores/game-store";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export default function SoloPage() {
+  const t = useTranslations();
   const [gameStarted, setGameStarted] = useState(false);
   const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
 
@@ -47,7 +49,6 @@ export default function SoloPage() {
       const success = rawMakeMove(move);
       if (success && timeControl) {
         if (!clockStartedRef.current) {
-          // Start clock on first move
           clock.start(turn === "w" ? "b" : "w");
           clockStartedRef.current = true;
         } else {
@@ -62,15 +63,13 @@ export default function SoloPage() {
   // Handle promotion: intercept pawn promotion moves via chess.js flags
   const handleMove = useCallback(
     (move: MoveData): boolean => {
-      // If promotion is already specified (e.g. from AI), just make the move
       if (move.promotion) {
         return makeMove(move);
       }
 
-      // Use chess.js to detect if this move is a promotion
       if (isPromotion(move)) {
         setPendingPromotion({ from: move.from, to: move.to });
-        return false; // Don't make the move yet — wait for dialog
+        return false;
       }
 
       return makeMove(move);
@@ -170,7 +169,7 @@ export default function SoloPage() {
             <ChessClock
               timeMs={topSide === "w" ? clock.whiteMs : clock.blackMs}
               isActive={clock.activeSide === topSide}
-              label={topSide === "w" ? "White" : "Black (AI)"}
+              label={topSide === "w" ? t("solo.white") : t("solo.blackAi")}
               side="top"
             />
           </div>
@@ -188,7 +187,7 @@ export default function SoloPage() {
             <ChessClock
               timeMs={bottomSide === "w" ? clock.whiteMs : clock.blackMs}
               isActive={clock.activeSide === bottomSide}
-              label={bottomSide === "w" ? "White" : "Black"}
+              label={bottomSide === "w" ? t("solo.white") : t("solo.blackAi")}
               side="bottom"
             />
           </div>
@@ -202,7 +201,7 @@ export default function SoloPage() {
         </div>
 
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
-          <h3 className="text-sm font-medium text-muted mb-2">Moves</h3>
+          <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
           <MoveHistory />
         </div>
 
@@ -211,21 +210,21 @@ export default function SoloPage() {
             onClick={handleNewGame}
             className="flex-1 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors text-sm"
           >
-            New Game
+            {t("game.newGame")}
           </button>
           <button
             onClick={handleFlipColor}
             className="py-2.5 px-4 bg-card hover:opacity-80 text-muted rounded-lg font-medium transition-colors text-sm border border-card-border"
-            title="Switch sides"
+            title={t("solo.switchSides")}
           >
-            Flip
+            {t("solo.flip")}
           </button>
           <button
             onClick={handleResign}
             disabled={isGameOver}
             className="py-2.5 px-4 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg font-medium transition-colors text-sm disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            Resign
+            {t("game.resign")}
           </button>
         </div>
       </div>

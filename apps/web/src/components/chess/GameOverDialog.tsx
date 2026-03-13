@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useGameStore } from "@/stores/game-store";
 
 interface GameOverDialogProps {
@@ -8,6 +9,7 @@ interface GameOverDialogProps {
 }
 
 export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogProps) {
+  const t = useTranslations("game");
   const showGameOver = useGameStore((s) => s.showGameOver);
   const result = useGameStore((s) => s.result);
   const endReason = useGameStore((s) => s.endReason);
@@ -20,22 +22,7 @@ export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogPro
     (playerColor === "b" && result === "black_win");
   const isDraw = result === "draw";
 
-  const title = isWin ? "You won!" : isDraw ? "Draw" : "You lost";
-
-  const formatReason = (reason: string | null): string => {
-    if (!reason) return "";
-    const map: Record<string, string> = {
-      checkmate: "by checkmate",
-      stalemate: "by stalemate",
-      resignation: "by resignation",
-      timeout: "on time",
-      draw_agreement: "by agreement",
-      insufficient_material: "insufficient material",
-      threefold_repetition: "threefold repetition",
-      fifty_move_rule: "50-move rule",
-    };
-    return map[reason] ?? reason;
-  };
+  const title = isWin ? t("youWon") : isDraw ? t("draw") : t("youLost");
 
   return (
     <div
@@ -53,20 +40,22 @@ export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogPro
         <h2 className={`text-2xl font-bold ${isWin ? "text-success" : isDraw ? "text-warning" : "text-danger"}`}>
           {title}
         </h2>
-        <p className="text-muted">{formatReason(endReason)}</p>
+        <p className="text-muted">
+          {endReason ? t(`reason.${endReason}`) : ""}
+        </p>
 
         <div className="flex gap-3 justify-center pt-2">
           <button
             onClick={onNewGame}
             className="px-6 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors"
           >
-            New Game
+            {t("newGame")}
           </button>
           <button
             onClick={onClose}
             className="px-6 py-2.5 bg-card-border hover:bg-muted/30 text-foreground rounded-lg font-medium transition-colors"
           >
-            Review
+            {t("review")}
           </button>
         </div>
       </div>

@@ -2,12 +2,14 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import GameSetup from "@/components/chess/GameSetup";
 import { getSocket } from "@/lib/socket";
 import type { TimeControl, PieceColor } from "@blitzchill/shared";
 
 export default function OnlineLobbyPage() {
   const router = useRouter();
+  const t = useTranslations("online");
   const [creating, setCreating] = useState(false);
 
   const handleStart = useCallback(
@@ -43,7 +45,7 @@ export default function OnlineLobbyPage() {
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
       {creating ? (
         <div className="text-accent animate-pulse text-lg">
-          Création de la partie...
+          {t("creating")}
         </div>
       ) : (
         <GameSetup onStart={handleStart} mode="online" />

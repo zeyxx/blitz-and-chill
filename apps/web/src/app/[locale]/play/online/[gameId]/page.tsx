@@ -1,7 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useMemo, useState } from "react";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
@@ -10,7 +11,8 @@ import PromotionDialog from "@/components/chess/PromotionDialog";
 import { useOnlineGame } from "@/hooks/useOnlineGame";
 import { useGameStore } from "@/stores/game-store";
 import { createChessInstance } from "@blitzchill/shared";
-import type { MoveData, PieceColor, Square } from "@blitzchill/shared";
+import type { MoveData, PieceColor } from "@blitzchill/shared";
+import type { Square as ChessSquare } from "chess.js";
 import { useEffect } from "react";
 
 /** Compute captured pieces from move history by replaying the game. */
@@ -19,10 +21,8 @@ function computeCaptured(moves: { from: string; to: string; promotion?: string }
     const chess = createChessInstance();
     const captured: { w: string[]; b: string[] } = { w: [], b: [] };
     for (const m of moves) {
-      const before = chess.board().flat();
       const result = chess.move({ from: m.from, to: m.to, promotion: m.promotion as "q" | "r" | "b" | "n" | undefined });
       if (result && result.captured) {
-        // Captured piece belongs to the opponent of the moving side
         const capturingColor = result.color as PieceColor;
         if (capturingColor === "w") {
           captured.b.push(result.captured);
@@ -40,6 +40,7 @@ function computeCaptured(moves: { from: string; to: string; promotion?: string }
 export default function OnlineGamePage() {
   const params = useParams<{ gameId: string }>();
   const gameId = params.gameId;
+  const t = useTranslations();
 
   const {
     game,
@@ -99,7 +100,6 @@ export default function OnlineGamePage() {
     to: string;
   } | null>(null);
 
-  // H3 fix: Use chess.js for promotion detection instead of rank-based heuristic
   const handleMove = useCallback(
     (move: MoveData): boolean => {
       if (move.promotion) {
@@ -107,11 +107,10 @@ export default function OnlineGamePage() {
         return true;
       }
 
-      // Use chess.js to detect if this is a pawn promotion
       if (game?.fen) {
         try {
           const chess = createChessInstance(game.fen);
-          const piece = chess.get(move.from as Square);
+          const piece = chess.get(move.from as ChessSquare);
           if (piece?.type === "p") {
             const toRank = move.to[1];
             const isPromo = (piece.color === "w" && toRank === "8") ||
@@ -142,13 +141,12 @@ export default function OnlineGamePage() {
     [pendingPromotion, serverMakeMove]
   );
 
-  // H1/M2 fix: Use chess.js for legal move hints in online games
   const getLegalMoves = useCallback((square: string): string[] => {
     if (!game?.fen) return [];
     try {
       const chess = createChessInstance(game.fen);
       return chess
-        .moves({ square: square as Square, verbose: true })
+        .moves({ square: square as ChessSquare, verbose: true })
         .map((m) => m.to);
     } catch {
       return [];
@@ -161,13 +159,13 @@ export default function OnlineGamePage() {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
         <div className="bg-card rounded-xl p-8 border border-card-border text-center space-y-4">
-          <h2 className="text-xl font-bold text-danger">Erreur</h2>
+          <h2 className="text-xl font-bold text-danger">{t("game.error")}</h2>
           <p className="text-muted">{error}</p>
           <Link
             href="/"
             className="inline-block px-6 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors"
           >
-            Retour
+            {t("game.backToHome")}
           </Link>
         </div>
       </div>
@@ -178,7 +176,7 @@ export default function OnlineGamePage() {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
         <div className="text-center space-y-4">
-          <div className="text-accent animate-pulse text-lg">Connexion...</div>
+          <div className="text-accent animate-pulse text-lg">{t("game.connecting")}</div>
         </div>
       </div>
     );
@@ -188,9 +186,9 @@ export default function OnlineGamePage() {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
         <div className="bg-card rounded-xl p-8 border border-card-border text-center space-y-4 max-w-md">
-          <h2 className="text-xl font-bold text-foreground">En attente d'un adversaire</h2>
+          <h2 className="text-xl font-bold text-foreground">{t("online.waitingForOpponent")}</h2>
           <p className="text-muted text-sm">
-            Partagez ce lien pour inviter quelqu&apos;un :
+            {t("online.shareLink")}
           </p>
           <div className="bg-background rounded-lg p-3 font-mono text-sm text-accent break-all select-all">
             {typeof window !== "undefined" ? window.location.href : ""}
@@ -201,7 +199,7 @@ export default function OnlineGamePage() {
             }}
             className="px-6 py-2.5 bg-accent text-accent-foreground rounded-lg font-medium transition-colors hover:opacity-90"
           >
-            Copier le lien
+            {t("online.copyLink")}
           </button>
           {game?.config.timeControl && (
             <p className="text-xs text-muted">
@@ -216,7 +214,7 @@ export default function OnlineGamePage() {
   if (!game) {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
-        <div className="text-accent animate-pulse text-lg">Chargement...</div>
+        <div className="text-accent animate-pulse text-lg">{t("game.loading")}</div>
       </div>
     );
   }
@@ -236,8 +234,8 @@ export default function OnlineGamePage() {
             timeMs={topSide === "w" ? game.clock.whiteMs : game.clock.blackMs}
             isActive={game.clock.activeColor === topSide}
             label={topSide === "w"
-              ? (game.white?.username ?? "White")
-              : (game.black?.username ?? "Black")}
+              ? (game.white?.username ?? t("game.white"))
+              : (game.black?.username ?? t("game.black"))}
             side="top"
           />
         </div>
@@ -254,8 +252,8 @@ export default function OnlineGamePage() {
             timeMs={bottomSide === "w" ? game.clock.whiteMs : game.clock.blackMs}
             isActive={game.clock.activeColor === bottomSide}
             label={bottomSide === "w"
-              ? (game.white?.username ?? "White")
-              : (game.black?.username ?? "Black")}
+              ? (game.white?.username ?? t("game.white"))
+              : (game.black?.username ?? t("game.black"))}
             side="bottom"
           />
         </div>
@@ -268,31 +266,31 @@ export default function OnlineGamePage() {
           <div className="text-center space-y-2">
             {opponentDisconnected && (
               <div className="text-warning text-sm animate-pulse">
-                Adversaire deconnecte...
+                {t("game.opponentDisconnected")}
               </div>
             )}
             {drawOffered && (
               <div className="space-y-2">
-                <p className="text-sm text-muted">Votre adversaire propose la nulle</p>
+                <p className="text-sm text-muted">{t("game.drawOfferedToYou")}</p>
                 <div className="flex gap-2 justify-center">
                   <button
                     onClick={acceptDraw}
                     className="px-4 py-1.5 bg-success hover:bg-success-hover text-white rounded-lg text-sm font-medium transition-colors"
                   >
-                    Accepter
+                    {t("game.acceptDraw")}
                   </button>
                   <button
                     onClick={declineDraw}
                     className="px-4 py-1.5 bg-card-border hover:bg-muted/30 text-foreground rounded-lg text-sm font-medium transition-colors"
                   >
-                    Refuser
+                    {t("game.declineDraw")}
                   </button>
                 </div>
               </div>
             )}
             {drawOfferSent && !drawOffered && (
               <div className="text-sm text-muted animate-pulse">
-                Proposition de nulle envoyee...
+                {t("game.drawOfferSent")}
               </div>
             )}
             {isOver && (
@@ -306,14 +304,14 @@ export default function OnlineGamePage() {
                       : "text-danger"
                 }`}>
                   {game.result === "draw"
-                    ? "Nulle"
+                    ? t("game.draw")
                     : (game.result === "white_win" && playerColor === "w") ||
                       (game.result === "black_win" && playerColor === "b")
-                      ? "Victoire !"
-                      : "Defaite"}
+                      ? t("game.youWon")
+                      : t("game.youLost")}
                 </div>
                 <div className="text-sm text-muted">
-                  {game.endReason?.replace(/_/g, " ")}
+                  {game.endReason ? t(`game.reason.${game.endReason}`) : ""}
                 </div>
               </div>
             )}
@@ -325,7 +323,7 @@ export default function OnlineGamePage() {
                   }`}
                 />
                 <span className="text-sm text-foreground">
-                  {isPlayerTurn ? "Votre tour" : "Tour de l'adversaire"}
+                  {isPlayerTurn ? t("game.yourTurn") : t("game.opponentTurn")}
                 </span>
               </div>
             )}
@@ -334,7 +332,7 @@ export default function OnlineGamePage() {
 
         {/* Move history */}
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
-          <h3 className="text-sm font-medium text-muted mb-2">Coups</h3>
+          <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
           <MoveHistory />
         </div>
 
@@ -344,7 +342,7 @@ export default function OnlineGamePage() {
             href="/"
             className="flex-1 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors text-sm text-center"
           >
-            Nouvelle partie
+            {t("game.newGame")}
           </Link>
           {isActive && (
             <>
@@ -352,7 +350,7 @@ export default function OnlineGamePage() {
                 onClick={offerDraw}
                 disabled={drawOfferSent}
                 className="py-2.5 px-4 bg-card hover:opacity-80 text-muted rounded-lg font-medium transition-colors text-sm border border-card-border disabled:opacity-50"
-                title="Proposer la nulle"
+                title={t("game.offerDraw")}
               >
                 1/2
               </button>
@@ -360,7 +358,7 @@ export default function OnlineGamePage() {
                 onClick={resign}
                 className="py-2.5 px-4 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg font-medium transition-colors text-sm"
               >
-                Abandonner
+                {t("game.resign")}
               </button>
             </>
           )}

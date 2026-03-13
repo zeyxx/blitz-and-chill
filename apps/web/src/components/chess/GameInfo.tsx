@@ -1,12 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useGameStore } from "@/stores/game-store";
 
+// Uses root-scoped translations to access both "game" and "solo" namespaces
+
 const PIECE_SYMBOLS: Record<string, string> = {
-  p: "♟", n: "♞", b: "♝", r: "♜", q: "♛",
+  p: "\u265F", n: "\u265E", b: "\u265D", r: "\u265C", q: "\u265B",
 };
 
 export default function GameInfo() {
+  const t = useTranslations();
   const turn = useGameStore((s) => s.turn);
   const isCheck = useGameStore((s) => s.isCheck);
   const isGameOver = useGameStore((s) => s.isGameOver);
@@ -16,15 +20,10 @@ export default function GameInfo() {
   const captured = useGameStore((s) => s.captured);
   const moveCount = useGameStore((s) => s.moves.length);
 
-  const formatEndReason = (reason: string | null): string => {
-    if (!reason) return "";
-    return reason.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  };
-
   const formatResult = (res: string | null): string => {
-    if (res === "white_win") return "White wins";
-    if (res === "black_win") return "Black wins";
-    if (res === "draw") return "Draw";
+    if (res === "white_win") return t("game.whiteWins");
+    if (res === "black_win") return t("game.blackWins");
+    if (res === "draw") return t("game.draw");
     return "";
   };
 
@@ -38,7 +37,7 @@ export default function GameInfo() {
               {formatResult(result)}
             </div>
             <div className="text-sm text-muted">
-              {formatEndReason(endReason)}
+              {endReason ? t(`game.reason.${endReason}`) : ""}
             </div>
           </div>
         ) : (
@@ -49,11 +48,11 @@ export default function GameInfo() {
               }`}
             />
             <span className="text-sm text-foreground">
-              {turn === "w" ? "White" : "Black"} to move
-              {isCheck && <span className="text-danger ml-1 font-semibold">— Check!</span>}
+              {turn === "w" ? t("game.whiteToMove") : t("game.blackToMove")}
+              {isCheck && <span className="text-danger ml-1 font-semibold">— {t("game.check")}</span>}
             </span>
             {isThinking && (
-              <span className="text-xs text-accent animate-pulse">Thinking...</span>
+              <span className="text-xs text-accent animate-pulse">{t("solo.thinking")}</span>
             )}
           </div>
         )}
@@ -61,12 +60,12 @@ export default function GameInfo() {
 
       {/* Captured pieces */}
       <div className="flex justify-between px-2 text-lg">
-        <div className="flex gap-0.5" title="Captured by White">
+        <div className="flex gap-0.5" title={t("game.capturedByWhite")}>
           {captured.w.map((p, i) => (
             <span key={i} className="opacity-70">{PIECE_SYMBOLS[p] ?? p}</span>
           ))}
         </div>
-        <div className="flex gap-0.5" title="Captured by Black">
+        <div className="flex gap-0.5" title={t("game.capturedByBlack")}>
           {captured.b.map((p, i) => (
             <span key={i} className="opacity-70">{PIECE_SYMBOLS[p] ?? p}</span>
           ))}
@@ -75,7 +74,7 @@ export default function GameInfo() {
 
       {/* Move count */}
       <div className="text-xs text-muted text-center">
-        Move {Math.ceil(moveCount / 2)} · {moveCount} half-moves
+        {t("game.moveCounter", { move: Math.ceil(moveCount / 2), halfMoves: moveCount })}
       </div>
     </div>
   );

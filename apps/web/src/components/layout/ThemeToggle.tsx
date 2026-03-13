@@ -2,11 +2,13 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { themes, themeNames } from "@/lib/themes/registry";
 import type { ThemeName } from "@/lib/themes/registry";
 
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const t = useTranslations("theme");
   const [mounted, setMounted] = useState(false);
 
   // Avoid hydration mismatch
@@ -23,8 +25,8 @@ export default function ThemeToggle() {
       onClick={() => setTheme(nextTheme)}
       className="p-2 rounded-lg text-sm transition-colors hover:opacity-80"
       style={{ color: currentTheme.colors.accent }}
-      title={`Switch to ${themes[nextTheme].label}`}
-      aria-label={`Current theme: ${currentTheme.label}. Click to switch.`}
+      title={t("switchTo", { theme: themes[nextTheme].label })}
+      aria-label={t("currentTheme", { theme: currentTheme.label })}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { TIME_CONTROLS } from "@blitzchill/shared";
 import type { TimeControl, PieceColor } from "@blitzchill/shared";
 
@@ -15,22 +16,10 @@ interface GameSetupProps {
   mode?: "solo" | "online";
 }
 
-const DIFFICULTY_LABELS: Record<number, string> = {
-  1: "Beginner",
-  2: "Casual",
-  3: "Easy",
-  4: "Intermediate",
-  5: "Club",
-  6: "Strong",
-  7: "Advanced",
-  8: "Expert",
-  9: "Master",
-  10: "Maximum",
-};
-
 const TC_ENTRIES = Object.entries(TIME_CONTROLS);
 
 export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
+  const t = useTranslations("setup");
   const [selectedTC, setSelectedTC] = useState("blitz_5_3");
   const [difficulty, setDifficulty] = useState(3);
   const [playerColor, setPlayerColor] = useState<PieceColor | "random">("w");
@@ -47,12 +36,12 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
 
   return (
     <div className="max-w-lg mx-auto space-y-8 p-6">
-      <h2 className="text-2xl font-bold text-foreground text-center">New Game</h2>
+      <h2 className="text-2xl font-bold text-foreground text-center">{t("title")}</h2>
 
       {/* Time Control */}
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
-          Time Control
+          {t("timeControl")}
         </h3>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {TC_ENTRIES.map(([key, tc]) => (
@@ -76,13 +65,13 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
       {mode === "solo" && (
         <section className="space-y-3">
           <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
-            AI Difficulty
+            {t("aiDifficulty")}
           </h3>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-muted">Level {difficulty}</span>
+              <span className="text-muted">{t("level", { level: difficulty })}</span>
               <span className="text-foreground font-medium">
-                {DIFFICULTY_LABELS[difficulty]}
+                {t(`difficulty.${difficulty}`)}
               </span>
             </div>
             <input
@@ -94,8 +83,8 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
               className="w-full accent-accent cursor-pointer"
             />
             <div className="flex justify-between text-xs text-muted">
-              <span>Beginner</span>
-              <span>Maximum</span>
+              <span>{t("beginner")}</span>
+              <span>{t("maximum")}</span>
             </div>
           </div>
         </section>
@@ -105,13 +94,13 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
       {mode === "solo" && (
         <section className="space-y-3">
           <h3 className="text-sm font-medium text-muted uppercase tracking-wider">
-            Play as
+            {t("playAs")}
           </h3>
           <div className="grid grid-cols-3 gap-2">
             {([
-              { value: "w" as const, label: "White", icon: "♔" },
-              { value: "b" as const, label: "Black", icon: "♚" },
-              { value: "random" as const, label: "Random", icon: "🎲" },
+              { value: "w" as const, label: t("white"), icon: "\u2654" },
+              { value: "b" as const, label: t("black"), icon: "\u265A" },
+              { value: "random" as const, label: t("random"), icon: "\uD83C\uDFB2" },
             ]).map(({ value, label, icon }) => (
               <button
                 key={value}
@@ -135,7 +124,7 @@ export default function GameSetup({ onStart, mode = "solo" }: GameSetupProps) {
         onClick={handleStart}
         className="w-full py-3.5 bg-success hover:bg-success-hover text-white rounded-lg font-semibold text-lg transition-colors"
       >
-        Start Game
+        {t("startGame")}
       </button>
     </div>
   );

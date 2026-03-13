@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useGameStore } from "@/stores/game-store";
 
 export default function MoveHistory() {
+  const t = useTranslations("game");
   const moves = useGameStore((s) => s.moves);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -14,7 +16,7 @@ export default function MoveHistory() {
   if (moves.length === 0) {
     return (
       <div className="text-muted text-sm italic p-3">
-        No moves yet
+        {t("noMovesYet")}
       </div>
     );
   }

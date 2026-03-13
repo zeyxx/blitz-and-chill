@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 
 interface PromotionDialogProps {
   isOpen: boolean;
@@ -9,11 +10,11 @@ interface PromotionDialogProps {
   onCancel: () => void;
 }
 
-const PIECES: { type: "q" | "r" | "b" | "n"; label: string; white: string; black: string }[] = [
-  { type: "q", label: "Queen",  white: "♕", black: "♛" },
-  { type: "r", label: "Rook",   white: "♖", black: "♜" },
-  { type: "b", label: "Bishop", white: "♗", black: "♝" },
-  { type: "n", label: "Knight", white: "♘", black: "♞" },
+const PIECE_KEYS = [
+  { type: "q" as const, key: "queen",  white: "\u2655", black: "\u265B" },
+  { type: "r" as const, key: "rook",   white: "\u2656", black: "\u265C" },
+  { type: "b" as const, key: "bishop", white: "\u2657", black: "\u265D" },
+  { type: "n" as const, key: "knight", white: "\u2658", black: "\u265E" },
 ];
 
 export default function PromotionDialog({
@@ -22,6 +23,7 @@ export default function PromotionDialog({
   onSelect,
   onCancel,
 }: PromotionDialogProps) {
+  const t = useTranslations("game");
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function PromotionDialog({
       onClick={onCancel}
       role="dialog"
       aria-modal="true"
-      aria-label="Choose promotion piece"
+      aria-label={t("choosePromotion")}
     >
       <div
         ref={dialogRef}
@@ -56,19 +58,22 @@ export default function PromotionDialog({
         onClick={(e) => e.stopPropagation()}
         className="bg-card rounded-xl p-4 shadow-2xl border border-card-border"
       >
-        <p className="text-sm text-muted text-center mb-3">Promote to</p>
+        <p className="text-sm text-muted text-center mb-3">{t("promoteTo")}</p>
         <div className="flex gap-2">
-          {PIECES.map(({ type, label, white, black }) => (
-            <button
-              key={type}
-              onClick={() => onSelect(type)}
-              className="w-16 h-16 flex items-center justify-center text-4xl bg-card-border hover:bg-muted/30 rounded-lg transition-colors"
-              title={label}
-              aria-label={`Promote to ${label}`}
-            >
-              {color === "w" ? white : black}
-            </button>
-          ))}
+          {PIECE_KEYS.map(({ type, key, white, black }) => {
+            const label = t(key);
+            return (
+              <button
+                key={type}
+                onClick={() => onSelect(type)}
+                className="w-16 h-16 flex items-center justify-center text-4xl bg-card-border hover:bg-muted/30 rounded-lg transition-colors"
+                title={label}
+                aria-label={t("promoteToLabel", { piece: label })}
+              >
+                {color === "w" ? white : black}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
