@@ -11,10 +11,11 @@ function createMockSocket(id = "socket-1") {
   const handlers = new Map<string, Function>();
   return {
     id,
+    data: {} as Record<string, unknown>,
     on: vi.fn((event: string, handler: Function) => { handlers.set(event, handler); }),
     emit: vi.fn(),
     join: vi.fn(),
-    trigger: (event: string, ...args: unknown[]) => { handlers.get(event)?.(...args); },
+    trigger: (event: string, ...args: unknown[]) => { return handlers.get(event)?.(...args); },
   };
 }
 
@@ -53,56 +54,56 @@ describe("registerMatchmakingHandlers", () => {
 
   // --- matchmaking:join ---
 
-  it("emits matchmaking:queued when no opponent available", () => {
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+  it("emits matchmaking:queued when no opponent available", async () => {
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:queued", { position: 1 });
     expect(queue.isInQueue("socket-1")).toBe(true);
   });
 
-  it("does not emit queued when immediately matched (position=0)", () => {
+  it("does not emit queued when immediately matched (position=0)", async () => {
     // Pre-queue another player directly
     queue.join("socket-0", {
       id: "socket-0", username: "Guest-0000", rating: 1500, ratingDeviation: 350,
     }, BLITZ_TC);
 
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
 
     // Should NOT emit matchmaking:queued (position was 0)
     expect(socket.emit).not.toHaveBeenCalledWith("matchmaking:queued", expect.anything());
   });
 
-  it("emits matchmaking:cancelled with invalid_data on bad time control", () => {
-    socket.trigger("matchmaking:join", { timeControl: { base: -1 } });
+  it("emits matchmaking:cancelled with invalid_data on bad time control", async () => {
+    await socket.trigger("matchmaking:join", { timeControl: { base: -1 } });
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "invalid_data" });
     expect(queue.isInQueue("socket-1")).toBe(false);
   });
 
-  it("emits matchmaking:cancelled when already in a game", () => {
+  it("emits matchmaking:cancelled when already in a game", async () => {
     // Create a game and associate the socket
     const room = manager.createGame({ mode: "online", timeControl: BLITZ_TC, stake: 0 });
     manager.associateSocket("socket-1", room.id);
 
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "already_in_game" });
   });
 
-  it("rate limits matchmaking:join", () => {
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 1st — allowed
+  it("rate limits matchmaking:join", async () => {
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 1st — allowed
     queue.leave("socket-1"); // leave so we can rejoin
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 2nd — allowed
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 2nd — allowed
     queue.leave("socket-1");
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 3rd — rate limited
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 3rd — rate limited
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "rate_limited" });
   });
 
   // --- matchmaking:leave ---
 
-  it("emits matchmaking:cancelled on leave", () => {
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+  it("emits matchmaking:cancelled on leave", async () => {
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
     socket.trigger("matchmaking:leave");
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "user_cancelled" });
@@ -117,8 +118,8 @@ describe("registerMatchmakingHandlers", () => {
 
   // --- disconnect ---
 
-  it("removes from queue on disconnect", () => {
-    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+  it("removes from queue on disconnect", async () => {
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
     expect(queue.isInQueue("socket-1")).toBe(true);
 
     socket.trigger("disconnect");

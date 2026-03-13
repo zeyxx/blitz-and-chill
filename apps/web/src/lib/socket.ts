@@ -10,6 +10,18 @@ const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"
 
 let socket: TypedSocket | null = null;
 
+/** Fetch the current session token for socket auth. Returns null if not logged in. */
+async function getAuthToken(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/auth/get-session", { credentials: "include" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.session?.token ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Get or create the singleton socket connection. SSR-safe. */
 export function getSocket(): TypedSocket {
   if (typeof window === "undefined") {
@@ -26,6 +38,19 @@ export function getSocket(): TypedSocket {
     });
   }
   return socket;
+}
+
+/** Connect the socket with auth token if available. */
+export async function connectWithAuth(): Promise<TypedSocket> {
+  const s = getSocket();
+  const token = await getAuthToken();
+  if (token) {
+    s.auth = { token };
+  }
+  if (!s.connected) {
+    s.connect();
+  }
+  return s;
 }
 
 /** True when the socket has exhausted all reconnection attempts. */

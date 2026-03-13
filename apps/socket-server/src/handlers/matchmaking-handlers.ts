@@ -6,7 +6,7 @@ import type {
 import { GameManager } from "../game/GameManager.js";
 import { MatchmakingQueue } from "../matchmaking/MatchmakingQueue.js";
 import { RateLimiter } from "../middleware/rate-limiter.js";
-import { anonPlayer } from "../utils/player.js";
+import { anonPlayer, loadPlayerFromDb } from "../utils/player.js";
 import { isValidTimeControl } from "../utils/validation.js";
 import { log } from "../utils/logger.js";
 
@@ -24,7 +24,7 @@ export function registerMatchmakingHandlers(
   rateLimiter: RateLimiter
 ): void {
   // --- Join matchmaking queue ---
-  socket.on("matchmaking:join", (data) => {
+  socket.on("matchmaking:join", async (data) => {
     try {
       if (!rateLimiter.check(socket.id, "matchmaking:join")) {
         socket.emit("matchmaking:cancelled", { reason: "rate_limited" });
@@ -42,7 +42,9 @@ export function registerMatchmakingHandlers(
         return;
       }
 
-      const player = anonPlayer(socket.id);
+      const player = socket.data.userId
+        ? await loadPlayerFromDb(socket.data.userId, socket.data.username)
+        : anonPlayer(socket.id);
       const position = queue.join(
         socket.id,
         player,

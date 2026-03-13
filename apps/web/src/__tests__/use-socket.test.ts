@@ -14,8 +14,11 @@ const mockSocket = {
 const mockGetSocket = vi.fn(() => mockSocket);
 const mockIsClientSide = vi.fn(() => true);
 
+const mockConnectWithAuth = vi.fn(async () => mockSocket);
+
 vi.mock("@/lib/socket", () => ({
   getSocket: (...args: unknown[]) => mockGetSocket(...args),
+  connectWithAuth: (...args: unknown[]) => mockConnectWithAuth(...args),
   isClientSide: (...args: unknown[]) => mockIsClientSide(...args),
   getReconnectFailed: () => false,
   subscribeReconnectFailed: () => () => {},
@@ -34,6 +37,7 @@ beforeEach(() => {
   mockSocket.on.mockReset();
   mockSocket.off.mockReset();
   mockGetSocket.mockReturnValue(mockSocket);
+  mockConnectWithAuth.mockResolvedValue(mockSocket);
   mockIsClientSide.mockReturnValue(true);
 });
 
@@ -137,22 +141,22 @@ describe("useSocket", () => {
     });
   });
 
-  // 5. Calls socket.connect() if not already connected ----------------------
+  // 5. Calls connectWithAuth() if not already connected --------------------
   describe("auto-connect", () => {
-    it("calls socket.connect() when socket is not connected", () => {
+    it("calls connectWithAuth() when socket is not connected", () => {
       mockSocket.connected = false;
 
       renderHook(() => useSocket());
 
-      expect(mockSocket.connect).toHaveBeenCalledTimes(1);
+      expect(mockConnectWithAuth).toHaveBeenCalledTimes(1);
     });
 
-    it("does not call socket.connect() when already connected", () => {
+    it("does not call connectWithAuth() when already connected", () => {
       mockSocket.connected = true;
 
       renderHook(() => useSocket());
 
-      expect(mockSocket.connect).not.toHaveBeenCalled();
+      expect(mockConnectWithAuth).not.toHaveBeenCalled();
     });
   });
 

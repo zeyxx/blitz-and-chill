@@ -5,7 +5,7 @@ import type {
 } from "@blitzchill/shared";
 import { GameManager } from "../game/GameManager.js";
 import { RateLimiter } from "../middleware/rate-limiter.js";
-import { anonPlayer } from "../utils/player.js";
+import { anonPlayer, loadPlayerFromDb } from "../utils/player.js";
 import { wireRoomEvents } from "../utils/room-events.js";
 import { randomBytes } from "node:crypto";
 import { isValidTimeControl, isValidMoveData, isValidGameId, isValidChatMessage } from "../utils/validation.js";
@@ -38,7 +38,7 @@ export function registerGameHandlers(
   }
 
   // --- Create a new game (challenge link flow) ---
-  socket.on("game:create", (data, ack) => {
+  socket.on("game:create", async (data, ack) => {
     try {
       if (rateLimited("game:create")) { ack({ gameId: "" }); return; }
       if (!data || !isValidTimeControl(data.timeControl)) {
@@ -55,7 +55,9 @@ export function registerGameHandlers(
       wireRoomEvents(io, room);
 
       // Creator joins as white
-      const player = anonPlayer(socket.id);
+      const player = socket.data.userId
+        ? await loadPlayerFromDb(socket.data.userId, socket.data.username)
+        : anonPlayer(socket.id);
       room.addPlayer(socket.id, player);
 
       socket.join(room.id);
@@ -70,7 +72,7 @@ export function registerGameHandlers(
   });
 
   // --- Join an existing game ---
-  socket.on("game:join", (data, ack) => {
+  socket.on("game:join", async (data, ack) => {
     try {
       if (rateLimited("game:join")) { ack(null); return; }
       if (!data || !isValidGameId(data.gameId)) {
@@ -84,7 +86,9 @@ export function registerGameHandlers(
         return;
       }
 
-      const player = anonPlayer(socket.id);
+      const player = socket.data.userId
+        ? await loadPlayerFromDb(socket.data.userId, socket.data.username)
+        : anonPlayer(socket.id);
       const color = room.addPlayer(socket.id, player);
 
       socket.join(room.id);

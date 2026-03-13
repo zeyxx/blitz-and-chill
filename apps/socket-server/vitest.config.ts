@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@blitzchill/shared": path.resolve(__dirname, "../../packages/shared/src"),
+      "@blitzchill/db": path.resolve(__dirname, "src/__tests__/__mocks__/db.ts"),
     },
   },
 });

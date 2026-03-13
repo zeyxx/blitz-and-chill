@@ -9,6 +9,7 @@ import { registerGameHandlers } from "./handlers/game-handlers.js";
 import { registerMatchmakingHandlers } from "./handlers/matchmaking-handlers.js";
 import { MatchmakingQueue } from "./matchmaking/MatchmakingQueue.js";
 import { RateLimiter } from "./middleware/rate-limiter.js";
+import { authMiddleware } from "./middleware/auth-middleware.js";
 import { anonPlayer } from "./utils/player.js";
 import { wireRoomEvents } from "./utils/room-events.js";
 import { log } from "./utils/logger.js";
@@ -78,6 +79,9 @@ matchmakingQueue.onMatchFound = ({ entry1, entry2 }) => {
     log.error("matchmaking", "onMatchFound error", err);
   }
 };
+
+// --- Auth middleware: attach userId/username to socket.data ---
+io.use(authMiddleware);
 
 // --- Per-IP connection limiting ---
 const MAX_CONNECTIONS_PER_IP = 10;
