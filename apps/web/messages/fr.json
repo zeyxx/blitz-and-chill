@@ -139,6 +139,22 @@
     "empty": "Aucun message",
     "system": "Systeme"
   },
+  "profile": {
+    "signInRequired": "Connectez-vous pour voir votre profil.",
+    "signIn": "Se connecter",
+    "rating": "Classement",
+    "gamesPlayed": "Parties",
+    "winRate": "Victoires",
+    "rd": "RD",
+    "breakdown": "Resultats",
+    "wins": "Victoires",
+    "losses": "Defaites",
+    "draws": "Nulles",
+    "viewGames": "Voir l'historique des parties",
+    "playerNotFound": "Joueur introuvable.",
+    "backToLeaderboard": "Retour au classement",
+    "memberSince": "Membre depuis"
+  },
   "leaderboard": {
     "title": "Classement",
     "player": "Joueur",

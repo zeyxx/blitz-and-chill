@@ -139,6 +139,22 @@
     "empty": "No messages yet",
     "system": "System"
   },
+  "profile": {
+    "signInRequired": "Sign in to view your profile.",
+    "signIn": "Sign in",
+    "rating": "Rating",
+    "gamesPlayed": "Games",
+    "winRate": "Win Rate",
+    "rd": "RD",
+    "breakdown": "Results",
+    "wins": "Wins",
+    "losses": "Losses",
+    "draws": "Draws",
+    "viewGames": "View game history",
+    "playerNotFound": "Player not found.",
+    "backToLeaderboard": "Back to leaderboard",
+    "memberSince": "Member since"
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "player": "Player",
