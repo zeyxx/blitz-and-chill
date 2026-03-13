@@ -8,6 +8,7 @@ import { MatchmakingQueue } from "../matchmaking/MatchmakingQueue.js";
 import { RateLimiter } from "../middleware/rate-limiter.js";
 import { anonPlayer } from "../utils/player.js";
 import { isValidTimeControl } from "../utils/validation.js";
+import { log } from "../utils/logger.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -54,7 +55,7 @@ export function registerMatchmakingHandlers(
         socket.emit("matchmaking:queued", { position });
       }
     } catch (err) {
-      console.error("[matchmaking:join] error:", err);
+      log.error("matchmaking:join", "error", err);
       socket.emit("matchmaking:cancelled", { reason: "server_error" });
     }
   });
@@ -69,7 +70,7 @@ export function registerMatchmakingHandlers(
         socket.emit("matchmaking:cancelled", { reason: "user_cancelled" });
       }
     } catch (err) {
-      console.error("[matchmaking:leave] error:", err);
+      log.error("matchmaking:leave", "error", err);
     }
   });
 

@@ -11,6 +11,7 @@ import { MatchmakingQueue } from "./matchmaking/MatchmakingQueue.js";
 import { RateLimiter } from "./middleware/rate-limiter.js";
 import { anonPlayer } from "./utils/player.js";
 import { wireRoomEvents } from "./utils/room-events.js";
+import { log } from "./utils/logger.js";
 
 const PORT = parseInt(process.env.PORT || "3001", 10);
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
@@ -72,11 +73,9 @@ matchmakingQueue.onMatchFound = ({ entry1, entry2 }) => {
     // Broadcast full game state to the room
     io.to(room.id).emit("game:state", room.getState());
 
-    console.log(
-      `[matchmaking] ${whiteEntry.player.username} (W) vs ${blackEntry.player.username} (B) → ${room.id}`
-    );
+    log.info("matchmaking", `${whiteEntry.player.username} (W) vs ${blackEntry.player.username} (B) → ${room.id}`);
   } catch (err) {
-    console.error("[matchmaking:onMatchFound] error:", err);
+    log.error("matchmaking", "onMatchFound error", err);
   }
 };
 
@@ -90,7 +89,7 @@ io.on("connection", (socket) => {
 
   const count = connectionsByIp.get(ip) ?? 0;
   if (count >= MAX_CONNECTIONS_PER_IP) {
-    console.warn(`[connect] rejected ${socket.id} from ${ip} (${count} connections)`);
+    log.warn("connect", `rejected ${socket.id} from ${ip} (${count} connections)`);
     socket.disconnect(true);
     return;
   }
@@ -102,18 +101,18 @@ io.on("connection", (socket) => {
     else connectionsByIp.set(ip, cur - 1);
   });
 
-  console.log(`[connect] ${socket.id}`);
+  log.debug("connect", socket.id);
   registerGameHandlers(io, socket, manager, rateLimiter);
   registerMatchmakingHandlers(io, socket, manager, matchmakingQueue, rateLimiter);
 });
 
 httpServer.listen(PORT, () => {
-  console.log(`⚡ Blitz & Chill socket server running on :${PORT}`);
+  log.info("server", `Blitz & Chill socket server running on :${PORT}`);
 });
 
 // Graceful shutdown
 function shutdown() {
-  console.log("Shutting down...");
+  log.info("server", "Shutting down...");
   matchmakingQueue.destroy();
   manager.destroy();
   rateLimiter.destroy();

@@ -9,6 +9,7 @@ import { anonPlayer } from "../utils/player.js";
 import { wireRoomEvents } from "../utils/room-events.js";
 import { randomBytes } from "node:crypto";
 import { isValidTimeControl, isValidMoveData, isValidGameId, isValidChatMessage } from "../utils/validation.js";
+import { log } from "../utils/logger.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -62,7 +63,7 @@ export function registerGameHandlers(
 
       ack({ gameId: room.id });
     } catch (err) {
-      console.error("[game:create] error:", err);
+      log.error("game:create", "error", err);
       emitError(socket, "server_error", "Failed to create game");
       ack({ gameId: "" });
     }
@@ -103,7 +104,7 @@ export function registerGameHandlers(
         ack(room.getState());
       }
     } catch (err) {
-      console.error("[game:join] error:", err);
+      log.error("game:join", "error", err);
       ack(null);
     }
   });
@@ -125,7 +126,7 @@ export function registerGameHandlers(
 
       ack(room.makeMove(socket.id, moveData));
     } catch (err) {
-      console.error("[game:move] error:", err);
+      log.error("game:move", "error", err);
       ack({ valid: false, error: "invalid_data" });
     }
   });
@@ -136,7 +137,7 @@ export function registerGameHandlers(
       if (rateLimited("game:resign")) return;
       manager.getGameForSocket(socket.id)?.resign(socket.id);
     } catch (err) {
-      console.error("[game:resign] error:", err);
+      log.error("game:resign", "error", err);
     }
   });
 
@@ -146,7 +147,7 @@ export function registerGameHandlers(
       if (rateLimited("game:draw:offer")) return;
       manager.getGameForSocket(socket.id)?.offerDraw(socket.id);
     } catch (err) {
-      console.error("[game:draw:offer] error:", err);
+      log.error("game:draw:offer", "error", err);
     }
   });
 
@@ -155,7 +156,7 @@ export function registerGameHandlers(
       if (rateLimited("game:draw:accept")) return;
       manager.getGameForSocket(socket.id)?.acceptDraw(socket.id);
     } catch (err) {
-      console.error("[game:draw:accept] error:", err);
+      log.error("game:draw:accept", "error", err);
     }
   });
 
@@ -164,7 +165,7 @@ export function registerGameHandlers(
       if (rateLimited("game:draw:decline")) return;
       manager.getGameForSocket(socket.id)?.declineDraw(socket.id);
     } catch (err) {
-      console.error("[game:draw:decline] error:", err);
+      log.error("game:draw:decline", "error", err);
     }
   });
 
@@ -189,7 +190,7 @@ export function registerGameHandlers(
         timestamp: Date.now(),
       });
     } catch (err) {
-      console.error("[game:chat:send] error:", err);
+      log.error("game:chat:send", "error", err);
     }
   });
 
@@ -209,7 +210,7 @@ export function registerGameHandlers(
       manager.dissociateSocket(socket.id);
       rateLimiter.removeSocket(socket.id);
     } catch (err) {
-      console.error("[disconnect] error:", err);
+      log.error("disconnect", "error", err);
     }
   });
 }
