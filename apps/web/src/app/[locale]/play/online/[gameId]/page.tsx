@@ -8,6 +8,7 @@ import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
 import MoveHistory from "@/components/chess/MoveHistory";
 import PromotionDialog from "@/components/chess/PromotionDialog";
+import DisconnectBanner from "@/components/chess/DisconnectBanner";
 import { useOnlineGame } from "@/hooks/useOnlineGame";
 import { useGameStore } from "@/stores/game-store";
 import { createChessInstance } from "@blitzchill/shared";
@@ -51,6 +52,7 @@ export default function OnlineGamePage() {
     isOver,
     isCheck,
     opponentDisconnected,
+    gracePeriodMs,
     drawOffered,
     drawOfferSent,
     error,
@@ -219,8 +221,9 @@ export default function OnlineGamePage() {
     );
   }
 
+  const isSpectator = playerColor === null;
   const isPlayerTurn = game.turn === playerColor;
-  const boardDisabled = !isPlayerTurn || isOver || pendingPromotion !== null;
+  const boardDisabled = isSpectator || !isPlayerTurn || isOver || pendingPromotion !== null;
   const topSide = playerColor === "w" ? "b" : "w";
   const bottomSide = playerColor === "w" ? "w" : "b";
 
@@ -264,10 +267,8 @@ export default function OnlineGamePage() {
         {/* Status bar */}
         <div className="bg-card rounded-xl p-4 border border-card-border">
           <div className="text-center space-y-2">
-            {opponentDisconnected && (
-              <div className="text-warning text-sm animate-pulse">
-                {t("game.opponentDisconnected")}
-              </div>
+            {opponentDisconnected && gracePeriodMs > 0 && (
+              <DisconnectBanner gracePeriodMs={gracePeriodMs} />
             )}
             {drawOffered && (
               <div className="space-y-2">
@@ -323,8 +324,15 @@ export default function OnlineGamePage() {
                   }`}
                 />
                 <span className="text-sm text-foreground">
-                  {isPlayerTurn ? t("game.yourTurn") : t("game.opponentTurn")}
+                  {isSpectator
+                    ? (game.turn === "w" ? t("game.whiteToMove") : t("game.blackToMove"))
+                    : (isPlayerTurn ? t("game.yourTurn") : t("game.opponentTurn"))}
                 </span>
+              </div>
+            )}
+            {(game.spectatorCount ?? 0) > 0 && (
+              <div className="text-xs text-muted">
+                {t("game.spectators", { count: game.spectatorCount ?? 0 })}
               </div>
             )}
           </div>
@@ -344,7 +352,7 @@ export default function OnlineGamePage() {
           >
             {t("game.newGame")}
           </Link>
-          {isActive && (
+          {isActive && !isSpectator && (
             <>
               <button
                 onClick={offerDraw}
