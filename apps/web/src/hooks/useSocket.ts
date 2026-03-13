@@ -1,7 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, useMemo } from "react";
 import { getSocket, isClientSide, type TypedSocket } from "@/lib/socket";
+
+function getConnectionSnapshot(): boolean {
+  if (!isClientSide()) return false;
+  try { return getSocket().connected; } catch { return false; }
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
+
+function subscribeToConnection(callback: () => void): () => void {
+  if (!isClientSide()) return () => {};
+
+  const s = getSocket();
+  s.on("connect", callback);
+  s.on("disconnect", callback);
+
+  if (!s.connected) {
+    s.connect();
+  }
+
+  return () => {
+    s.off("connect", callback);
+    s.off("disconnect", callback);
+  };
+}
 
 /**
  * Manages the Socket.IO connection lifecycle.
@@ -10,32 +36,15 @@ import { getSocket, isClientSide, type TypedSocket } from "@/lib/socket";
  * Socket.IO's built-in reconnection handles dropped connections.
  */
 export function useSocket() {
-  const [socket, setSocket] = useState<TypedSocket | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
+  const isConnected = useSyncExternalStore(
+    subscribeToConnection,
+    getConnectionSnapshot,
+    getServerSnapshot
+  );
 
-  useEffect(() => {
-    if (!isClientSide()) return;
-
-    const s = getSocket();
-    setSocket(s);
-
-    const onConnect = () => setIsConnected(true);
-    const onDisconnect = () => setIsConnected(false);
-
-    s.on("connect", onConnect);
-    s.on("disconnect", onDisconnect);
-
-    if (!s.connected) {
-      s.connect();
-    } else {
-      setIsConnected(true);
-    }
-
-    return () => {
-      s.off("connect", onConnect);
-      s.off("disconnect", onDisconnect);
-      // Do NOT call socket.disconnect() — other consumers may still need it
-    };
+  const socket = useMemo<TypedSocket | null>(() => {
+    if (!isClientSide()) return null;
+    return getSocket();
   }, []);
 
   return { socket, isConnected };
