@@ -139,6 +139,33 @@
     "empty": "No messages yet",
     "system": "System"
   },
+  "games": {
+    "title": "My Games",
+    "noGames": "No games played yet.",
+    "signInRequired": "Sign in to view your game history.",
+    "signIn": "Sign in",
+    "gameNotFound": "Game not found.",
+    "backToGames": "Back to games",
+    "prev": "Previous",
+    "next": "Next",
+    "result": {
+      "win": "Win",
+      "loss": "Loss",
+      "draw": "Draw"
+    },
+    "endReason": {
+      "checkmate": "Checkmate",
+      "stalemate": "Stalemate",
+      "resignation": "Resignation",
+      "timeout": "Timeout",
+      "draw_agreement": "Agreement",
+      "insufficient_material": "Insufficient material",
+      "threefold_repetition": "Threefold repetition",
+      "fifty_move_rule": "50-move rule",
+      "abandoned": "Abandoned",
+      "aborted": "Aborted"
+    }
+  },
   "setup": {
     "title": "New Game",
     "timeControl": "Time Control",

@@ -139,6 +139,33 @@
     "empty": "Aucun message",
     "system": "Systeme"
   },
+  "games": {
+    "title": "Mes parties",
+    "noGames": "Aucune partie jouee.",
+    "signInRequired": "Connectez-vous pour voir votre historique.",
+    "signIn": "Se connecter",
+    "gameNotFound": "Partie introuvable.",
+    "backToGames": "Retour aux parties",
+    "prev": "Precedent",
+    "next": "Suivant",
+    "result": {
+      "win": "Victoire",
+      "loss": "Defaite",
+      "draw": "Nulle"
+    },
+    "endReason": {
+      "checkmate": "Echec et mat",
+      "stalemate": "Pat",
+      "resignation": "Abandon",
+      "timeout": "Temps ecoule",
+      "draw_agreement": "Accord mutuel",
+      "insufficient_material": "Materiel insuffisant",
+      "threefold_repetition": "Triple repetition",
+      "fifty_move_rule": "Regle des 50 coups",
+      "abandoned": "Abandon",
+      "aborted": "Annule"
+    }
+  },
   "setup": {
     "title": "Nouvelle partie",
     "timeControl": "Cadence",
