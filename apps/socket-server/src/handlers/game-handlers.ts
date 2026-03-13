@@ -182,7 +182,7 @@ export function registerGameHandlers(
       const username = player?.info.username ?? "Spectator";
 
       io.to(room.id).emit("game:chat:message", {
-        id: randomBytes(4).toString("hex"),
+        id: randomBytes(8).toString("hex"),
         sender: color,
         username,
         text: data.text.trim(),
