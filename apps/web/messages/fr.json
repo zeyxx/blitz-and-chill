@@ -6,7 +6,17 @@
   "nav": {
     "playSolo": "Jouer Solo",
     "playOnline": "Jouer en Ligne",
+    "leaderboard": "Classement",
     "switchLang": "Passer en anglais"
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signOut": "Se deconnecter",
+    "signInGoogle": "Se connecter avec Google",
+    "signInDiscord": "Se connecter avec Discord",
+    "signInDescription": "Connectez-vous pour suivre votre classement et votre historique.",
+    "profile": "Profil",
+    "myGames": "Mes parties"
   },
   "home": {
     "playVsAi": "Jouer vs IA",

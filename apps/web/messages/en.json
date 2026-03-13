@@ -6,7 +6,17 @@
   "nav": {
     "playSolo": "Play Solo",
     "playOnline": "Play Online",
+    "leaderboard": "Leaderboard",
     "switchLang": "Switch to French"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signInGoogle": "Sign in with Google",
+    "signInDiscord": "Sign in with Discord",
+    "signInDescription": "Sign in to track your rating and game history.",
+    "profile": "Profile",
+    "myGames": "My Games"
   },
   "home": {
     "playVsAi": "Play vs AI",

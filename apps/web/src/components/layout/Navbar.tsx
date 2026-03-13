@@ -3,6 +3,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import ThemeToggle from "./ThemeToggle";
+import UserMenu from "@/components/auth/UserMenu";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -31,6 +32,12 @@ export default function Navbar() {
           >
             {t("playSolo")}
           </Link>
+          <Link
+            href="/leaderboard"
+            className="text-sm text-muted hover:text-foreground transition-colors"
+          >
+            {t("leaderboard")}
+          </Link>
           <button
             onClick={toggleLocale}
             className="text-sm text-muted hover:text-foreground transition-colors uppercase font-mono"
@@ -39,6 +46,7 @@ export default function Navbar() {
             {locale === "en" ? "FR" : "EN"}
           </button>
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </nav>
