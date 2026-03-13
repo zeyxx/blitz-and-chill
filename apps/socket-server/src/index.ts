@@ -80,7 +80,28 @@ matchmakingQueue.onMatchFound = ({ entry1, entry2 }) => {
   }
 };
 
+// --- Per-IP connection limiting ---
+const MAX_CONNECTIONS_PER_IP = 10;
+const connectionsByIp = new Map<string, number>();
+
 io.on("connection", (socket) => {
+  const ip = socket.handshake.headers["x-forwarded-for"] as string | undefined
+    ?? socket.handshake.address;
+
+  const count = connectionsByIp.get(ip) ?? 0;
+  if (count >= MAX_CONNECTIONS_PER_IP) {
+    console.warn(`[connect] rejected ${socket.id} from ${ip} (${count} connections)`);
+    socket.disconnect(true);
+    return;
+  }
+  connectionsByIp.set(ip, count + 1);
+
+  socket.on("disconnect", () => {
+    const cur = connectionsByIp.get(ip) ?? 1;
+    if (cur <= 1) connectionsByIp.delete(ip);
+    else connectionsByIp.set(ip, cur - 1);
+  });
+
   console.log(`[connect] ${socket.id}`);
   registerGameHandlers(io, socket, manager, rateLimiter);
   registerMatchmakingHandlers(io, socket, manager, matchmakingQueue, rateLimiter);
