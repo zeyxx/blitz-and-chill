@@ -5,6 +5,24 @@
 
 ---
 
+## Uncomfortable Truths (Read This First)
+
+Things the documentation got wrong or that need honest acknowledgment:
+
+1. **Sovereignty gradient violated.** CRYSTAL-chessmate.md prescribes: solo → identity+persistence → social play. We built: solo → online multiplayer (no auth, no DB). The build order broke the gradient. This isn't fatal, but the CRYSTAL doc overpromises an order the code doesn't follow.
+
+2. **Glicko-2 is computational theater.** The algorithm runs correctly, calculates `whiteRatingChange`/`blackRatingChange`, emits them in `game:over`... and the client ignores them. `useGameState.onGameOver` doesn't read rating changes. No persistence, no display. The calculation is correct but purposeless.
+
+3. **Wallet system is dead code.** 3 files in `packages/shared` (types/wallet.ts, constants/wallet.ts, validation/bet.ts) — fully defined, zero imports anywhere in web or socket-server. `GameConfig.stake` is hardcoded to 0 in every game creation. This is cognitive overhead with zero value until Phase 4.
+
+4. **Zero error boundaries.** No `error.tsx`, no `not-found.tsx`, no `loading.tsx` anywhere. An unhandled React error = blank page with no recovery. This is a P0 production gap.
+
+5. **Console.log in production code.** `apps/socket-server/src/index.ts` logs every socket connection. No structured logging, no log levels, no way to silence in production.
+
+6. **Test `as any` in mocks.** Socket server tests use `as any` to bypass TypeScript in mocks (~13 instances). If callback signatures change, tests won't catch the mismatch.
+
+---
+
 ## Current State: What's Done
 
 ### Fully Functional
