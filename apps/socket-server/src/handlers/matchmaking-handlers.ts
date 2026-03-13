@@ -1,0 +1,80 @@
+import type { Server, Socket } from "socket.io";
+import type {
+  ClientToServerEvents,
+  ServerToClientEvents,
+} from "@blitzchill/shared";
+import { GameManager } from "../game/GameManager.js";
+import { MatchmakingQueue } from "../matchmaking/MatchmakingQueue.js";
+import { RateLimiter } from "../middleware/rate-limiter.js";
+import { anonPlayer } from "../utils/player.js";
+import { isValidTimeControl } from "../utils/validation.js";
+
+type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
+
+/**
+ * Register matchmaking event handlers on a socket.
+ */
+export function registerMatchmakingHandlers(
+  _io: TypedServer,
+  socket: TypedSocket,
+  manager: GameManager,
+  queue: MatchmakingQueue,
+  rateLimiter: RateLimiter
+): void {
+  // --- Join matchmaking queue ---
+  socket.on("matchmaking:join", (data) => {
+    try {
+      if (!rateLimiter.check(socket.id, "matchmaking:join")) {
+        socket.emit("matchmaking:cancelled", { reason: "rate_limited" });
+        return;
+      }
+
+      if (!data || !isValidTimeControl(data.timeControl)) {
+        socket.emit("matchmaking:cancelled", { reason: "invalid_data" });
+        return;
+      }
+
+      // Cannot join queue while in a game
+      if (manager.getGameForSocket(socket.id)) {
+        socket.emit("matchmaking:cancelled", { reason: "already_in_game" });
+        return;
+      }
+
+      const player = anonPlayer(socket.id);
+      const position = queue.join(
+        socket.id,
+        player,
+        data.timeControl,
+        data.stake ?? 0
+      );
+
+      // position = 0 means immediately matched (onMatchFound fires separately)
+      if (position > 0) {
+        socket.emit("matchmaking:queued", { position });
+      }
+    } catch (err) {
+      console.error("[matchmaking:join] error:", err);
+      socket.emit("matchmaking:cancelled", { reason: "server_error" });
+    }
+  });
+
+  // --- Leave matchmaking queue ---
+  socket.on("matchmaking:leave", () => {
+    try {
+      if (!rateLimiter.check(socket.id, "matchmaking:leave")) return;
+
+      const wasQueued = queue.leave(socket.id);
+      if (wasQueued) {
+        socket.emit("matchmaking:cancelled", { reason: "user_cancelled" });
+      }
+    } catch (err) {
+      console.error("[matchmaking:leave] error:", err);
+    }
+  });
+
+  // --- Cleanup on disconnect ---
+  socket.on("disconnect", () => {
+    queue.leave(socket.id);
+  });
+}

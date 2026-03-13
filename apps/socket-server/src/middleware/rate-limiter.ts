@@ -19,6 +19,8 @@ const EVENT_LIMITS: Record<string, RateLimitRule> = {
   "game:draw:accept": { max: 2, windowMs: 5_000 },
   "game:draw:decline": { max: 2, windowMs: 5_000 },
   "game:resign": { max: 2, windowMs: 5_000 },
+  "matchmaking:join": { max: 2, windowMs: 10_000 },
+  "matchmaking:leave": { max: 3, windowMs: 5_000 },
 };
 
 /** Fallback for unlisted events. */

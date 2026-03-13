@@ -1,0 +1,127 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import type { TimeControl } from "@blitzchill/shared";
+import { registerMatchmakingHandlers } from "../handlers/matchmaking-handlers.js";
+import { GameManager } from "../game/GameManager.js";
+import { MatchmakingQueue } from "../matchmaking/MatchmakingQueue.js";
+import { RateLimiter } from "../middleware/rate-limiter.js";
+
+const BLITZ_TC: TimeControl = { base: 300, increment: 3, label: "5+3", preset: "blitz" };
+
+function createMockSocket(id = "socket-1") {
+  const handlers = new Map<string, Function>();
+  return {
+    id,
+    on: vi.fn((event: string, handler: Function) => { handlers.set(event, handler); }),
+    emit: vi.fn(),
+    join: vi.fn(),
+    trigger: (event: string, ...args: unknown[]) => { handlers.get(event)?.(...args); },
+  };
+}
+
+function createMockIO() {
+  const toEmit = vi.fn();
+  return {
+    to: vi.fn(() => ({ emit: toEmit })),
+    _toEmit: toEmit,
+  };
+}
+
+describe("registerMatchmakingHandlers", () => {
+  let manager: GameManager;
+  let queue: MatchmakingQueue;
+  let rateLimiter: RateLimiter;
+  let io: ReturnType<typeof createMockIO>;
+  let socket: ReturnType<typeof createMockSocket>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    manager = new GameManager();
+    queue = new MatchmakingQueue();
+    rateLimiter = new RateLimiter();
+    io = createMockIO();
+    socket = createMockSocket("socket-1");
+
+    registerMatchmakingHandlers(io as any, socket as any, manager, queue, rateLimiter);
+  });
+
+  afterEach(() => {
+    queue.destroy();
+    manager.destroy();
+    rateLimiter.destroy();
+    vi.useRealTimers();
+  });
+
+  // --- matchmaking:join ---
+
+  it("emits matchmaking:queued when no opponent available", () => {
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+
+    expect(socket.emit).toHaveBeenCalledWith("matchmaking:queued", { position: 1 });
+    expect(queue.isInQueue("socket-1")).toBe(true);
+  });
+
+  it("does not emit queued when immediately matched (position=0)", () => {
+    // Pre-queue another player directly
+    queue.join("socket-0", {
+      id: "socket-0", username: "Guest-0000", rating: 1500, ratingDeviation: 350,
+    }, BLITZ_TC);
+
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+
+    // Should NOT emit matchmaking:queued (position was 0)
+    expect(socket.emit).not.toHaveBeenCalledWith("matchmaking:queued", expect.anything());
+  });
+
+  it("emits matchmaking:cancelled with invalid_data on bad time control", () => {
+    socket.trigger("matchmaking:join", { timeControl: { base: -1 } });
+
+    expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "invalid_data" });
+    expect(queue.isInQueue("socket-1")).toBe(false);
+  });
+
+  it("emits matchmaking:cancelled when already in a game", () => {
+    // Create a game and associate the socket
+    const room = manager.createGame({ mode: "online", timeControl: BLITZ_TC, stake: 0 });
+    manager.associateSocket("socket-1", room.id);
+
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+
+    expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "already_in_game" });
+  });
+
+  it("rate limits matchmaking:join", () => {
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 1st — allowed
+    queue.leave("socket-1"); // leave so we can rejoin
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 2nd — allowed
+    queue.leave("socket-1");
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC }); // 3rd — rate limited
+
+    expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "rate_limited" });
+  });
+
+  // --- matchmaking:leave ---
+
+  it("emits matchmaking:cancelled on leave", () => {
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+    socket.trigger("matchmaking:leave");
+
+    expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "user_cancelled" });
+    expect(queue.isInQueue("socket-1")).toBe(false);
+  });
+
+  it("leave on non-queued socket does not emit cancelled", () => {
+    socket.trigger("matchmaking:leave");
+
+    expect(socket.emit).not.toHaveBeenCalledWith("matchmaking:cancelled", expect.anything());
+  });
+
+  // --- disconnect ---
+
+  it("removes from queue on disconnect", () => {
+    socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+    expect(queue.isInQueue("socket-1")).toBe(true);
+
+    socket.trigger("disconnect");
+    expect(queue.isInQueue("socket-1")).toBe(false);
+  });
+});
