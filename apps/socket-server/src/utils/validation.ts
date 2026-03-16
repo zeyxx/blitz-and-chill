@@ -35,6 +35,15 @@ export function isValidGameId(id: unknown): id is string {
 
 const MAX_CHAT_LENGTH = 200;
 
+/** Strip dangerous characters from chat messages (bidi overrides, angle brackets, control chars). */
+export function sanitizeChatMessage(text: string): string {
+  return text
+    .replace(/[\u202A-\u202E\u2066-\u2069\u200F\u200E]/g, "") // bidi overrides
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")        // control chars (keep \n \r \t)
+    .replace(/[<>]/g, "")                                       // angle brackets
+    .trim();
+}
+
 export function isValidChatMessage(data: unknown): data is { text: string } {
   if (!data || typeof data !== "object") return false;
   const d = data as Record<string, unknown>;

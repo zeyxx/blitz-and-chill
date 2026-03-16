@@ -7,10 +7,38 @@ const nextConfig: NextConfig = {
   // Allow importing from monorepo packages
   transpilePackages: ["@blitzchill/shared", "@blitzchill/db"],
 
-  // Headers for Stockfish WASM
+  // Security + CORS isolation headers
   async headers() {
     return [
       {
+        // Global security headers for all routes
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'wasm-unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https:",
+              `connect-src 'self' ${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"} ${process.env.NEXT_PUBLIC_SOCKET_URL?.replace("http", "ws") || "ws://localhost:3001"}`,
+              "font-src 'self'",
+              "frame-ancestors 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+            ].join("; "),
+          },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(), microphone=(), camera=()",
+          },
+        ],
+      },
+      {
+        // COOP/COEP for Stockfish WASM multi-threading
         source: "/stockfish/:path*",
         headers: [
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },

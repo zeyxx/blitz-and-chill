@@ -15,7 +15,10 @@ import { wireRoomEvents } from "./utils/room-events.js";
 import { log } from "./utils/logger.js";
 
 const PORT = parseInt(process.env.PORT || "3001", 10);
-const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 const httpServer = createServer();
 const manager = new GameManager();
@@ -24,7 +27,14 @@ const matchmakingQueue = new MatchmakingQueue();
 
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   cors: {
-    origin: CORS_ORIGIN,
+    origin: (origin, callback) => {
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+        callback(null, true);
+      } else {
+        log.warn("cors", `rejected origin: ${origin}`);
+        callback(new Error("CORS origin not allowed"));
+      }
+    },
     credentials: true,
   },
 });

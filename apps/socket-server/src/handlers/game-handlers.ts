@@ -8,7 +8,7 @@ import { RateLimiter } from "../middleware/rate-limiter.js";
 import { anonPlayer, loadPlayerFromDb } from "../utils/player.js";
 import { wireRoomEvents } from "../utils/room-events.js";
 import { randomBytes } from "node:crypto";
-import { isValidTimeControl, isValidMoveData, isValidGameId, isValidChatMessage } from "../utils/validation.js";
+import { isValidTimeControl, isValidMoveData, isValidGameId, isValidChatMessage, sanitizeChatMessage } from "../utils/validation.js";
 import { log } from "../utils/logger.js";
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
@@ -190,7 +190,7 @@ export function registerGameHandlers(
         id: randomBytes(8).toString("hex"),
         sender: color,
         username,
-        text: data.text.trim(),
+        text: sanitizeChatMessage(data.text),
         timestamp: Date.now(),
       });
     } catch (err) {

@@ -19,7 +19,6 @@ export async function GET() {
     name: r.user.name,
     image: r.user.image,
     rating: Math.round(r.rating),
-    rd: Math.round(r.rd),
     gamesPlayed: r.gamesPlayed,
   }));
 
