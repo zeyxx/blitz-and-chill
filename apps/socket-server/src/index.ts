@@ -13,6 +13,7 @@ import { authMiddleware } from "./middleware/auth-middleware.js";
 import { anonPlayer } from "./utils/player.js";
 import { wireRoomEvents } from "./utils/room-events.js";
 import { log } from "./utils/logger.js";
+import { MAX_CONNECTIONS_PER_IP } from "./constants.js";
 
 const PORT = parseInt(process.env.PORT || "3001", 10);
 const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "http://localhost:3000")
@@ -94,7 +95,6 @@ matchmakingQueue.onMatchFound = ({ entry1, entry2 }) => {
 io.use(authMiddleware);
 
 // --- Per-IP connection limiting ---
-const MAX_CONNECTIONS_PER_IP = 10;
 const connectionsByIp = new Map<string, number>();
 
 io.on("connection", (socket) => {

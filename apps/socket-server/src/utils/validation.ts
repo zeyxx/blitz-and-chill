@@ -1,4 +1,5 @@
 import type { TimeControl, MoveData } from "@blitzchill/shared";
+import { MAX_CHAT_LENGTH, MAX_TIME_CONTROL_BASE, MAX_TIME_CONTROL_INCREMENT } from "../constants.js";
 
 const VALID_PRESETS = new Set(["bullet", "blitz", "rapid", "classical"]);
 
@@ -8,10 +9,10 @@ export function isValidTimeControl(tc: unknown): tc is TimeControl {
   return (
     typeof t.base === "number" &&
     t.base > 0 &&
-    t.base <= 10800 &&
+    t.base <= MAX_TIME_CONTROL_BASE &&
     typeof t.increment === "number" &&
     t.increment >= 0 &&
-    t.increment <= 180 &&
+    t.increment <= MAX_TIME_CONTROL_INCREMENT &&
     typeof t.label === "string" &&
     typeof t.preset === "string" &&
     VALID_PRESETS.has(t.preset as string)
@@ -32,8 +33,6 @@ export function isValidMoveData(data: unknown): data is MoveData {
 export function isValidGameId(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 && id.length <= 32;
 }
-
-const MAX_CHAT_LENGTH = 200;
 
 /** Strip dangerous characters from chat messages (bidi overrides, angle brackets, control chars). */
 export function sanitizeChatMessage(text: string): string {

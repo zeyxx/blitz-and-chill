@@ -2,8 +2,7 @@ import { randomBytes } from "node:crypto";
 import { GameRoom } from "./GameRoom.js";
 import type { GameConfig, PlayerInfo } from "@blitzchill/shared";
 
-const GAME_ID_LENGTH = 8;
-const STALE_GAME_TTL_MS = 30 * 60 * 1000; // 30 minutes
+import { GAME_ID_LENGTH, STALE_GAME_TTL_MS } from "../constants.js";
 
 /**
  * Manages all active game rooms.

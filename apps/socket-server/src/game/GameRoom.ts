@@ -24,8 +24,7 @@ interface Player {
   info: PlayerInfo;
 }
 
-const DISCONNECT_GRACE_MS = 30_000;
-const MAX_TOTAL_GRACE_MS = 60_000; // Cap total grace time across reconnect cycles
+import { DISCONNECT_GRACE_MS, MAX_TOTAL_GRACE_MS } from "../constants.js";
 
 /**
  * Manages a single chess game: players, chess.js state, clock, draw offers.
