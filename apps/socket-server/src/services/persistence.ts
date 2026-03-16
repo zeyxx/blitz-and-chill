@@ -1,5 +1,5 @@
 import { prisma } from "@blitzchill/db";
-import { calculateGlicko2, INITIAL_VOLATILITY } from "@blitzchill/shared";
+import { calculateGlicko2 } from "@blitzchill/shared";
 import type { GameResult } from "@blitzchill/shared";
 import type { GameRoom } from "../game/GameRoom.js";
 import { log } from "../utils/logger.js";
@@ -13,32 +13,46 @@ function formatResult(result: GameResult): string {
   }
 }
 
-/** Archive a completed game to the database. Fire-and-forget. */
+/**
+ * Archive a completed game to the database. Fire-and-forget.
+ * Uses room.id as the Game primary key + upsert for horizontal-scaling safety:
+ * if two replicas both call archiveGame for the same room, the second is a no-op.
+ */
 export async function archiveGame(room: GameRoom): Promise<void> {
   const state = room.getState();
   if (!state.result || !state.endReason) return;
 
   try {
-    await prisma.game.create({
-      data: {
-        whiteId: room.white?.info.id?.startsWith("c") ? room.white.info.id : null,
-        blackId: room.black?.info.id?.startsWith("c") ? room.black.info.id : null,
-        result: formatResult(state.result),
-        endReason: state.endReason,
-        moves: state.moves.map((m) => ({
-          san: m.san,
-          fen: m.fen,
-          timeMs: m.timeSpentMs,
-        })),
-        timeControl: {
-          base: state.config.timeControl.base,
-          increment: state.config.timeControl.increment,
-        },
-        whiteName: room.white?.info.username ?? "Anonymous",
-        blackName: room.black?.info.username ?? "Anonymous",
-        whiteRating: room.white?.info.rating ?? null,
-        blackRating: room.black?.info.rating ?? null,
+    const w = room.white;
+    const b = room.black;
+
+    const gameData = {
+      whiteId: w?.info.isAuthenticated ? w.info.id : null,
+      blackId: b?.info.isAuthenticated ? b.info.id : null,
+      result: formatResult(state.result),
+      endReason: state.endReason,
+      moves: state.moves.map((m) => ({
+        san: m.san,
+        fen: m.fen,
+        timeMs: m.timeSpentMs,
+      })),
+      timeControl: {
+        base: state.config.timeControl.base,
+        increment: state.config.timeControl.increment,
       },
+      whiteName: w?.info.username ?? "Anonymous",
+      blackName: b?.info.username ?? "Anonymous",
+      whiteRating: w?.info.rating ?? null,
+      blackRating: b?.info.rating ?? null,
+    };
+
+    // Upsert with room.id as PK — safe for multi-replica environments.
+    // If the game already exists (archived by another replica), update is a no-op
+    // since the data is identical.
+    await prisma.game.upsert({
+      where: { id: room.id },
+      create: { id: room.id, ...gameData },
+      update: {},
     });
     log.info("persistence", `archived game ${room.id}`);
   } catch (err) {
@@ -55,9 +69,8 @@ export async function updateRatings(room: GameRoom): Promise<void> {
   const b = room.black;
   if (!w || !b) return;
 
-  // Only update for authenticated players (cuid IDs, not socket IDs)
-  const whiteIsAuth = !w.info.id.includes("-") && w.info.id.length > 10;
-  const blackIsAuth = !b.info.id.includes("-") && b.info.id.length > 10;
+  const whiteIsAuth = w.info.isAuthenticated;
+  const blackIsAuth = b.info.isAuthenticated;
 
   if (!whiteIsAuth && !blackIsAuth) return;
 
@@ -65,21 +78,13 @@ export async function updateRatings(room: GameRoom): Promise<void> {
     const whiteScore = state.result === "white_win" ? 1.0 : state.result === "draw" ? 0.5 : 0.0;
     const blackScore = 1.0 - whiteScore;
 
-    // Load current ratings (with volatility) from DB
-    const [whiteRating, blackRating] = await Promise.all([
-      whiteIsAuth ? prisma.rating.findUnique({ where: { userId: w.info.id } }) : null,
-      blackIsAuth ? prisma.rating.findUnique({ where: { userId: b.info.id } }) : null,
-    ]);
-
-    const wRating = whiteRating?.rating ?? w.info.rating;
-    const wRd = whiteRating?.rd ?? w.info.ratingDeviation;
-    const wVol = whiteRating?.volatility ?? INITIAL_VOLATILITY;
-    const wGames = whiteRating?.gamesPlayed ?? 0;
-
-    const bRating = blackRating?.rating ?? b.info.rating;
-    const bRd = blackRating?.rd ?? b.info.ratingDeviation;
-    const bVol = blackRating?.volatility ?? INITIAL_VOLATILITY;
-    const bGames = blackRating?.gamesPlayed ?? 0;
+    // Use ratings already loaded at game start (carried in PlayerInfo)
+    const wRating = w.info.rating;
+    const wRd = w.info.ratingDeviation;
+    const wVol = w.info.volatility;
+    const bRating = b.info.rating;
+    const bRd = b.info.ratingDeviation;
+    const bVol = b.info.volatility;
 
     // Calculate new ratings
     const whiteNew = calculateGlicko2(
@@ -110,7 +115,7 @@ export async function updateRatings(room: GameRoom): Promise<void> {
             rating: whiteNew.rating,
             rd: whiteNew.rd,
             volatility: whiteNew.volatility,
-            gamesPlayed: wGames + 1,
+            gamesPlayed: { increment: 1 },
           },
         })
       );
@@ -131,7 +136,7 @@ export async function updateRatings(room: GameRoom): Promise<void> {
             rating: blackNew.rating,
             rd: blackNew.rd,
             volatility: blackNew.volatility,
-            gamesPlayed: bGames + 1,
+            gamesPlayed: { increment: 1 },
           },
         })
       );
