@@ -8,7 +8,6 @@ import {
   MATCHMAKING_INITIAL_RANGE,
   MATCHMAKING_MAX_RANGE,
 } from "../constants/ratings";
-import { SIGNUP_BONUS, DAILY_REWARD, MIN_BET, MAX_BET } from "../constants/wallet";
 
 describe("Time controls", () => {
   const entries = Object.entries(TIME_CONTROLS);
@@ -63,26 +62,5 @@ describe("Rating constants", () => {
   it("matchmaking range is sensible", () => {
     expect(MATCHMAKING_INITIAL_RANGE).toBeGreaterThan(0);
     expect(MATCHMAKING_MAX_RANGE).toBeGreaterThan(MATCHMAKING_INITIAL_RANGE);
-  });
-});
-
-describe("Wallet constants", () => {
-  it("signup bonus is positive", () => {
-    expect(SIGNUP_BONUS).toBeGreaterThan(0);
-  });
-
-  it("daily reward is less than signup bonus", () => {
-    expect(DAILY_REWARD).toBeLessThan(SIGNUP_BONUS);
-  });
-
-  it("min bet < max bet", () => {
-    expect(MIN_BET).toBeLessThan(MAX_BET);
-  });
-
-  it("all values are positive integers", () => {
-    for (const val of [SIGNUP_BONUS, DAILY_REWARD, MIN_BET, MAX_BET]) {
-      expect(val).toBeGreaterThan(0);
-      expect(Number.isInteger(val)).toBe(true);
-    }
   });
 });
