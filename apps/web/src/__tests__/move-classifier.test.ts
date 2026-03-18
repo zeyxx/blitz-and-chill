@@ -5,6 +5,7 @@ import {
   classifyMove,
   normalizeToWhite,
   classifyAllMoves,
+  moveToUCI,
 } from "../lib/chess/move-classifier";
 import type { PositionEval, MoveRecord } from "@blitzchill/shared";
 
@@ -133,7 +134,73 @@ describe("classifyMove", () => {
   });
 });
 
+describe("moveToUCI", () => {
+  it("converts a regular move", () => {
+    const move = { moveNumber: 1, san: "e4", from: "e2", to: "e4", fen: "", timeSpentMs: 0, timestamp: 0 };
+    expect(moveToUCI(move)).toBe("e2e4");
+  });
+
+  it("converts a promotion move", () => {
+    const move = { moveNumber: 1, san: "e8=Q", from: "e7", to: "e8", fen: "", timeSpentMs: 0, timestamp: 0 };
+    expect(moveToUCI(move)).toBe("e7e8q");
+  });
+
+  it("handles knight promotion", () => {
+    const move = { moveNumber: 1, san: "a1=N+", from: "a2", to: "a1", fen: "", timeSpentMs: 0, timestamp: 0 };
+    expect(moveToUCI(move)).toBe("a2a1n");
+  });
+
+  it("handles regular move without promotion", () => {
+    const move = { moveNumber: 1, san: "Nf3", from: "g1", to: "f3", fen: "", timeSpentMs: 0, timestamp: 0 };
+    expect(moveToUCI(move)).toBe("g1f3");
+  });
+});
+
 describe("classifyAllMoves", () => {
+  it("classifies a move as 'best' when it matches engine top choice", () => {
+    const moves: MoveRecord[] = [
+      { moveNumber: 1, san: "e4", from: "e2", to: "e4", fen: "fen1", timeSpentMs: 100, timestamp: 0 },
+    ];
+
+    const evals: PositionEval[] = [
+      {
+        fen: "start", moveIndex: -1, depth: 20,
+        lines: [{ pvIndex: 1, depth: 20, score: { type: "cp", value: 20 }, moves: ["e2e4"] }],
+      },
+      {
+        fen: "fen1", moveIndex: 0, depth: 20,
+        lines: [{ pvIndex: 1, depth: 20, score: { type: "cp", value: -20 }, moves: ["e7e5"] }],
+      },
+    ];
+
+    const analyses = classifyAllMoves(moves, evals);
+    expect(analyses).toHaveLength(1);
+    expect(analyses[0]!.isTopEngine).toBe(true);
+    expect(analyses[0]!.classification).toBe("best");
+  });
+
+  it("classifies a move as 'brilliant' when 0 cp loss but not engine top choice", () => {
+    const moves: MoveRecord[] = [
+      { moveNumber: 1, san: "Nf3", from: "g1", to: "f3", fen: "fen1", timeSpentMs: 100, timestamp: 0 },
+    ];
+
+    const evals: PositionEval[] = [
+      {
+        fen: "start", moveIndex: -1, depth: 20,
+        lines: [{ pvIndex: 1, depth: 20, score: { type: "cp", value: 20 }, moves: ["e2e4"] }],
+      },
+      {
+        fen: "fen1", moveIndex: 0, depth: 20,
+        lines: [{ pvIndex: 1, depth: 20, score: { type: "cp", value: -20 }, moves: ["e7e5"] }],
+      },
+    ];
+
+    const analyses = classifyAllMoves(moves, evals);
+    expect(analyses).toHaveLength(1);
+    expect(analyses[0]!.isTopEngine).toBe(false);
+    expect(analyses[0]!.classification).toBe("brilliant");
+  });
+
   it("classifies a simple 2-move sequence", () => {
     const moves: MoveRecord[] = [
       { moveNumber: 1, san: "e4", from: "e2", to: "e4", fen: "fen1", timeSpentMs: 100, timestamp: 0 },

@@ -71,6 +71,17 @@ export function normalizeToWhite(score: EngineScore, isWhiteToMove: boolean): En
 }
 
 /**
+ * Build a UCI move string from a MoveRecord's from/to/promotion fields.
+ * e.g. from="e2", to="e4" → "e2e4"; from="e7", to="e8", san="e8=Q" → "e7e8q"
+ */
+export function moveToUCI(move: MoveRecord): string {
+  const promo = move.san.includes("=")
+    ? move.san.slice(move.san.indexOf("=") + 1, move.san.indexOf("=") + 2).toLowerCase()
+    : "";
+  return `${move.from}${move.to}${promo}`;
+}
+
+/**
  * Classify all moves in a game given position evaluations.
  *
  * @param moves - The game's move list
@@ -81,11 +92,17 @@ export function classifyAllMoves(
   moves: MoveRecord[],
   positionEvals: PositionEval[]
 ): MoveAnalysis[] {
+  // Build lookup map for O(1) access instead of .find() per move
+  const evalByIndex = new Map<number, PositionEval>();
+  for (const pe of positionEvals) {
+    evalByIndex.set(pe.moveIndex, pe);
+  }
+
   const analyses: MoveAnalysis[] = [];
 
   for (let i = 0; i < moves.length; i++) {
-    const evalBeforePos = positionEvals.find((e) => e.moveIndex === i - 1);
-    const evalAfterPos = positionEvals.find((e) => e.moveIndex === i);
+    const evalBeforePos = evalByIndex.get(i - 1);
+    const evalAfterPos = evalByIndex.get(i);
 
     if (!evalBeforePos || !evalAfterPos) continue;
 
@@ -97,18 +114,15 @@ export function classifyAllMoves(
     const isWhiteMove = i % 2 === 0;
 
     // Normalize scores to white's perspective
-    // evalBefore: position before this move, where the current side is to move
     const evalBeforeWhite = normalizeToWhite(bestLineBefore.score, isWhiteMove);
-    // evalAfter: position after this move, where the OPPONENT is to move
     const evalAfterWhite = normalizeToWhite(bestLineAfter.score, !isWhiteMove);
 
     const cpLoss = computeCPLoss(evalBeforeWhite, evalAfterWhite, isWhiteMove);
 
-    // Check if the played move matches the engine's top line
+    // Compare the played UCI move to the engine's best move
     const bestMoveUCI = bestLineBefore.moves[0] ?? "";
-    // We compare UCI moves — from the "before" position's best line
-    // The move played is moves[i], but we only have SAN. So we check if cpLoss is 0.
-    const isTopEngine = cpLoss === 0;
+    const playedUCI = moveToUCI(moves[i]!);
+    const isTopEngine = playedUCI === bestMoveUCI;
 
     const classification = classifyMove(cpLoss, isTopEngine);
 
