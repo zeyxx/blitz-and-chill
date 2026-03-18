@@ -94,7 +94,7 @@ export default function GameReplayPage() {
         </Link>
       </div>
 
-      <ReviewBoard moves={moveRecords} />
+      <ReviewBoard moves={moveRecords} analysisEnabled />
     </div>
   );
 }

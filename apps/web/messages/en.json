@@ -132,6 +132,29 @@
     "last": "Go to end",
     "backToHome": "Back to Home"
   },
+  "analysis": {
+    "analyze": "Analyze",
+    "cancel": "Cancel",
+    "preset": {
+      "quick": "Quick",
+      "precise": "Precise",
+      "deep": "Deep"
+    },
+    "progress": "Analyzing {current}/{total} positions...",
+    "evalBar": "Eval Bar",
+    "evalGraph": "Eval Graph",
+    "lines": "Engine Lines",
+    "annotations": "Annotations",
+    "engineLines": "Engine Lines",
+    "noLines": "No engine lines available",
+    "brilliant": "Brilliant",
+    "best": "Best move",
+    "excellent": "Excellent",
+    "good": "Good",
+    "inaccuracy": "Inaccuracy",
+    "mistake": "Mistake",
+    "blunder": "Blunder"
+  },
   "chat": {
     "title": "Chat",
     "placeholder": "Type a message...",

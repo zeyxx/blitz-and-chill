@@ -264,6 +264,7 @@ export default function OnlineGamePage() {
         <ReviewBoard
           moves={game.moves}
           orientation={playerColor === "b" ? "black" : "white"}
+          analysisEnabled
         />
       </div>
     );
