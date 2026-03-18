@@ -93,6 +93,8 @@ export interface PlayerInfo {
   username: string;
   rating: number;
   ratingDeviation: number;
+  volatility: number;
+  isAuthenticated: boolean;
 }
 
 export interface GameState {

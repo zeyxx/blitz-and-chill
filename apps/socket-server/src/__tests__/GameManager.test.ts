@@ -105,8 +105,8 @@ describe("GameManager", () => {
       expect(manager.stats.waiting).toBe(1);
 
       // Start a game
-      r1.addPlayer("s1", { id: "p1", username: "A", rating: 1500, ratingDeviation: 350 });
-      r1.addPlayer("s2", { id: "p2", username: "B", rating: 1500, ratingDeviation: 350 });
+      r1.addPlayer("s1", { id: "p1", username: "A", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false });
+      r1.addPlayer("s2", { id: "p2", username: "B", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false });
       expect(manager.stats.active).toBe(1);
       expect(manager.stats.waiting).toBe(0);
     });

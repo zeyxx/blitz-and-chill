@@ -74,7 +74,7 @@ function makeMockGameState(overrides: Partial<GameState> = {}): GameState {
     status: "waiting",
     result: null,
     endReason: null,
-    white: { id: "mock-socket-id", username: "Player1", rating: 1500, ratingDeviation: 350 },
+    white: { id: "mock-socket-id", username: "Player1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
     black: null,
     fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     moves: [],
@@ -167,8 +167,8 @@ describe("useGameState", () => {
 
     it("sets playerColor to 'w' when state.white.id matches socket.id", () => {
       const state = makeMockGameState({
-        white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350 },
-        black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350 },
+        white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
+        black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
       });
 
       const { result } = renderWithJoin("test-game", state);
@@ -178,8 +178,8 @@ describe("useGameState", () => {
 
     it("sets playerColor to 'b' when state.black.id matches socket.id", () => {
       const state = makeMockGameState({
-        white: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350 },
-        black: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350 },
+        white: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
+        black: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
       });
 
       const { result } = renderWithJoin("test-game", state);
@@ -333,8 +333,8 @@ describe("useGameState", () => {
         "test-game",
         makeMockGameState({
           status: "active",
-          white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350 },
-          black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350 },
+          white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
+          black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
         }),
       );
 
@@ -352,8 +352,8 @@ describe("useGameState", () => {
         "test-game",
         makeMockGameState({
           status: "active",
-          white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350 },
-          black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350 },
+          white: { id: "mock-socket-id", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
+          black: { id: "other-id", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
         }),
       );
 

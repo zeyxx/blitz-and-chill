@@ -130,7 +130,7 @@ describe("useMatchmaking", () => {
 
     const matchData: MatchFoundData = {
       gameId: "game-123",
-      opponent: { id: "opp", username: "Guest-OPP1", rating: 1500, ratingDeviation: 350 },
+      opponent: { id: "opp", username: "Guest-OPP1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false },
       yourColor: "w",
       timeControl: BLITZ_TC,
     };

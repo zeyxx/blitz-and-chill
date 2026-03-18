@@ -64,7 +64,7 @@ describe("registerMatchmakingHandlers", () => {
   it("does not emit queued when immediately matched (position=0)", async () => {
     // Pre-queue another player directly
     queue.join("socket-0", {
-      id: "socket-0", username: "Guest-0000", rating: 1500, ratingDeviation: 350,
+      id: "socket-0", username: "Guest-0000", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false,
     }, BLITZ_TC);
 
     await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });

@@ -70,8 +70,8 @@ describe("wireRoomEvents", () => {
 
   it("onGameOver emits game:over with rating changes", () => {
     // Add players so rating computation works
-    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200 });
-    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200 });
+    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
 
     room.onGameOver!("white_win", "checkmate");
 
@@ -88,8 +88,8 @@ describe("wireRoomEvents", () => {
   });
 
   it("onGameOver rating changes are symmetric for draw", () => {
-    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200 });
-    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200 });
+    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
 
     room.onGameOver!("draw", "draw_agreement");
 
