@@ -1,34 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@blitzchill/db";
-
-/** Count wins, losses, draws for a user using indexed queries instead of loading all games. */
-async function computeStats(userId: string) {
-  const [wins, losses, draws] = await Promise.all([
-    prisma.game.count({
-      where: {
-        OR: [
-          { whiteId: userId, result: "1-0" },
-          { blackId: userId, result: "0-1" },
-        ],
-      },
-    }),
-    prisma.game.count({
-      where: {
-        OR: [
-          { whiteId: userId, result: "0-1" },
-          { blackId: userId, result: "1-0" },
-        ],
-      },
-    }),
-    prisma.game.count({
-      where: {
-        OR: [{ whiteId: userId }, { blackId: userId }],
-        result: "1/2-1/2",
-      },
-    }),
-  ]);
-  return { wins, losses, draws, total: wins + losses + draws };
-}
+import { computeStats } from "@/lib/profile-utils";
 
 export async function GET(
   _request: NextRequest,
