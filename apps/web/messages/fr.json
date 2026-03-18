@@ -132,6 +132,29 @@
     "last": "Aller a la fin",
     "backToHome": "Retour"
   },
+  "analysis": {
+    "analyze": "Analyser",
+    "cancel": "Annuler",
+    "preset": {
+      "quick": "Rapide",
+      "precise": "Precis",
+      "deep": "Approfondi"
+    },
+    "progress": "Analyse {current}/{total} positions...",
+    "evalBar": "Barre d'eval",
+    "evalGraph": "Graphe d'eval",
+    "lines": "Lignes moteur",
+    "annotations": "Annotations",
+    "engineLines": "Lignes du moteur",
+    "noLines": "Pas de lignes disponibles",
+    "brilliant": "Brillant",
+    "best": "Meilleur coup",
+    "excellent": "Excellent",
+    "good": "Bon",
+    "inaccuracy": "Imprécision",
+    "mistake": "Erreur",
+    "blunder": "Gaffe"
+  },
   "chat": {
     "title": "Chat",
     "placeholder": "Ecrivez un message...",
