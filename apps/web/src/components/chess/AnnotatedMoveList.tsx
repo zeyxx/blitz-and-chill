@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { MoveRecord, MoveAnalysis } from "@blitzchill/shared";
-import { CLASSIFICATION_SYMBOLS, CLASSIFICATION_COLORS } from "@blitzchill/shared";
+import { CLASSIFICATION_SYMBOLS, CLASSIFICATION_COLORS } from "@/lib/chess/classification-display";
 
 interface AnnotatedMoveListProps {
   moves: MoveRecord[];
