@@ -7,7 +7,7 @@ const BULLET_TC: TimeControl = { base: 60, increment: 0, label: "1+0", preset: "
 const RAPID_TC: TimeControl = { base: 600, increment: 0, label: "10+0", preset: "rapid" };
 
 function makePlayer(id: string, rating = 1500): PlayerInfo {
-  return { id, username: `Guest-${id}`, rating, ratingDeviation: 350 };
+  return { id, username: `Guest-${id}`, rating, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
 }
 
 describe("MatchmakingQueue", () => {

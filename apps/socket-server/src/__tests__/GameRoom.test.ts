@@ -10,7 +10,7 @@ function makeConfig(tc: TimeControl = blitz5): GameConfig {
 }
 
 function makePlayer(id: string): PlayerInfo {
-  return { id, username: `Guest-${id}`, rating: 1500, ratingDeviation: 350 };
+  return { id, username: `Guest-${id}`, rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
 }
 
 describe("GameRoom", () => {

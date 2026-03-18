@@ -25,7 +25,13 @@ export default function ReviewBoard({ moves, orientation = "white" }: ReviewBoar
         chess.move({ from: m.from, to: m.to, promotion: m.san.includes("=") ? (m.san.slice(-1).toLowerCase() as "q" | "r" | "b" | "n") : undefined });
         positions.push(chess.fen());
       } catch {
-        break;
+        // If from/to are empty (replay from DB), use SAN
+        try {
+          chess.move(m.san);
+          positions.push(chess.fen());
+        } catch {
+          break;
+        }
       }
     }
     return positions;

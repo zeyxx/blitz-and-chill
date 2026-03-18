@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { anonPlayer } from "../utils/player";
-import { INITIAL_RATING, INITIAL_RD } from "@blitzchill/shared";
+import { INITIAL_RATING, INITIAL_RD, INITIAL_VOLATILITY } from "@blitzchill/shared";
 
 describe("anonPlayer", () => {
   it("generates username from last 4 chars of socketId", () => {
@@ -31,5 +31,15 @@ describe("anonPlayer", () => {
   it("handles short socketId", () => {
     const player = anonPlayer("ab");
     expect(player.username).toBe("Guest-AB");
+  });
+
+  it("assigns initial volatility", () => {
+    const player = anonPlayer("s1");
+    expect(player.volatility).toBe(INITIAL_VOLATILITY);
+  });
+
+  it("marks anonymous players as not authenticated", () => {
+    const player = anonPlayer("s1");
+    expect(player.isAuthenticated).toBe(false);
   });
 });

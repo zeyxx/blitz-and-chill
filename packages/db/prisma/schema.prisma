@@ -73,6 +73,8 @@ model Rating {
   gamesPlayed Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([rating(sort: Desc)])
 }
 
 model Game {
@@ -91,4 +93,8 @@ model Game {
   whiteRating Float?   // Rating at time of game
   blackRating Float?
   createdAt   DateTime @default(now())
+
+  @@index([whiteId])
+  @@index([blackId])
+  @@index([createdAt])
 }

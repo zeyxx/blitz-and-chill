@@ -3,8 +3,9 @@ import type {
   ClientToServerEvents,
   ServerToClientEvents,
   GameResult,
+  PlayerInfo,
 } from "@blitzchill/shared";
-import { calculateGlicko2, INITIAL_VOLATILITY } from "@blitzchill/shared";
+import { calculateGlicko2 } from "@blitzchill/shared";
 import type { GameRoom } from "../game/GameRoom.js";
 import { archiveGame, updateRatings } from "../services/persistence.js";
 
@@ -12,28 +13,26 @@ type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
 /** Compute rating changes for both players after a game. */
 function computeRatingChanges(
-  whiteRating: number,
-  whiteRd: number,
-  blackRating: number,
-  blackRd: number,
+  white: PlayerInfo,
+  black: PlayerInfo,
   result: GameResult
 ): { whiteChange: number; blackChange: number } {
   const whiteScore = result === "white_win" ? 1.0 : result === "draw" ? 0.5 : 0.0;
   const blackScore = 1.0 - whiteScore;
 
   const whiteNew = calculateGlicko2(
-    { rating: whiteRating, rd: whiteRd, volatility: INITIAL_VOLATILITY },
-    [{ opponentRating: blackRating, opponentRd: blackRd, score: whiteScore }]
+    { rating: white.rating, rd: white.ratingDeviation, volatility: white.volatility },
+    [{ opponentRating: black.rating, opponentRd: black.ratingDeviation, score: whiteScore }]
   );
 
   const blackNew = calculateGlicko2(
-    { rating: blackRating, rd: blackRd, volatility: INITIAL_VOLATILITY },
-    [{ opponentRating: whiteRating, opponentRd: whiteRd, score: blackScore }]
+    { rating: black.rating, rd: black.ratingDeviation, volatility: black.volatility },
+    [{ opponentRating: white.rating, opponentRd: white.ratingDeviation, score: blackScore }]
   );
 
   return {
-    whiteChange: Math.round(whiteNew.rating - whiteRating),
-    blackChange: Math.round(blackNew.rating - blackRating),
+    whiteChange: Math.round(whiteNew.rating - white.rating),
+    blackChange: Math.round(blackNew.rating - black.rating),
   };
 }
 
@@ -53,9 +52,7 @@ export function wireRoomEvents(io: TypedServer, room: GameRoom): void {
     const b = room.black?.info;
 
     if (w && b && result !== null) {
-      const changes = computeRatingChanges(
-        w.rating, w.ratingDeviation, b.rating, b.ratingDeviation, result
-      );
+      const changes = computeRatingChanges(w, b, result);
       whiteRatingChange = changes.whiteChange;
       blackRatingChange = changes.blackChange;
     }

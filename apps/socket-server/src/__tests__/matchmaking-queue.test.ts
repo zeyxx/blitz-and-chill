@@ -10,7 +10,7 @@ const RAPID: TimeControl = { base: 600, increment: 5, label: "10+5", preset: "ra
 function player(rating: number, id: string = `s-${rating}`): { socketId: string; player: PlayerInfo } {
   return {
     socketId: id,
-    player: { id, username: `Player-${rating}`, rating, ratingDeviation: 100 },
+    player: { id, username: `Player-${rating}`, rating, ratingDeviation: 100, volatility: 0.06, isAuthenticated: false },
   };
 }
 
@@ -239,10 +239,10 @@ describe("MatchmakingQueue", () => {
   it("sweep matches multiple pairs", () => {
     // Add 4 players close enough after expansion
     const gap = MATCHMAKING_INITIAL_RANGE + 20;
-    queue.join("a", { id: "a", username: "A", rating: 1500, ratingDeviation: 100 }, BLITZ);
-    queue.join("b", { id: "b", username: "B", rating: 1500 + gap, ratingDeviation: 100 }, BLITZ);
-    queue.join("c", { id: "c", username: "C", rating: 1800, ratingDeviation: 100 }, BLITZ);
-    queue.join("d", { id: "d", username: "D", rating: 1800 + gap, ratingDeviation: 100 }, BLITZ);
+    queue.join("a", { id: "a", username: "A", rating: 1500, ratingDeviation: 100, volatility: 0.06, isAuthenticated: false }, BLITZ);
+    queue.join("b", { id: "b", username: "B", rating: 1500 + gap, ratingDeviation: 100, volatility: 0.06, isAuthenticated: false }, BLITZ);
+    queue.join("c", { id: "c", username: "C", rating: 1800, ratingDeviation: 100, volatility: 0.06, isAuthenticated: false }, BLITZ);
+    queue.join("d", { id: "d", username: "D", rating: 1800 + gap, ratingDeviation: 100, volatility: 0.06, isAuthenticated: false }, BLITZ);
 
     expect(matches).toHaveLength(0);
 
