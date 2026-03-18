@@ -1,6 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@blitzchill/db";
 
+/** Count wins, losses, draws for a user using indexed queries instead of loading all games. */
+async function computeStats(userId: string) {
+  const [wins, losses, draws] = await Promise.all([
+    prisma.game.count({
+      where: {
+        OR: [
+          { whiteId: userId, result: "1-0" },
+          { blackId: userId, result: "0-1" },
+        ],
+      },
+    }),
+    prisma.game.count({
+      where: {
+        OR: [
+          { whiteId: userId, result: "0-1" },
+          { blackId: userId, result: "1-0" },
+        ],
+      },
+    }),
+    prisma.game.count({
+      where: {
+        OR: [{ whiteId: userId }, { blackId: userId }],
+        result: "1/2-1/2",
+      },
+    }),
+  ]);
+  return { wins, losses, draws, total: wins + losses + draws };
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ userId: string }> }
@@ -16,23 +45,10 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const [rating, allGames] = await Promise.all([
+  const [rating, stats] = await Promise.all([
     prisma.rating.findUnique({ where: { userId } }),
-    prisma.game.findMany({
-      where: {
-        OR: [{ whiteId: userId }, { blackId: userId }],
-      },
-      select: { result: true, whiteId: true },
-    }),
+    computeStats(userId),
   ]);
-
-  let wins = 0, losses = 0, draws = 0;
-  for (const g of allGames) {
-    const isWhite = g.whiteId === userId;
-    if (g.result === "1/2-1/2") draws++;
-    else if ((g.result === "1-0" && isWhite) || (g.result === "0-1" && !isWhite)) wins++;
-    else losses++;
-  }
 
   return NextResponse.json({
     user: {
@@ -46,6 +62,6 @@ export async function GET(
       rd: Math.round(rating.rd),
       gamesPlayed: rating.gamesPlayed,
     } : null,
-    stats: { wins, losses, draws, total: wins + losses + draws },
+    stats,
   });
 }
