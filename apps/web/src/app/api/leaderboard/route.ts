@@ -14,7 +14,7 @@ export async function GET() {
       },
     });
 
-    const leaderboard = ratings.map((r, i) => ({
+    const leaderboard = ratings.map((r: typeof ratings[number], i: number) => ({
       rank: i + 1,
       userId: r.user.id,
       name: r.user.name,
