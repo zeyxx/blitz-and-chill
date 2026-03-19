@@ -48,3 +48,4 @@ SKILL-*.md
 coverage/
 playwright-report/
 test-results/
+.playwright-mcp/

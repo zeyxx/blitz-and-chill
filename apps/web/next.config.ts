@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'wasm-unsafe-eval'",
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               `connect-src 'self' ${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"} ${process.env.NEXT_PUBLIC_SOCKET_URL?.replace("http", "ws") || "ws://localhost:3001"}`,
