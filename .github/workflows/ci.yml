@@ -52,5 +52,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Generate Prisma client
+        run: npx prisma generate
+        working-directory: packages/db
+
       - name: Build all
         run: npm run build
