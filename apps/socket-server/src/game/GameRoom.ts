@@ -122,6 +122,17 @@ export class GameRoom {
     return null;
   }
 
+  /** Find a player slot by authenticated userId. Returns the old socketId and color, or null. */
+  findPlayerByUserId(userId: string): { oldSocketId: string; color: PieceColor } | null {
+    if (this._white && this._white.info.id === userId) {
+      return { oldSocketId: this._white.socketId, color: "w" };
+    }
+    if (this._black && this._black.info.id === userId) {
+      return { oldSocketId: this._black.socketId, color: "b" };
+    }
+    return null;
+  }
+
   /** Process a move. Returns MoveResult for the ack callback. */
   makeMove(socketId: string, move: MoveData): MoveResult {
     if (this._status !== "active") {

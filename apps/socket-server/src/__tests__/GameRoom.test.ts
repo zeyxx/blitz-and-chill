@@ -649,4 +649,60 @@ describe("GameRoom", () => {
       expect(declinedCalled).toBe(false);
     });
   });
+
+  describe("findPlayerByUserId", () => {
+    it("finds white player by userId", () => {
+      const room = new GameRoom("r", makeConfig());
+      room.addPlayer("s1", { id: "user-A", username: "A", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: true });
+
+      const found = room.findPlayerByUserId("user-A");
+      expect(found).toEqual({ oldSocketId: "s1", color: "w" });
+    });
+
+    it("finds black player by userId", () => {
+      const room = new GameRoom("r", makeConfig());
+      room.addPlayer("s1", makePlayer("user-A"));
+      room.addPlayer("s2", { id: "user-B", username: "B", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: true });
+
+      const found = room.findPlayerByUserId("user-B");
+      expect(found).toEqual({ oldSocketId: "s2", color: "b" });
+    });
+
+    it("returns null for unknown userId", () => {
+      const room = new GameRoom("r", makeConfig());
+      room.addPlayer("s1", makePlayer("user-A"));
+
+      expect(room.findPlayerByUserId("user-Z")).toBeNull();
+    });
+  });
+
+  describe("handleReconnect integration", () => {
+    it("reconnect migrates socket and cancels grace timer", () => {
+      vi.useFakeTimers();
+      const room = new GameRoom("r", makeConfig());
+      const onReconnect = vi.fn();
+      room.onReconnect = onReconnect;
+
+      room.addPlayer("s1", { id: "user-A", username: "A", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: true });
+      room.addPlayer("s2", { id: "user-B", username: "B", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: true });
+
+      // Simulate disconnect
+      room.handleDisconnect("s1");
+
+      // Simulate reconnect with new socket ID
+      room.handleReconnect("s1", "s1-new");
+
+      // Player should now be on new socket
+      expect(room.getPlayerColor("s1-new")).toBe("w");
+      expect(room.getPlayerColor("s1")).toBeNull();
+      expect(onReconnect).toHaveBeenCalledWith("s1-new");
+
+      // Grace timer should be cancelled — game should NOT end after timeout
+      vi.advanceTimersByTime(60000);
+      expect(room.status).toBe("active");
+
+      room.destroy();
+      vi.useRealTimers();
+    });
+  });
 });

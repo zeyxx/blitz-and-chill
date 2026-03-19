@@ -89,6 +89,23 @@ export function registerGameHandlers(
       const player = socket.data.userId
         ? await loadPlayerFromDb(socket.data.userId, socket.data.username)
         : anonPlayer(socket.id);
+
+      // --- Reconnect detection ---
+      // If this is an authenticated user who was already a player in this room,
+      // treat this as a reconnect (new socket ID, same user).
+      if (socket.data.userId) {
+        const existing = room.findPlayerByUserId(socket.data.userId);
+        if (existing && existing.oldSocketId !== socket.id) {
+          manager.dissociateSocket(existing.oldSocketId);
+          room.handleReconnect(existing.oldSocketId, socket.id);
+          socket.join(room.id);
+          manager.associateSocket(socket.id, room.id);
+          ack(room.getState());
+          return;
+        }
+      }
+
+      // --- Normal join flow ---
       const color = room.addPlayer(socket.id, player);
 
       socket.join(room.id);
