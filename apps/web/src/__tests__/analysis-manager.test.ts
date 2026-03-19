@@ -9,6 +9,23 @@ const TEST_CONFIG: AnalysisConfig = {
   preset: "quick",
 };
 
+/** Mock Worker that never responds to "go" — simulates a hang */
+class HangingMockWorker {
+  onmessage: ((e: MessageEvent) => void) | null = null;
+  onerror: ((e: ErrorEvent) => void) | null = null;
+
+  postMessage(msg: string) {
+    if (msg === "uci") {
+      setTimeout(() => {
+        this.onmessage?.({ data: "uciok" } as MessageEvent);
+      }, 0);
+    }
+    // "go" commands are silently ignored — worker hangs
+  }
+
+  terminate() {}
+}
+
 /** Mock Worker that simulates UCI info lines + bestmove */
 class AnalysisMockWorker {
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -146,6 +163,119 @@ describe("AnalysisManager", () => {
       expect(results[0]!.moveIndex).toBe(-1); // Start position
       expect(results[1]!.moveIndex).toBe(0); // After first move
       expect(positionCalls).toEqual([-1, 0]);
+    });
+  });
+
+  describe("timeout", () => {
+    it("rejects after timeout when worker hangs", async () => {
+      vi.stubGlobal(
+        "Worker",
+        class extends HangingMockWorker {
+          constructor() {
+            super();
+          }
+        }
+      );
+      const hangManager = new AnalysisManager();
+
+      const initPromise = hangManager.init();
+      await vi.runAllTimersAsync();
+      await initPromise;
+
+      const analyzePromise = hangManager.analyzePosition(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        TEST_CONFIG
+      );
+
+      // Set up expectation before advancing timers to avoid unhandled rejection
+      const expectation = expect(analyzePromise).rejects.toThrow("timed out");
+
+      // Advance past the 30s timeout
+      await vi.advanceTimersByTimeAsync(30_000);
+
+      await expectation;
+      hangManager.destroy();
+    });
+
+    it("clears timeout on normal completion", async () => {
+      const initPromise = manager.init();
+      await vi.runAllTimersAsync();
+      await initPromise;
+
+      const linesPromise = manager.analyzePosition(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        TEST_CONFIG
+      );
+      await vi.runAllTimersAsync();
+      const lines = await linesPromise;
+
+      // If timeout was not cleared, advancing timers would cause issues
+      expect(lines).toHaveLength(3);
+      // No pending timers should remain
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("analyzeGame continues past single-position timeout", async () => {
+      // First call: use hanging worker for init, then swap
+      let callCount = 0;
+      vi.stubGlobal(
+        "Worker",
+        class {
+          onmessage: ((e: MessageEvent) => void) | null = null;
+          onerror: ((e: ErrorEvent) => void) | null = null;
+
+          postMessage(msg: string) {
+            if (msg === "uci") {
+              setTimeout(() => {
+                this.onmessage?.({ data: "uciok" } as MessageEvent);
+              }, 0);
+            }
+            if (msg.startsWith("go ")) {
+              callCount++;
+              if (callCount === 1) {
+                // First position: hang (timeout)
+                return;
+              }
+              // Subsequent positions: respond normally
+              setTimeout(() => {
+                this.onmessage?.({
+                  data: "info depth 18 multipv 1 score cp 35 pv e2e4 e7e5 g1f3",
+                } as MessageEvent);
+                this.onmessage?.({
+                  data: "bestmove e2e4 ponder e7e5",
+                } as MessageEvent);
+              }, 0);
+            }
+          }
+
+          terminate() {}
+        }
+      );
+
+      const gameManager = new AnalysisManager();
+      const initPromise = gameManager.init();
+      await vi.runAllTimersAsync();
+      await initPromise;
+
+      const fens = [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+      ];
+
+      const resultPromise = gameManager.analyzeGame(fens, TEST_CONFIG);
+
+      // Advance past timeout for first position
+      await vi.advanceTimersByTimeAsync(30_000);
+      // Let second position complete
+      await vi.runAllTimersAsync();
+
+      const results = await resultPromise;
+
+      // Only second position should have results (first timed out)
+      expect(results).toHaveLength(1);
+      expect(results[0]!.moveIndex).toBe(0);
+
+      gameManager.destroy();
     });
   });
 

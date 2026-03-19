@@ -4,6 +4,8 @@ import { parseInfoLine, parseBestMove } from "./uci-parser";
 type ProgressCallback = (progress: AnalysisProgress) => void;
 type PositionCallback = (eval_: PositionEval) => void;
 
+const POSITION_TIMEOUT_MS = 30_000;
+
 /**
  * Manages a Stockfish Web Worker for post-game analysis.
  * Separate from StockfishManager (solo play) — uses MultiPV and streams info lines.
@@ -53,8 +55,13 @@ export class AnalysisManager {
       return Promise.reject(new Error("AnalysisManager not initialized"));
     }
 
-    return new Promise<PVLine[]>((resolve) => {
+    return new Promise<PVLine[]>((resolve, reject) => {
       const lines = new Map<number, PVLine>();
+
+      const timer = setTimeout(() => {
+        this.send("stop");
+        reject(new Error("Analysis timed out"));
+      }, POSITION_TIMEOUT_MS);
 
       this.worker!.onmessage = (e: MessageEvent<string>) => {
         const raw = typeof e.data === "string" ? e.data : String(e.data);
@@ -69,6 +76,7 @@ export class AnalysisManager {
         }
 
         if (parseBestMove(raw) !== null) {
+          clearTimeout(timer);
           // Sort by pvIndex and return
           const sorted = Array.from(lines.values()).sort((a, b) => a.pvIndex - b.pvIndex);
           resolve(sorted);
@@ -107,17 +115,21 @@ export class AnalysisManager {
 
       onProgress?.({ total: fens.length, current: i, currentDepth: 0 });
 
-      const lines = await this.analyzePosition(fens[i]!, config);
+      try {
+        const lines = await this.analyzePosition(fens[i]!, config);
 
-      const posEval: PositionEval = {
-        fen: fens[i]!,
-        moveIndex: i - 1, // -1 for start position, 0 for after first move, etc.
-        depth: config.depth,
-        lines,
-      };
+        const posEval: PositionEval = {
+          fen: fens[i]!,
+          moveIndex: i - 1, // -1 for start position, 0 for after first move, etc.
+          depth: config.depth,
+          lines,
+        };
 
-      results.push(posEval);
-      onPosition?.(posEval);
+        results.push(posEval);
+        onPosition?.(posEval);
+      } catch {
+        // Skip positions that timeout, continue with next
+      }
     }
 
     onProgress?.({ total: fens.length, current: fens.length, currentDepth: config.depth });
