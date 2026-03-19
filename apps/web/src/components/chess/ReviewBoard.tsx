@@ -87,6 +87,7 @@ export default function ReviewBoard({ moves, orientation = "white", analysisEnab
   // Cleanup analysis on unmount
   useEffect(() => {
     return () => {
+      analysis.cancelAnalysis();
       analysis.reset();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
