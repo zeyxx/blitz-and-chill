@@ -102,7 +102,8 @@ export default function SoloPage() {
     if (isGameOver) {
       clock.pause();
     }
-  }, [isGameOver, clock]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- clock.pause is stable (useCallback with no deps), including clock object causes infinite loop
+  }, [isGameOver]);
 
   const isPlayerTurn = turn === playerColor;
   const boardDisabled = !isPlayerTurn || isThinking || pendingPromotion !== null;

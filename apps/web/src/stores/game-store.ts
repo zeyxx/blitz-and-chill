@@ -84,10 +84,11 @@ export const useGameStore = create<GameSlice>((set) => ({
   setPlayerColor: (color) =>
     set({ playerColor: color, boardOrientation: color === "w" ? "white" : "black" }),
   updateFromEngine: (state) =>
-    set({
+    set((prev) => ({
       ...state,
-      showGameOver: state.isGameOver,
-    }),
+      // Only flip showGameOver to true on the transition from playing → game over
+      showGameOver: prev.showGameOver || (!prev.isGameOver && state.isGameOver),
+    })),
   setThinking: (thinking) => set({ isThinking: thinking }),
   setShowGameOver: (show) => set({ showGameOver: show }),
   setSelectedSquare: (square) => set({ selectedSquare: square }),

@@ -2,25 +2,29 @@ import { NextResponse } from "next/server";
 import { prisma } from "@blitzchill/db";
 
 export async function GET() {
-  const ratings = await prisma.rating.findMany({
-    where: { gamesPlayed: { gt: 0 } },
-    orderBy: { rating: "desc" },
-    take: 100,
-    include: {
-      user: {
-        select: { id: true, name: true, image: true },
+  try {
+    const ratings = await prisma.rating.findMany({
+      where: { gamesPlayed: { gt: 0 } },
+      orderBy: { rating: "desc" },
+      take: 100,
+      include: {
+        user: {
+          select: { id: true, name: true, image: true },
+        },
       },
-    },
-  });
+    });
 
-  const leaderboard = ratings.map((r, i) => ({
-    rank: i + 1,
-    userId: r.user.id,
-    name: r.user.name,
-    image: r.user.image,
-    rating: Math.round(r.rating),
-    gamesPlayed: r.gamesPlayed,
-  }));
+    const leaderboard = ratings.map((r, i) => ({
+      rank: i + 1,
+      userId: r.user.id,
+      name: r.user.name,
+      image: r.user.image,
+      rating: Math.round(r.rating),
+      gamesPlayed: r.gamesPlayed,
+    }));
 
-  return NextResponse.json({ leaderboard });
+    return NextResponse.json({ leaderboard });
+  } catch {
+    return NextResponse.json({ leaderboard: [] }, { status: 200 });
+  }
 }

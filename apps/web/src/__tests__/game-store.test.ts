@@ -111,6 +111,40 @@ describe("game-store", () => {
       expect(useGameStore.getState().isGameOver).toBe(true);
       expect(useGameStore.getState().result).toBe("black_win");
     });
+
+    it("does not re-flip showGameOver after user dismisses dialog", () => {
+      // Game ends → showGameOver = true
+      useGameStore.getState().updateFromEngine({
+        fen: "some-fen",
+        turn: "w",
+        isCheck: true,
+        isGameOver: true,
+        result: "black_win",
+        endReason: "checkmate",
+        moves: [],
+        captured: { w: [], b: [] },
+        lastMove: null,
+      });
+      expect(useGameStore.getState().showGameOver).toBe(true);
+
+      // User closes dialog
+      useGameStore.getState().setShowGameOver(false);
+      expect(useGameStore.getState().showGameOver).toBe(false);
+
+      // Subsequent updateFromEngine calls (same game-over state) must NOT re-flip
+      useGameStore.getState().updateFromEngine({
+        fen: "some-fen",
+        turn: "w",
+        isCheck: true,
+        isGameOver: true,
+        result: "black_win",
+        endReason: "checkmate",
+        moves: [],
+        captured: { w: [], b: [] },
+        lastMove: null,
+      });
+      expect(useGameStore.getState().showGameOver).toBe(false);
+    });
   });
 
   describe("setThinking", () => {
