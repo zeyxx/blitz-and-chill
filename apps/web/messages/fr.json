@@ -180,7 +180,13 @@
     "viewGames": "Voir l'historique des parties",
     "playerNotFound": "Joueur introuvable.",
     "backToLeaderboard": "Retour au classement",
-    "memberSince": "Membre depuis"
+    "memberSince": "Membre depuis",
+    "myData": "Mes donnees",
+    "exportData": "Exporter mes donnees",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteConfirm": "Confirmer la suppression",
+    "deleteWarning": "Cette action est irreversible. Votre profil, classement et sessions seront supprimes.",
+    "cancel": "Annuler"
   },
   "leaderboard": {
     "title": "Classement",

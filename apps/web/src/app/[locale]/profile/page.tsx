@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/hooks/useSession";
 
 interface ProfileData {
@@ -14,8 +14,10 @@ interface ProfileData {
 export default function ProfilePage() {
   const t = useTranslations("profile");
   const { data: session, isPending } = useSession();
+  const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -111,6 +113,59 @@ export default function ProfilePage() {
       >
         {t("viewGames")}
       </Link>
+
+      {/* GDPR: My Data */}
+      <div className="mt-10 pt-6 border-t border-card-border">
+        <h2 className="text-lg font-semibold mb-4">{t("myData")}</h2>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={async () => {
+              const res = await fetch("/api/account/export");
+              if (!res.ok) return;
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "blitzchill-data-export.json";
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="px-4 py-2 bg-card border border-card-border rounded-lg text-sm font-medium hover:opacity-80 transition-colors"
+          >
+            {t("exportData")}
+          </button>
+
+          {!showDeleteConfirm ? (
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="px-4 py-2 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg text-sm font-medium transition-colors"
+            >
+              {t("deleteAccount")}
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2 p-3 bg-card border border-danger/30 rounded-lg">
+              <p className="text-sm text-danger">{t("deleteWarning")}</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    const res = await fetch("/api/account", { method: "DELETE" });
+                    if (res.ok) router.push("/");
+                  }}
+                  className="px-4 py-1.5 bg-danger text-white rounded-lg text-sm font-medium"
+                >
+                  {t("deleteConfirm")}
+                </button>
+                <button
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="px-4 py-1.5 bg-card border border-card-border rounded-lg text-sm font-medium"
+                >
+                  {t("cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
