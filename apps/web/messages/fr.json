@@ -216,6 +216,11 @@
       "aborted": "Annule"
     }
   },
+  "cookie": {
+    "notice": "Ce site utilise un cookie de session pour l'authentification.",
+    "learnMore": "En savoir plus",
+    "dismiss": "Compris"
+  },
   "privacy": {
     "title": "Politique de confidentialite",
     "lastUpdated": "Derniere mise a jour : mars 2026",

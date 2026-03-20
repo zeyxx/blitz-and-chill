@@ -216,6 +216,11 @@
       "aborted": "Aborted"
     }
   },
+  "cookie": {
+    "notice": "This site uses a session cookie for authentication.",
+    "learnMore": "Learn more",
+    "dismiss": "Got it"
+  },
   "privacy": {
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: March 2026",

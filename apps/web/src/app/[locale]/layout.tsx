@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/layout/Navbar";
+import CookieBanner from "@/components/layout/CookieBanner";
 import { ThemeProvider } from "@/lib/themes/provider";
 import "../globals.css";
 
@@ -54,6 +55,7 @@ export default async function LocaleLayout({
           <ThemeProvider>
             <Navbar />
             <main className="pt-14">{children}</main>
+            <CookieBanner />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
