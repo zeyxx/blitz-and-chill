@@ -144,19 +144,58 @@ describe("wireRoomEvents", () => {
     expect(mockIo.emitted.find((e) => e.event === "game:clock")).toBeDefined();
   });
 
-  it("logs error when archiveGame rejects", async () => {
+  it("retries archiveGame once after failure, then logs error on second failure", async () => {
+    vi.useFakeTimers();
+    vi.mocked(log.warn).mockClear();
+    vi.mocked(log.error).mockClear();
     const { archiveGame } = await import("../services/persistence");
     const dbError = new Error("DB connection lost");
-    vi.mocked(archiveGame).mockRejectedValueOnce(dbError);
+    vi.mocked(archiveGame).mockRejectedValue(dbError);
 
     room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
     room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
 
     room.onGameOver!("white_win", "checkmate");
 
-    // Wait for the catch to fire
-    await new Promise((r) => setTimeout(r, 0));
+    // First failure triggers warn
+    await vi.advanceTimersByTimeAsync(0);
+    expect(log.warn).toHaveBeenCalledWith("persistence", expect.stringContaining("archiveGame failed"), dbError);
 
-    expect(log.error).toHaveBeenCalledWith("persistence", "archiveGame failed", dbError);
+    // After 2s delay, retry fires and fails again → log.error
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(log.error).toHaveBeenCalledWith("persistence", "archiveGame failed after retry", dbError);
+
+    vi.useRealTimers();
+  });
+
+  it("retries archiveGame and succeeds on second attempt", async () => {
+    vi.useFakeTimers();
+    vi.mocked(log.warn).mockClear();
+    vi.mocked(log.error).mockClear();
+    const { archiveGame, updateRatings } = await import("../services/persistence");
+    vi.mocked(archiveGame).mockReset();
+    vi.mocked(updateRatings).mockReset();
+    vi.mocked(updateRatings).mockResolvedValue(undefined);
+    const dbError = new Error("DB connection lost");
+    vi.mocked(archiveGame)
+      .mockRejectedValueOnce(dbError)
+      .mockResolvedValueOnce(undefined);
+
+    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+
+    room.onGameOver!("white_win", "checkmate");
+
+    // First failure triggers warn
+    await vi.advanceTimersByTimeAsync(0);
+    expect(log.warn).toHaveBeenCalledWith("persistence", expect.stringContaining("archiveGame failed"), dbError);
+
+    // After 2s delay, retry succeeds — no log.error
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(log.error).not.toHaveBeenCalled();
+
+    vi.useRealTimers();
   });
 });

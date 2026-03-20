@@ -12,6 +12,20 @@ import { log } from "./logger.js";
 
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
+const RETRY_DELAY_MS = 2_000;
+
+/** Fire-and-forget with a single retry after delay. */
+function withRetry(fn: () => Promise<void>, label: string): void {
+  fn().catch((err) => {
+    log.warn("persistence", `${label} failed, retrying in ${RETRY_DELAY_MS}ms`, err);
+    setTimeout(() => {
+      fn().catch((retryErr) => {
+        log.error("persistence", `${label} failed after retry`, retryErr);
+      });
+    }, RETRY_DELAY_MS);
+  });
+}
+
 /** Compute rating changes for both players after a game. */
 function computeRatingChanges(
   white: PlayerInfo,
@@ -60,9 +74,9 @@ export function wireRoomEvents(io: TypedServer, room: GameRoom): void {
 
     io.to(rid).emit("game:over", { result, reason, whiteRatingChange, blackRatingChange });
 
-    // Fire-and-forget: persist game + update ratings
-    archiveGame(room).catch((err) => log.error("persistence", "archiveGame failed", err));
-    updateRatings(room).catch((err) => log.error("persistence", "updateRatings failed", err));
+    // Fire-and-forget: persist game + update ratings (1 retry after 2s)
+    withRetry(() => archiveGame(room), "archiveGame");
+    withRetry(() => updateRatings(room), "updateRatings");
   };
 
   room.onDrawOffered = (from) => {
