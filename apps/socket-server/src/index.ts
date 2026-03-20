@@ -10,7 +10,6 @@ import { registerMatchmakingHandlers } from "./handlers/matchmaking-handlers.js"
 import { MatchmakingQueue } from "./matchmaking/MatchmakingQueue.js";
 import { RateLimiter } from "./middleware/rate-limiter.js";
 import { authMiddleware } from "./middleware/auth-middleware.js";
-import { anonPlayer } from "./utils/player.js";
 import { wireRoomEvents } from "./utils/room-events.js";
 import { log } from "./utils/logger.js";
 import { MAX_CONNECTIONS_PER_IP } from "./constants.js";
