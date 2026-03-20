@@ -9,6 +9,18 @@ const TEST_CONFIG: AnalysisConfig = {
   preset: "quick",
 };
 
+/** Mock Worker that never responds at all — simulates total worker failure */
+class DeadMockWorker {
+  onmessage: ((e: MessageEvent) => void) | null = null;
+  onerror: ((e: ErrorEvent) => void) | null = null;
+
+  postMessage(_msg: string) {
+    // Intentionally does nothing — worker is completely unresponsive
+  }
+
+  terminate() {}
+}
+
 /** Mock Worker that never responds to "go" — simulates a hang */
 class HangingMockWorker {
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -103,6 +115,25 @@ describe("AnalysisManager", () => {
       const p2 = manager.init();
       await vi.runAllTimersAsync();
       await expect(p2).resolves.toBeUndefined();
+    });
+
+    it("rejects after 10s if worker never responds", async () => {
+      vi.stubGlobal(
+        "Worker",
+        class extends DeadMockWorker {
+          constructor() {
+            super();
+          }
+        }
+      );
+      const deadManager = new AnalysisManager();
+
+      const initPromise = deadManager.init();
+      const expectation = expect(initPromise).rejects.toThrow("timed out");
+
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      await expectation;
     });
   });
 

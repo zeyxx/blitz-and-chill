@@ -5,6 +5,7 @@ type ProgressCallback = (progress: AnalysisProgress) => void;
 type PositionCallback = (eval_: PositionEval) => void;
 
 const POSITION_TIMEOUT_MS = 30_000;
+const INIT_TIMEOUT_MS = 10_000;
 
 /**
  * Manages a Stockfish Web Worker for post-game analysis.
@@ -23,15 +24,22 @@ export class AnalysisManager {
       try {
         this.worker = new Worker("/stockfish/stockfish.js");
 
+        const timer = setTimeout(() => {
+          this.destroy();
+          reject(new Error("Stockfish init timed out"));
+        }, INIT_TIMEOUT_MS);
+
         this.worker.onmessage = (e: MessageEvent<string>) => {
           const line = typeof e.data === "string" ? e.data : String(e.data);
           if (line === "uciok") {
+            clearTimeout(timer);
             this.isReady = true;
             resolve();
           }
         };
 
         this.worker.onerror = (err) => {
+          clearTimeout(timer);
           reject(new Error(`Stockfish worker error: ${err.message}`));
         };
 
