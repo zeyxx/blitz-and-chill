@@ -118,7 +118,9 @@
   },
   "meta": {
     "title": "Blitz & Chill — Echecs Sociaux",
-    "description": "Joue aux echecs solo contre Stockfish, ou defie tes amis. Mises sociales, vrai fun."
+    "description": "Joue aux echecs solo contre Stockfish, ou defie tes amis. Mises sociales, vrai fun.",
+    "ogGameTitle": "Blitz & Chill — Rejoins ma partie !",
+    "ogGameDescription": "Clique pour jouer aux echecs avec moi."
   },
   "theme": {
     "switchTo": "Passer au theme {theme}",

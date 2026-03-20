@@ -118,7 +118,9 @@
   },
   "meta": {
     "title": "Blitz & Chill — Social Chess",
-    "description": "Play chess solo against Stockfish AI, or challenge your friends. Social stakes, real fun."
+    "description": "Play chess solo against Stockfish AI, or challenge your friends. Social stakes, real fun.",
+    "ogGameTitle": "Blitz & Chill — Join my game!",
+    "ogGameDescription": "Click to play chess with me."
   },
   "theme": {
     "switchTo": "Switch to {theme}",
