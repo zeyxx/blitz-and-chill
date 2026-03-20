@@ -62,3 +62,12 @@ jobs:
 
       - name: Build all
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build socket-server Docker image
+        run: docker build -f apps/socket-server/Dockerfile .
