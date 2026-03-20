@@ -1,7 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// Mock Upstash modules so the in-memory fallback is used in tests
+vi.mock("@upstash/ratelimit", () => ({
+  Ratelimit: class {
+    static slidingWindow() { return {}; }
+  },
+}));
+vi.mock("@upstash/redis", () => ({
+  Redis: { fromEnv: () => ({}) },
+}));
+
+// Import after mocks (env vars not set → in-memory fallback)
 import { checkRateLimit } from "../lib/rate-limit";
 
-describe("checkRateLimit", () => {
+describe("checkRateLimit (in-memory fallback)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -10,40 +22,41 @@ describe("checkRateLimit", () => {
     vi.useRealTimers();
   });
 
-  it("allows requests under the limit", () => {
+  it("allows requests under the limit", async () => {
     for (let i = 0; i < 5; i++) {
-      expect(checkRateLimit(`ip-under-${Date.now()}`, { max: 5, windowMs: 1000 }).limited).toBe(false);
+      const result = await checkRateLimit(`ip-under-${i}-${Date.now()}`);
+      expect(result.limited).toBe(false);
     }
   });
 
-  it("blocks requests over the limit", () => {
+  it("blocks requests over the limit", async () => {
     const ip = "ip-over-limit";
-    for (let i = 0; i < 3; i++) {
-      checkRateLimit(ip, { max: 3, windowMs: 10_000 });
+    for (let i = 0; i < 30; i++) {
+      await checkRateLimit(ip);
     }
-    const result = checkRateLimit(ip, { max: 3, windowMs: 10_000 });
+    const result = await checkRateLimit(ip);
     expect(result.limited).toBe(true);
     expect(result.retryAfter).toBeGreaterThan(0);
   });
 
-  it("resets after window expires", () => {
+  it("resets after window expires", async () => {
     const ip = "ip-reset";
-    for (let i = 0; i < 3; i++) {
-      checkRateLimit(ip, { max: 3, windowMs: 5_000 });
+    for (let i = 0; i < 30; i++) {
+      await checkRateLimit(ip);
     }
-    expect(checkRateLimit(ip, { max: 3, windowMs: 5_000 }).limited).toBe(true);
+    expect((await checkRateLimit(ip)).limited).toBe(true);
 
-    // Advance past the window
-    vi.advanceTimersByTime(5_000);
+    // Advance past the 60s window
+    vi.advanceTimersByTime(60_000);
 
-    expect(checkRateLimit(ip, { max: 3, windowMs: 5_000 }).limited).toBe(false);
+    expect((await checkRateLimit(ip)).limited).toBe(false);
   });
 
-  it("tracks different IPs independently", () => {
-    for (let i = 0; i < 3; i++) {
-      checkRateLimit("ip-a", { max: 3, windowMs: 10_000 });
+  it("tracks different IPs independently", async () => {
+    for (let i = 0; i < 30; i++) {
+      await checkRateLimit("ip-a");
     }
-    expect(checkRateLimit("ip-a", { max: 3, windowMs: 10_000 }).limited).toBe(true);
-    expect(checkRateLimit("ip-b", { max: 3, windowMs: 10_000 }).limited).toBe(false);
+    expect((await checkRateLimit("ip-a")).limited).toBe(true);
+    expect((await checkRateLimit("ip-b")).limited).toBe(false);
   });
 });
