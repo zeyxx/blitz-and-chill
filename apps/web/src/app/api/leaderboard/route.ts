@@ -24,7 +24,8 @@ export async function GET() {
     }));
 
     return NextResponse.json({ leaderboard });
-  } catch {
-    return NextResponse.json({ leaderboard: [] }, { status: 200 });
+  } catch (error) {
+    console.error("[API] GET /api/leaderboard error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
