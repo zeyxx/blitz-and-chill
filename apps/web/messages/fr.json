@@ -216,6 +216,28 @@
       "aborted": "Annule"
     }
   },
+  "privacy": {
+    "title": "Politique de confidentialite",
+    "lastUpdated": "Derniere mise a jour : mars 2026",
+    "intro": "Blitz & Chill respecte votre vie privee. Cette page explique quelles donnees nous collectons, pourquoi, et quels sont vos droits.",
+    "dataCollectedTitle": "Donnees collectees",
+    "dataCollectedDesc": "Nous collectons uniquement les donnees necessaires au fonctionnement du service.",
+    "dataProfile": "Profil : nom, email et avatar via votre compte Google ou Discord.",
+    "dataGames": "Parties : historique des coups, resultat, cadence, date.",
+    "dataRatings": "Classement : score Glicko-2, nombre de parties, deviation.",
+    "cookiesTitle": "Cookies",
+    "cookiesDesc": "Un seul cookie de session est utilise pour l'authentification. Aucun cookie publicitaire ou de tracking tiers.",
+    "retentionTitle": "Conservation des donnees",
+    "retentionDesc": "Vos donnees sont conservees tant que votre compte est actif. Les parties sont conservees indefiniment pour l'integrite du classement.",
+    "rightsTitle": "Vos droits",
+    "rightsDesc": "Conformement au RGPD, vous pouvez a tout moment :",
+    "rightExport": "Exporter vos donnees personnelles depuis votre profil.",
+    "rightDelete": "Supprimer votre compte et toutes vos donnees personnelles.",
+    "deletionTitle": "Suppression de compte",
+    "deletionDesc": "La suppression de votre compte efface votre profil, classement et sessions. Vos parties restent dans l'historique de vos adversaires, avec votre identite anonymisee.",
+    "contactTitle": "Contact",
+    "contactDesc": "Pour toute question relative a vos donnees : titoumusic1@gmail.com"
+  },
   "setup": {
     "title": "Nouvelle partie",
     "timeControl": "Cadence",

@@ -216,6 +216,28 @@
       "aborted": "Aborted"
     }
   },
+  "privacy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: March 2026",
+    "intro": "Blitz & Chill respects your privacy. This page explains what data we collect, why, and what your rights are.",
+    "dataCollectedTitle": "Data collected",
+    "dataCollectedDesc": "We only collect data necessary for the service to function.",
+    "dataProfile": "Profile: name, email and avatar from your Google or Discord account.",
+    "dataGames": "Games: move history, result, time control, date.",
+    "dataRatings": "Rating: Glicko-2 score, games played, deviation.",
+    "cookiesTitle": "Cookies",
+    "cookiesDesc": "A single session cookie is used for authentication. No advertising or third-party tracking cookies.",
+    "retentionTitle": "Data retention",
+    "retentionDesc": "Your data is kept as long as your account is active. Games are kept indefinitely for ranking integrity.",
+    "rightsTitle": "Your rights",
+    "rightsDesc": "Under GDPR, you can at any time:",
+    "rightExport": "Export your personal data from your profile.",
+    "rightDelete": "Delete your account and all your personal data.",
+    "deletionTitle": "Account deletion",
+    "deletionDesc": "Deleting your account erases your profile, rating and sessions. Your games remain in your opponents' history with your identity anonymized.",
+    "contactTitle": "Contact",
+    "contactDesc": "For any question about your data: titoumusic1@gmail.com"
+  },
   "setup": {
     "title": "New Game",
     "timeControl": "Time Control",
