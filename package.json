@@ -15,6 +15,9 @@
     "dev:all": "turbo dev --filter=@blitzchill/web --filter=@blitzchill/socket-server",
     "docs": "npx types-not-docs \"packages/shared/src/**/*.ts\" -o API-REFERENCE.md -t \"Blitz & Chill — Shared Types Reference\""
   },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "devDependencies": {
     "turbo": "^2"
   },
