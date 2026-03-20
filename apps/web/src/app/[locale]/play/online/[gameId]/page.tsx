@@ -219,7 +219,7 @@ export default function OnlineGamePage() {
     const url = typeof window !== "undefined" ? window.location.href : "";
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 border border-card-border text-center space-y-4 max-w-md">
+        <div className="bg-card rounded-xl p-6 sm:p-8 border border-card-border text-center space-y-4 max-w-md w-full">
           <h2 className="text-xl font-bold text-foreground">{t("online.waitingForOpponent")}</h2>
           <p className="text-muted text-sm">
             {t("online.shareLink")}
@@ -291,7 +291,7 @@ export default function OnlineGamePage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
+    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto overflow-x-hidden">
       {/* Board column with clocks */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2">
         {/* Opponent clock (top) */}

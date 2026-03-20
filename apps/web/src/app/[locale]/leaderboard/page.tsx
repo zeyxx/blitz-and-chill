@@ -42,8 +42,8 @@ export default function LeaderboardPage() {
       )}
 
       {!loading && entries.length > 0 && (
-        <div className="bg-card border border-card-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-card border border-card-border rounded-xl overflow-x-auto">
+          <table className="w-full text-sm min-w-[400px]">
             <thead>
               <tr className="border-b border-card-border text-muted text-left">
                 <th className="px-4 py-3 w-12">#</th>

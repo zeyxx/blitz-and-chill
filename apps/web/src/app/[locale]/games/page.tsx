@@ -106,16 +106,16 @@ export default function GamesPage() {
                   href={`/games/${game.id}`}
                   className="block bg-card border border-card-border rounded-lg px-4 py-3 hover:bg-card/80 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className={`font-bold text-sm ${resultColor(result)}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className={`font-bold text-sm shrink-0 ${resultColor(result)}`}>
                         {t(`result.${result}`)}
                       </span>
-                      <span className="text-sm">
+                      <span className="text-sm truncate">
                         {game.whiteName} vs {game.blackName}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-muted">
+                    <div className="flex items-center gap-3 text-xs text-muted shrink-0">
                       <span>{formatTimeControl(game.timeControl)}</span>
                       <span>{new Date(game.createdAt).toLocaleDateString()}</span>
                     </div>

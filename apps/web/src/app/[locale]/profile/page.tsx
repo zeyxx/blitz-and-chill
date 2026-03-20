@@ -67,10 +67,10 @@ export default function ProfilePage() {
           <img
             src={profile.user.image}
             alt={profile.user.name}
-            className="w-16 h-16 rounded-full border-2 border-card-border"
+            className="w-16 h-16 rounded-full border-2 border-card-border shrink-0"
           />
         ) : (
-          <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center text-2xl font-bold text-white">
+          <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center text-2xl font-bold text-white shrink-0">
             {profile.user.name.charAt(0).toUpperCase()}
           </div>
         )}
