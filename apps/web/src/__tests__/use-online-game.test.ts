@@ -12,7 +12,7 @@ const mockUseSocket = vi.fn(() => ({
   isConnected: true,
 }));
 
-const mockUseGameState = vi.fn(() => ({
+const mockUseGameState = vi.fn((_gameId?: string | null) => ({
   game: null,
   playerColor: null,
   isCheck: false,
@@ -34,7 +34,7 @@ const mockOfferDraw = vi.fn();
 const mockAcceptDraw = vi.fn();
 const mockDeclineDraw = vi.fn();
 
-const mockUseGameActions = vi.fn(() => ({
+const mockUseGameActions = vi.fn((_onDrawOfferSent?: () => void, _onDrawCleared?: () => void) => ({
   makeMove: mockMakeMove,
   resign: mockResign,
   offerDraw: mockOfferDraw,
@@ -46,15 +46,15 @@ const mockUseGameActions = vi.fn(() => ({
 // Mock the 3 sub-hooks
 // ---------------------------------------------------------------------------
 vi.mock("@/hooks/useSocket", () => ({
-  useSocket: (...args: unknown[]) => mockUseSocket(...args),
+  useSocket: () => mockUseSocket(),
 }));
 
 vi.mock("@/hooks/useGameState", () => ({
-  useGameState: (...args: unknown[]) => mockUseGameState(...args),
+  useGameState: (gameId: string | null) => mockUseGameState(gameId),
 }));
 
 vi.mock("@/hooks/useGameActions", () => ({
-  useGameActions: (...args: unknown[]) => mockUseGameActions(...args),
+  useGameActions: (a: () => void, b: () => void) => mockUseGameActions(a, b),
 }));
 
 // Import after mocks
@@ -153,7 +153,7 @@ describe("useOnlineGame", () => {
     // Capture the callbacks passed to useGameActions
     let capturedOnDrawOfferSent: (() => void) | undefined;
 
-    mockUseGameActions.mockImplementation((onDrawOfferSent, _onDrawCleared) => {
+    (mockUseGameActions as ReturnType<typeof vi.fn>).mockImplementation((onDrawOfferSent: () => void, _onDrawCleared: () => void) => {
       capturedOnDrawOfferSent = onDrawOfferSent as () => void;
       return {
         makeMove: mockMakeMove,
@@ -178,7 +178,7 @@ describe("useOnlineGame", () => {
     // Capture the callbacks passed to useGameActions
     let capturedOnDrawCleared: (() => void) | undefined;
 
-    mockUseGameActions.mockImplementation((_onDrawOfferSent, onDrawCleared) => {
+    (mockUseGameActions as ReturnType<typeof vi.fn>).mockImplementation((_onDrawOfferSent: () => void, onDrawCleared: () => void) => {
       capturedOnDrawCleared = onDrawCleared as () => void;
       return {
         makeMove: mockMakeMove,

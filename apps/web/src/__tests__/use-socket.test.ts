@@ -17,9 +17,9 @@ const mockIsClientSide = vi.fn(() => true);
 const mockConnectWithAuth = vi.fn(async () => mockSocket);
 
 vi.mock("@/lib/socket", () => ({
-  getSocket: (...args: unknown[]) => mockGetSocket(...args),
-  connectWithAuth: (...args: unknown[]) => mockConnectWithAuth(...args),
-  isClientSide: (...args: unknown[]) => mockIsClientSide(...args),
+  getSocket: () => mockGetSocket(),
+  connectWithAuth: () => mockConnectWithAuth(),
+  isClientSide: () => mockIsClientSide(),
   getReconnectFailed: () => false,
   subscribeReconnectFailed: () => () => {},
 }));

@@ -66,7 +66,7 @@ describe("GameSetup", () => {
     render(<GameSetup onStart={onStart} />);
     fireEvent.click(screen.getByText("Start Game"));
     expect(onStart).toHaveBeenCalledTimes(1);
-    const config = onStart.mock.calls[0][0];
+    const config = onStart.mock.calls[0]![0];
     expect(config.timeControl).toBeDefined();
     expect(config.difficulty).toBeDefined();
     expect(config.playerColor).toBeDefined();

@@ -43,8 +43,8 @@ const mockGetSocket = vi.fn(() => mockSocket);
 const mockIsClientSide = vi.fn(() => true);
 
 vi.mock("@/lib/socket", () => ({
-  getSocket: (...args: unknown[]) => mockGetSocket(...args),
-  isClientSide: (...args: unknown[]) => mockIsClientSide(...args),
+  getSocket: () => mockGetSocket(),
+  isClientSide: () => mockIsClientSide(),
 }));
 
 // Mock createChessInstance — return an object with isCheck() that returns false
@@ -283,7 +283,7 @@ describe("useGameState", () => {
       });
 
       expect(result.current.game?.moves).toHaveLength(1);
-      expect(result.current.game?.moves[0].san).toBe("e4");
+      expect(result.current.game?.moves[0]!.san).toBe("e4");
       expect(result.current.game?.fen).toBe(move.fen);
       expect(result.current.game?.turn).toBe("b");
       expect(result.current.game?.clock).toEqual(newClock);
