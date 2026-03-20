@@ -120,11 +120,12 @@ export default function OnlineLobbyPage() {
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
       <GameSetup
-        onStart={handleFindMatch}
-        onSecondaryAction={handleCreateChallenge}
-        submitLabel={t("findMatch")}
-        secondaryLabel={t("createChallenge")}
+        onStart={handleCreateChallenge}
+        onSecondaryAction={handleFindMatch}
+        submitLabel={t("createChallenge")}
+        secondaryLabel={t("findMatch")}
         mode="online"
+        description={t("challengeDescription")}
       />
     </div>
   );

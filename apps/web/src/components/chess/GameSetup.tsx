@@ -22,6 +22,8 @@ interface GameSetupProps {
   secondaryLabel?: string;
   /** Hide AI-specific options in online mode */
   mode?: "solo" | "online";
+  /** Description text below the title */
+  description?: string;
 }
 
 const TC_ENTRIES = Object.entries(TIME_CONTROLS);
@@ -32,6 +34,7 @@ export default function GameSetup({
   submitLabel,
   secondaryLabel,
   mode = "solo",
+  description,
 }: GameSetupProps) {
   const t = useTranslations("setup");
   const [selectedTC, setSelectedTC] = useState("blitz_5_3");
@@ -60,7 +63,10 @@ export default function GameSetup({
 
   return (
     <div className="max-w-lg mx-auto space-y-8 p-6">
-      <h2 className="text-2xl font-bold text-foreground text-center">{t("title")}</h2>
+      <div className="text-center">
+        <h2 className="text-2xl font-bold text-foreground">{t("title")}</h2>
+        {description && <p className="text-sm text-muted mt-1">{description}</p>}
+      </div>
 
       {/* Time Control */}
       <section className="space-y-3">
