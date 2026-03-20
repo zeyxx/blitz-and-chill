@@ -21,7 +21,15 @@ const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "http://localhost:3000")
   .map((o) => o.trim())
   .filter(Boolean);
 
-const httpServer = createServer();
+const httpServer = createServer((req, res) => {
+  if (req.method === "GET" && req.url === "/health") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ status: "ok", uptime: process.uptime() }));
+    return;
+  }
+  res.writeHead(404);
+  res.end();
+});
 const manager = new GameManager();
 const rateLimiter = new RateLimiter();
 const matchmakingQueue = new MatchmakingQueue();
