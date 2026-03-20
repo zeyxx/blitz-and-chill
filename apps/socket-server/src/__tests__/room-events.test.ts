@@ -1,7 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { wireRoomEvents } from "../utils/room-events";
 import { GameRoom } from "../game/GameRoom";
+import { log } from "../utils/logger";
 import type { TimeControl } from "@blitzchill/shared";
+
+vi.mock("../services/persistence", () => ({
+  archiveGame: vi.fn(() => Promise.resolve()),
+  updateRatings: vi.fn(() => Promise.resolve()),
+}));
+
+vi.mock("../utils/logger", () => ({
+  log: {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 const TC: TimeControl = { base: 300, increment: 3, label: "5+3", preset: "blitz" };
 
@@ -127,5 +142,21 @@ describe("wireRoomEvents", () => {
     const clock = { whiteMs: 250000, blackMs: 280000, activeColor: "w" as const, lastSyncAt: 0 };
     room.onClockSync!(clock);
     expect(mockIo.emitted.find((e) => e.event === "game:clock")).toBeDefined();
+  });
+
+  it("logs error when archiveGame rejects", async () => {
+    const { archiveGame } = await import("../services/persistence");
+    const dbError = new Error("DB connection lost");
+    vi.mocked(archiveGame).mockRejectedValueOnce(dbError);
+
+    room.addPlayer("s1", { id: "s1", username: "A", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+    room.addPlayer("s2", { id: "s2", username: "B", rating: 1500, ratingDeviation: 200, volatility: 0.06, isAuthenticated: false });
+
+    room.onGameOver!("white_win", "checkmate");
+
+    // Wait for the catch to fire
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(log.error).toHaveBeenCalledWith("persistence", "archiveGame failed", dbError);
   });
 });

@@ -8,6 +8,7 @@ import type {
 import { calculateGlicko2 } from "@blitzchill/shared";
 import type { GameRoom } from "../game/GameRoom.js";
 import { archiveGame, updateRatings } from "../services/persistence.js";
+import { log } from "./logger.js";
 
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
@@ -60,8 +61,8 @@ export function wireRoomEvents(io: TypedServer, room: GameRoom): void {
     io.to(rid).emit("game:over", { result, reason, whiteRatingChange, blackRatingChange });
 
     // Fire-and-forget: persist game + update ratings
-    archiveGame(room).catch(() => {});
-    updateRatings(room).catch(() => {});
+    archiveGame(room).catch((err) => log.error("persistence", "archiveGame failed", err));
+    updateRatings(room).catch((err) => log.error("persistence", "updateRatings failed", err));
   };
 
   room.onDrawOffered = (from) => {
