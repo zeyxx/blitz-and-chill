@@ -7,7 +7,8 @@
     "playSolo": "Play Solo",
     "playOnline": "Play Online",
     "leaderboard": "Leaderboard",
-    "switchLang": "Switch to French"
+    "switchLang": "Switch to French",
+    "privacy": "Privacy"
   },
   "auth": {
     "signIn": "Sign in",
