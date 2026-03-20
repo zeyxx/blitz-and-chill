@@ -112,7 +112,9 @@
     "searching": "Searching for opponent...",
     "matchFound": "Opponent found!",
     "cancel": "Cancel",
-    "or": "or"
+    "or": "or",
+    "scanQR": "Scan to join",
+    "challengeDescription": "Send a link to a friend to play together"
   },
   "meta": {
     "title": "Blitz & Chill — Social Chess",

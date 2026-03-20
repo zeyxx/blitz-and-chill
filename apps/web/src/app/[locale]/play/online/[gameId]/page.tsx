@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useMemo, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
 import MoveHistory from "@/components/chess/MoveHistory";
@@ -205,7 +206,17 @@ export default function OnlineGamePage() {
     );
   }
 
+  // Copy-to-clipboard feedback state
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, []);
+
   if (isWaiting) {
+    const url = typeof window !== "undefined" ? window.location.href : "";
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
         <div className="bg-card rounded-xl p-8 border border-card-border text-center space-y-4 max-w-md">
@@ -214,16 +225,25 @@ export default function OnlineGamePage() {
             {t("online.shareLink")}
           </p>
           <div className="bg-background rounded-lg p-3 font-mono text-sm text-accent break-all select-all">
-            {typeof window !== "undefined" ? window.location.href : ""}
+            {url}
           </div>
           <button
-            onClick={() => {
-              navigator.clipboard.writeText(window.location.href);
-            }}
+            onClick={handleCopy}
             className="px-6 py-2.5 bg-accent text-accent-foreground rounded-lg font-medium transition-colors hover:opacity-90"
           >
-            {t("online.copyLink")}
+            {copied ? t("online.copied") : t("online.copyLink")}
           </button>
+          {url && (
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <QRCodeSVG
+                value={url}
+                size={160}
+                fgColor="var(--accent)"
+                bgColor="var(--card)"
+              />
+              <p className="text-xs text-muted">{t("online.scanQR")}</p>
+            </div>
+          )}
           {game?.config.timeControl && (
             <p className="text-xs text-muted">
               {game.config.timeControl.label} — {game.config.timeControl.preset}

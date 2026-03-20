@@ -112,7 +112,9 @@
     "searching": "Recherche d'un adversaire...",
     "matchFound": "Adversaire trouve !",
     "cancel": "Annuler",
-    "or": "ou"
+    "or": "ou",
+    "scanQR": "Scannez pour rejoindre",
+    "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble"
   },
   "meta": {
     "title": "Blitz & Chill — Echecs Sociaux",
