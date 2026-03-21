@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
         volatility: rating.volatility,
         gamesPlayed: rating.gamesPlayed,
       } : null,
-      games: games.map((g) => ({
+      games: games.map((g: (typeof games)[number]) => ({
         id: g.id,
         result: g.result,
         endReason: g.endReason,
