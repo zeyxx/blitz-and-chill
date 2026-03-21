@@ -23,6 +23,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
       - name: Type-check socket-server
         run: npx tsc --noEmit
         working-directory: apps/socket-server
