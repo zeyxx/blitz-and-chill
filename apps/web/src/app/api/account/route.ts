@@ -19,18 +19,19 @@ export async function DELETE(request: NextRequest) {
 
     const userId = session.user.id;
 
-    // Nullify game references (keep games for opponents)
-    await prisma.game.updateMany({
-      where: { whiteId: userId },
-      data: { whiteId: null },
-    });
-    await prisma.game.updateMany({
-      where: { blackId: userId },
-      data: { blackId: null },
-    });
-
-    // Delete user (cascades to Session, Account, Rating)
-    await prisma.user.delete({ where: { id: userId } });
+    // Atomic: nullify game references + delete user in a single transaction
+    await prisma.$transaction([
+      prisma.game.updateMany({
+        where: { whiteId: userId },
+        data: { whiteId: null },
+      }),
+      prisma.game.updateMany({
+        where: { blackId: userId },
+        data: { blackId: null },
+      }),
+      // Delete user (cascades to Session, Account, Rating)
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
 
     return NextResponse.json({ success: true });
   } catch (error) {

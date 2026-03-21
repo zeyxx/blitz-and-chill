@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/hooks/useSession";
+import { authClient } from "@/lib/auth-client";
 
 interface ProfileData {
   user: { id: string; name: string; email: string; image: string | null };
@@ -18,6 +19,9 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -117,22 +121,37 @@ export default function ProfilePage() {
       {/* GDPR: My Data */}
       <div className="mt-10 pt-6 border-t border-card-border">
         <h2 className="text-lg font-semibold mb-4">{t("myData")}</h2>
+        {actionError && (
+          <p className="text-sm text-danger mb-3">{actionError}</p>
+        )}
         <div className="flex flex-col sm:flex-row gap-3">
           <button
+            disabled={exporting}
             onClick={async () => {
-              const res = await fetch("/api/account/export");
-              if (!res.ok) return;
-              const blob = await res.blob();
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "blitzchill-data-export.json";
-              a.click();
-              URL.revokeObjectURL(url);
+              setActionError(null);
+              setExporting(true);
+              try {
+                const res = await fetch("/api/account/export");
+                if (!res.ok) {
+                  setActionError(t("exportError"));
+                  return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "blitzchill-data-export.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              } catch {
+                setActionError(t("exportError"));
+              } finally {
+                setExporting(false);
+              }
             }}
-            className="px-4 py-2 bg-card border border-card-border rounded-lg text-sm font-medium hover:opacity-80 transition-colors"
+            className="px-4 py-2 bg-card border border-card-border rounded-lg text-sm font-medium hover:opacity-80 transition-colors disabled:opacity-50"
           >
-            {t("exportData")}
+            {exporting ? t("exporting") : t("exportData")}
           </button>
 
           {!showDeleteConfirm ? (
@@ -147,11 +166,25 @@ export default function ProfilePage() {
               <p className="text-sm text-danger">{t("deleteWarning")}</p>
               <div className="flex gap-2">
                 <button
+                  disabled={deleting}
                   onClick={async () => {
-                    const res = await fetch("/api/account", { method: "DELETE" });
-                    if (res.ok) router.push("/");
+                    setActionError(null);
+                    setDeleting(true);
+                    try {
+                      const res = await fetch("/api/account", { method: "DELETE" });
+                      if (!res.ok) {
+                        setActionError(t("deleteError"));
+                        return;
+                      }
+                      await authClient.signOut();
+                      router.push("/");
+                    } catch {
+                      setActionError(t("deleteError"));
+                    } finally {
+                      setDeleting(false);
+                    }
                   }}
-                  className="px-4 py-1.5 bg-danger text-white rounded-lg text-sm font-medium"
+                  className="px-4 py-1.5 bg-danger text-white rounded-lg text-sm font-medium disabled:opacity-50"
                 >
                   {t("deleteConfirm")}
                 </button>

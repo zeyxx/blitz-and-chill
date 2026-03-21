@@ -36,6 +36,16 @@ export default function Navbar() {
     return () => document.removeEventListener("click", handleClick);
   }, [menuOpen]);
 
+  // Close menu on Escape key (a11y)
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-md border-b border-card-border">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">

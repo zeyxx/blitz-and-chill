@@ -14,6 +14,7 @@ vi.mock("@blitzchill/db", () => ({
   prisma: {
     game: { updateMany: (...args: unknown[]) => mockUpdateMany(...args) },
     user: { delete: (...args: unknown[]) => mockDelete(...args) },
+    $transaction: (promises: Promise<unknown>[]) => Promise.all(promises),
   },
 }));
 

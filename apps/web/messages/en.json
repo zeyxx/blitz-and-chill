@@ -187,7 +187,10 @@
     "deleteAccount": "Delete my account",
     "deleteConfirm": "Confirm deletion",
     "deleteWarning": "This action is irreversible. Your profile, rating and sessions will be deleted.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "exporting": "Exporting...",
+    "exportError": "Failed to export data. Please try again.",
+    "deleteError": "Failed to delete account. Please try again."
   },
   "leaderboard": {
     "title": "Leaderboard",

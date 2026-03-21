@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
@@ -17,7 +17,6 @@ import { useGameStore } from "@/stores/game-store";
 import { createChessInstance } from "@blitzchill/shared";
 import type { MoveData, PieceColor } from "@blitzchill/shared";
 import type { Square as ChessSquare } from "chess.js";
-import { useEffect } from "react";
 
 /** Compute captured pieces from move history by replaying the game. */
 function computeCaptured(moves: { from: string; to: string; promotion?: string }[]): { w: string[]; b: string[] } {
@@ -208,11 +207,19 @@ export default function OnlineGamePage() {
 
   // Copy-to-clipboard feedback state
   const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
   }, []);
 
   if (isWaiting) {

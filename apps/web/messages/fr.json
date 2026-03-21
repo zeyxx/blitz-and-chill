@@ -187,7 +187,10 @@
     "deleteAccount": "Supprimer mon compte",
     "deleteConfirm": "Confirmer la suppression",
     "deleteWarning": "Cette action est irreversible. Votre profil, classement et sessions seront supprimes.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "exporting": "Export en cours...",
+    "exportError": "Echec de l'export. Veuillez reessayer.",
+    "deleteError": "Echec de la suppression. Veuillez reessayer."
   },
   "leaderboard": {
     "title": "Classement",

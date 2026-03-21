@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const [user, rating, games] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
-        select: { id: true, name: true, email: true, image: true, createdAt: true },
+        select: { id: true, name: true, email: true, image: true, createdAt: true, updatedAt: true, emailVerified: true },
       }),
       prisma.rating.findUnique({ where: { userId } }),
       prisma.game.findMany({
