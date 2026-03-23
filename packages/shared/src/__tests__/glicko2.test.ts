@@ -159,4 +159,50 @@ describe("Glicko-2 calculateGlicko2", () => {
     // Should be roughly equal (not exactly due to non-linearity)
     expect(Math.abs(gainA - lossB)).toBeLessThan(1);
   });
+
+  // --- Convergence guard (falsification: without MAX_ITERATIONS, pathological inputs could hang) ---
+
+  it("converges in bounded time with extreme rating mismatch", () => {
+    // 100-rated player beats 3000-rated — extreme delta, stresses Illinois method
+    const player: RatingInput = { rating: 100, rd: 350, volatility: 0.06 };
+    const result = calculateGlicko2(player, [
+      { opponentRating: 3000, opponentRd: 30, score: 1.0 },
+    ]);
+    expect(result.rating).toBeGreaterThan(100);
+    expect(Number.isFinite(result.rating)).toBe(true);
+    expect(Number.isFinite(result.rd)).toBe(true);
+    expect(Number.isFinite(result.volatility)).toBe(true);
+  });
+
+  it("converges with near-zero volatility", () => {
+    const player: RatingInput = { rating: 1500, rd: 200, volatility: 0.00001 };
+    const result = calculateGlicko2(player, [
+      { opponentRating: 1500, opponentRd: 200, score: 0.0 },
+    ]);
+    expect(Number.isFinite(result.rating)).toBe(true);
+    expect(Number.isFinite(result.volatility)).toBe(true);
+  });
+
+  it("converges with maximum volatility and RD", () => {
+    const player: RatingInput = { rating: 1500, rd: 350, volatility: 0.15 };
+    const result = calculateGlicko2(player, [
+      { opponentRating: 1500, opponentRd: 350, score: 0.5 },
+    ]);
+    expect(Number.isFinite(result.rating)).toBe(true);
+    expect(result.rd).toBeLessThanOrEqual(350);
+  });
+
+  it("handles 50 simultaneous games without diverging", () => {
+    const player: RatingInput = { rating: 1500, rd: 200, volatility: 0.06 };
+    const outcomes: GameOutcome[] = Array.from({ length: 50 }, (_, i) => ({
+      opponentRating: 1000 + i * 40, // 1000 to 2960
+      opponentRd: 100,
+      score: i % 2 === 0 ? 1.0 : 0.0, // alternating wins/losses
+    }));
+    const result = calculateGlicko2(player, outcomes);
+    expect(Number.isFinite(result.rating)).toBe(true);
+    expect(Number.isFinite(result.rd)).toBe(true);
+    expect(Number.isFinite(result.volatility)).toBe(true);
+    expect(result.volatility).toBeGreaterThan(0);
+  });
 });

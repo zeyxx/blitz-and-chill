@@ -8,6 +8,8 @@ import { GLICKO2_TAU, MIN_RD, MAX_RD } from "../constants/ratings";
 
 const SCALE = 173.7178;
 const EPSILON = 1e-6;
+/** Glickman recommends 10-20 iterations; 100 is a generous safety net. */
+const MAX_ITERATIONS = 100;
 
 export interface RatingInput {
   rating: number;
@@ -108,7 +110,7 @@ export function calculateGlicko2(
     B = Math.log(delta2 - phi2 - v);
   } else {
     let k = 1;
-    while (f(a - k * tau) < 0) {
+    while (f(a - k * tau) < 0 && k < MAX_ITERATIONS) {
       k++;
     }
     B = a - k * tau;
@@ -117,8 +119,9 @@ export function calculateGlicko2(
   let fA = f(A);
   let fB = f(B);
 
-  // Illinois method iteration
-  while (Math.abs(B - A) > EPSILON) {
+  // Illinois method iteration (guarded against non-convergence)
+  let iterations = 0;
+  while (Math.abs(B - A) > EPSILON && iterations < MAX_ITERATIONS) {
     const C = A + ((A - B) * fA) / (fB - fA);
     const fC = f(C);
 
@@ -131,6 +134,7 @@ export function calculateGlicko2(
 
     B = C;
     fB = fC;
+    iterations++;
   }
 
   const sigmaPrime = Math.exp(A / 2);
