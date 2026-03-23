@@ -1,0 +1,10 @@
+node_modules
+dist
+*.test.ts
+__tests__
+.env*
+*.md
+.git
+.next
+apps/web
+.vercel
