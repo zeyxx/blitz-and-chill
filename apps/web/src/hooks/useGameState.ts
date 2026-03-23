@@ -216,13 +216,24 @@ export function useGameState(gameId: string | null): GameStateResult {
       socket.connect();
     }
 
-    // Join the game
+    // Join the game (with timeout to avoid infinite spinner if server is unresponsive)
+    const JOIN_TIMEOUT_MS = 8000;
+
     const joinGame = () => {
       if (joinedRef.current || !activeRef.current) return;
       if (gameIdRef.current !== gameId) return;
       joinedRef.current = true;
 
+      let responded = false;
+      const timeout = setTimeout(() => {
+        if (!responded && activeRef.current) {
+          setError("Server did not respond — try refreshing the page");
+        }
+      }, JOIN_TIMEOUT_MS);
+
       socket.emit("game:join", { gameId }, (state) => {
+        responded = true;
+        clearTimeout(timeout);
         if (!activeRef.current) return;
         if (state) {
           setGame(state);

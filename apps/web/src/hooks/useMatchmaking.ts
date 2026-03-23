@@ -52,12 +52,31 @@ export function useMatchmaking(
         socket.connect();
       }
 
+      const QUEUE_ACK_TIMEOUT_MS = 8000;
+
       const doJoin = () => {
+        let acked = false;
+        const ackTimeout = setTimeout(() => {
+          if (!acked && searchingRef.current) {
+            setError("Server did not respond — try again");
+            setIsSearching(false);
+            searchingRef.current = false;
+            stopTimer();
+          }
+        }, QUEUE_ACK_TIMEOUT_MS);
+
         socket.emit("matchmaking:join", { timeControl, stake });
         setIsSearching(true);
         searchingRef.current = true;
         startTimeRef.current = Date.now();
         setSearchTimeMs(0);
+
+        // Cancel timeout once server confirms we're queued
+        const origHandler = (data: { position: number }) => {
+          acked = true;
+          clearTimeout(ackTimeout);
+        };
+        socket.once("matchmaking:queued", origHandler);
 
         // Update elapsed time every second
         timerRef.current = setInterval(() => {
