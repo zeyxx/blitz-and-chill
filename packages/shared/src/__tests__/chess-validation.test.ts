@@ -100,6 +100,18 @@ describe("applyMove", () => {
     expect(() => applyMove(chess, { from: "e2", to: "e5" })).toThrow();
   });
 
+  it("throws descriptive error on illegal move (chess.js or guard)", () => {
+    const chess = createChessInstance();
+    // chess.js v1.4 throws "Invalid move: ..." before our null guard fires.
+    // Either way, the caller gets an error — not a silent null dereference.
+    expect(() => applyMove(chess, { from: "a1", to: "a5" })).toThrow(/[Ii]nvalid|[Ii]llegal/);
+  });
+
+  it("throws on move from empty square", () => {
+    const chess = createChessInstance();
+    expect(() => applyMove(chess, { from: "e4", to: "e5" })).toThrow(/[Ii]nvalid|[Ii]llegal/);
+  });
+
   it("returns correct SAN for promotion", () => {
     const fen = "8/P7/8/8/8/5K2/8/7k w - - 0 1";
     const chess = createChessInstance(fen);

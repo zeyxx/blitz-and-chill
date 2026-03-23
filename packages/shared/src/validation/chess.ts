@@ -30,7 +30,7 @@ export function isLegalMove(chess: Chess, move: MoveData): boolean {
 
 /**
  * Apply a move and return the SAN notation.
- * Throws if the move is illegal.
+ * @throws {Error} if the move is illegal — callers must validate first via isLegalMove().
  */
 export function applyMove(
   chess: Chess,
@@ -41,6 +41,9 @@ export function applyMove(
     to: move.to,
     promotion: move.promotion,
   });
+  if (!result) {
+    throw new Error(`Illegal move: ${move.from}${move.to}${move.promotion ?? ""}`);
+  }
   return { san: result.san, fen: chess.fen() };
 }
 
