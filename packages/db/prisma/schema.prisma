@@ -77,24 +77,33 @@ model Rating {
   @@index([rating(sort: Desc)])
 }
 
+enum GameStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
 model Game {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
+  status      GameStatus @default(COMPLETED)
   whiteId     String?
   blackId     String?
-  white       User?    @relation("WhitePlayer", fields: [whiteId], references: [id])
-  black       User?    @relation("BlackPlayer", fields: [blackId], references: [id])
-  result      String   // "1-0", "0-1", "1/2-1/2"
-  endReason   String   // checkmate, resign, timeout, draw, stalemate, etc.
+  white       User?      @relation("WhitePlayer", fields: [whiteId], references: [id])
+  black       User?      @relation("BlackPlayer", fields: [blackId], references: [id])
+  result      String?    // "1-0", "0-1", "1/2-1/2" — null while in progress
+  endReason   String?    // checkmate, resign, timeout, draw, stalemate — null while in progress
   pgn         String?
-  moves       Json?    // Array of {san, fen, timeMs}
-  timeControl Json     // {initial, increment}
-  whiteName   String   // Preserved even for anonymous
+  moves       Json?      // Array of {san, fen, timeMs}
+  timeControl Json       // {initial, increment}
+  whiteName   String     // Preserved even for anonymous
   blackName   String
-  whiteRating Float?   // Rating at time of game
+  whiteRating Float?     // Rating at time of game
   blackRating Float?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime   @default(now())
 
-  @@index([whiteId])
-  @@index([blackId])
+  @@index([whiteId, createdAt(sort: Desc)])
+  @@index([blackId, createdAt(sort: Desc)])
   @@index([createdAt])
+  @@index([status])
 }

@@ -27,6 +27,7 @@ export async function archiveGame(room: GameRoom): Promise<void> {
     const b = room.black;
 
     const gameData = {
+      status: "COMPLETED" as const,
       whiteId: w?.info.isAuthenticated ? w.info.id : null,
       blackId: b?.info.isAuthenticated ? b.info.id : null,
       result: formatResult(state.result),
