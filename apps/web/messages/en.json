@@ -304,6 +304,7 @@
       "9": "Master",
       "10": "Maximum"
     },
+    "estimatedRating": "~{rating} ELO",
     "or": "or"
   }
 }

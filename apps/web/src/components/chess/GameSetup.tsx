@@ -28,6 +28,12 @@ interface GameSetupProps {
 
 const TC_ENTRIES = Object.entries(TIME_CONTROLS);
 
+/** Estimated Stockfish ELO by difficulty level (1-10) */
+const ESTIMATED_RATINGS: Record<number, number> = {
+  1: 400, 2: 600, 3: 800, 4: 1000, 5: 1200,
+  6: 1500, 7: 1800, 8: 2100, 9: 2400, 10: 2800,
+};
+
 export default function GameSetup({
   onStart,
   onSecondaryAction,
@@ -102,6 +108,9 @@ export default function GameSetup({
               <span className="text-muted">{t("level", { level: difficulty })}</span>
               <span className="text-foreground font-medium">
                 {t(`difficulty.${difficulty}`)}
+                <span className="text-muted font-normal ml-2 text-xs">
+                  {t("estimatedRating", { rating: ESTIMATED_RATINGS[difficulty] ?? 800 })}
+                </span>
               </span>
             </div>
             <input

@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { Chessboard } from "react-chessboard";
 import { useGameStore } from "@/stores/game-store";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import { playSound } from "@/lib/sounds/sound-manager";
 import type { MoveData } from "@blitzchill/shared";
 
@@ -25,6 +26,8 @@ export default function ChessBoard({
   const isGameOver = useGameStore((s) => s.isGameOver);
   const selectedSquare = useGameStore((s) => s.selectedSquare);
   const setSelectedSquare = useGameStore((s) => s.setSelectedSquare);
+  const boardCoordinates = usePreferencesStore((s) => s.boardCoordinates);
+  const pieceAnimation = usePreferencesStore((s) => s.pieceAnimation);
 
   const [legalTargets, setLegalTargets] = useState<string[]>([]);
   const [shaking, setShaking] = useState(false);
@@ -193,7 +196,8 @@ export default function ChessBoard({
             },
             darkSquareStyle: { backgroundColor: "var(--chess-dark, #779952)" },
             lightSquareStyle: { backgroundColor: "var(--chess-light, #edeed1)" },
-            animationDurationInMs: 150,
+            showNotation: boardCoordinates,
+            animationDurationInMs: pieceAnimation ? 150 : 0,
             allowDragging: !disabled && !isGameOver,
           }}
         />
