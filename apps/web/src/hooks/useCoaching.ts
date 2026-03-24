@@ -85,12 +85,13 @@ export function useCoaching() {
 
     setIsEvaluating(true);
 
-    // Evaluate both positions
-    Promise.all([
-      sf.evaluate(fenBefore, 12),
-      sf.evaluate(fenAfter, 12),
-    ])
-      .then(([evalBefore, evalAfter]) => {
+    // Evaluate sequentially — a single worker can only handle one `go` at a time
+    sf.evaluate(fenBefore, 12)
+      .then((evalBefore) => {
+        if (cancelled) return Promise.reject(new Error("cancelled"));
+        return sf.evaluate(fenAfter, 12).then((evalAfter) => ({ evalBefore, evalAfter }));
+      })
+      .then(({ evalBefore, evalAfter }) => {
         if (cancelled) return;
 
         const isWhiteMove = lastMoveIndex % 2 === 0;
