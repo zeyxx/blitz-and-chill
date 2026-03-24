@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { Chessboard } from "react-chessboard";
 import { useGameStore } from "@/stores/game-store";
+import { playSound } from "@/lib/sounds/sound-manager";
 import type { MoveData } from "@blitzchill/shared";
 
 interface ChessBoardProps {
@@ -26,6 +27,7 @@ export default function ChessBoard({
   const setSelectedSquare = useGameStore((s) => s.setSelectedSquare);
 
   const [legalTargets, setLegalTargets] = useState<string[]>([]);
+  const [shaking, setShaking] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [boardReady, setBoardReady] = useState(false);
 
@@ -34,6 +36,12 @@ export default function ChessBoard({
     if (containerRef.current) {
       setBoardReady(true);
     }
+  }, []);
+
+  const triggerShake = useCallback(() => {
+    setShaking(true);
+    playSound("illegal");
+    setTimeout(() => setShaking(false), 300);
   }, []);
 
   // Find king square for check highlight
@@ -87,12 +95,13 @@ export default function ChessBoard({
       };
     }
 
-    // King in check
+    // King in check — red highlight with pulse animation
     if (kingInCheck) {
       styles[kingInCheck] = {
         ...styles[kingInCheck],
         backgroundColor: "rgba(255, 0, 0, 0.5)",
         borderRadius: "50%",
+        animation: "check-pulse 0.8s ease-in-out 2",
       };
     }
 
@@ -115,6 +124,10 @@ export default function ChessBoard({
             setLegalTargets(moves);
             return;
           }
+          // Illegal move — shake
+          if (legalTargets.includes(square)) {
+            triggerShake();
+          }
         }
         setSelectedSquare(null);
         setLegalTargets([]);
@@ -127,7 +140,7 @@ export default function ChessBoard({
         }
       }
     },
-    [selectedSquare, onMove, getLegalMoves, disabled, isGameOver, setSelectedSquare]
+    [selectedSquare, onMove, getLegalMoves, disabled, isGameOver, setSelectedSquare, legalTargets, triggerShake]
   );
 
   // Drag-and-drop — delegates promotion detection to onMove (SoloPage.handleMove)
@@ -162,7 +175,7 @@ export default function ChessBoard({
   return (
     <div
       ref={containerRef}
-      className="w-full max-w-[min(100vw,80vh)] aspect-square mx-auto touch-none"
+      className={`w-full max-w-[min(100vw,80vh)] aspect-square mx-auto touch-none ${shaking ? "animate-shake" : ""}`}
     >
       {boardReady && (
         <Chessboard

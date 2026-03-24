@@ -32,7 +32,7 @@ export default function GameOverDialog({ onNewGame, onClose }: GameOverDialogPro
       aria-modal="true"
     >
       <div
-        className="bg-card rounded-xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-card-border"
+        className="bg-card rounded-xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-card-border animate-game-over"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
         tabIndex={-1}
