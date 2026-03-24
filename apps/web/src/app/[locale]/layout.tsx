@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import Navbar from "@/components/layout/Navbar";
 import CookieBanner from "@/components/layout/CookieBanner";
 import Footer from "@/components/layout/Footer";
+import ErrorReporterInit from "@/components/layout/ErrorReporterInit";
 import { ThemeProvider } from "@/lib/themes/provider";
 import "../globals.css";
 
@@ -63,6 +64,7 @@ export default async function LocaleLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
+            <ErrorReporterInit />
             <Navbar />
             <main className="pt-14">{children}</main>
             <Footer />

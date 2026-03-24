@@ -8,7 +8,8 @@ import GameInfo from "@/components/chess/GameInfo";
 import GameOverDialog from "@/components/chess/GameOverDialog";
 import GameSetup from "@/components/chess/GameSetup";
 import PromotionDialog from "@/components/chess/PromotionDialog";
-import { Modal, Button } from "@/components/ui";
+import { Modal, Button, ErrorBoundary } from "@/components/ui";
+import { reportError } from "@/lib/error-reporter";
 import MoveTip from "@/components/onboarding/MoveTip";
 import { useSoloGame } from "@/hooks/useSoloGame";
 
@@ -51,6 +52,7 @@ export default function SoloPage() {
   const bottomSide = playerColor === "w" ? "w" : "b";
 
   return (
+    <ErrorBoundary onError={(err, info) => reportError(err, { componentStack: info.componentStack ?? undefined, type: "react-boundary" })}>
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
       {/* Board column with clocks */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2 relative">
@@ -144,5 +146,6 @@ export default function SoloPage() {
         onClose={() => setShowGameOver(false)}
       />
     </div>
+    </ErrorBoundary>
   );
 }

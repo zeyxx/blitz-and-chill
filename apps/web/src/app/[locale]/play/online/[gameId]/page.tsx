@@ -12,7 +12,8 @@ import PromotionDialog from "@/components/chess/PromotionDialog";
 import DisconnectBanner from "@/components/chess/DisconnectBanner";
 import ChatPanel from "@/components/chess/ChatPanel";
 import ReviewBoard from "@/components/chess/ReviewBoard";
-import { Modal, Button } from "@/components/ui";
+import { Modal, Button, ErrorBoundary } from "@/components/ui";
+import { reportError } from "@/lib/error-reporter";
 import { useOnlineGameLogic } from "@/hooks/useOnlineGameLogic";
 
 export default function OnlineGamePage() {
@@ -125,6 +126,7 @@ export default function OnlineGamePage() {
 
   // --- Active game ---
   return (
+    <ErrorBoundary onError={(err, info) => reportError(err, { componentStack: info.componentStack ?? undefined, type: "react-boundary" })}>
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto overflow-x-hidden">
       {/* Board column */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2">
@@ -241,5 +243,6 @@ export default function OnlineGamePage() {
         onCancel={() => g.setPendingPromotion(null)}
       />
     </div>
+    </ErrorBoundary>
   );
 }
