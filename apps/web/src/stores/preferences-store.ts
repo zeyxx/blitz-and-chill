@@ -3,8 +3,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export type CoachingMode = "off" | "silent" | "hints";
+
 export interface Preferences {
-  // Sound (Sprint 2 will consume these)
+  // Sound
   soundEnabled: boolean;
   soundVolume: number; // 0–100
 
@@ -15,6 +17,7 @@ export interface Preferences {
 
   // Gameplay
   confirmResign: boolean;
+  coachingMode: CoachingMode;
 }
 
 interface PreferencesActions {
@@ -24,6 +27,7 @@ interface PreferencesActions {
   setPieceAnimation: (animate: boolean) => void;
   setAutoQueen: (auto: boolean) => void;
   setConfirmResign: (confirm: boolean) => void;
+  setCoachingMode: (mode: CoachingMode) => void;
   reset: () => void;
 }
 
@@ -36,6 +40,7 @@ const DEFAULTS: Preferences = {
   pieceAnimation: true,
   autoQueen: false,
   confirmResign: true,
+  coachingMode: "silent",
 };
 
 export const usePreferencesStore = create<PreferencesSlice>()(
@@ -49,6 +54,7 @@ export const usePreferencesStore = create<PreferencesSlice>()(
       setPieceAnimation: (animate) => set({ pieceAnimation: animate }),
       setAutoQueen: (auto) => set({ autoQueen: auto }),
       setConfirmResign: (confirm) => set({ confirmResign: confirm }),
+      setCoachingMode: (mode) => set({ coachingMode: mode }),
       reset: () => set(DEFAULTS),
     }),
     {

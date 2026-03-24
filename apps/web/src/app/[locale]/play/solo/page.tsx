@@ -15,6 +15,7 @@ import { useClock } from "@/hooks/useClock";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
+import { useCoaching } from "@/hooks/useCoaching";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export default function SoloPage() {
@@ -49,6 +50,9 @@ export default function SoloPage() {
 
   // Sound effects
   useSoundEffects();
+
+  // Coaching
+  const { classifications, hintMove, isEvaluating, requestHint, coachingMode } = useCoaching();
 
   // Set mode on mount
   useEffect(() => { setMode("solo"); }, [setMode]);
@@ -201,6 +205,7 @@ export default function SoloPage() {
           onMove={handleMove}
           getLegalMoves={getLegalMovesForSquare}
           disabled={boardDisabled}
+          hintArrow={hintMove}
         />
 
         {/* Player clock (bottom) */}
@@ -224,7 +229,7 @@ export default function SoloPage() {
 
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
           <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
-          <MoveHistory />
+          <MoveHistory classifications={coachingMode !== "off" ? classifications : undefined} />
         </div>
 
         <div className="flex gap-2">
@@ -234,6 +239,16 @@ export default function SoloPage() {
           >
             {t("game.newGame")}
           </button>
+          {coachingMode === "hints" && (
+            <button
+              onClick={requestHint}
+              disabled={isGameOver || isThinking || isEvaluating}
+              className="py-2.5 px-4 bg-accent/10 hover:bg-accent/20 text-accent rounded-lg font-medium transition-colors text-sm border border-accent/30 disabled:opacity-30 disabled:cursor-not-allowed"
+              title={t("solo.hint")}
+            >
+              {isEvaluating ? "..." : t("solo.hint")}
+            </button>
+          )}
           <button
             onClick={handleFlipColor}
             className="py-2.5 px-4 bg-card hover:opacity-80 text-muted rounded-lg font-medium transition-colors text-sm border border-card-border"

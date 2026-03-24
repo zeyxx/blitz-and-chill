@@ -6,6 +6,13 @@
 
 type MessageHandler = (bestMove: string) => void;
 
+export interface EvalResult {
+  bestMove: string;
+  score: { type: "cp" | "mate"; value: number };
+}
+
+type EvalHandler = (result: EvalResult) => void;
+
 interface SkillConfig {
   skillLevel: number;
   depth: number;
@@ -118,6 +125,61 @@ export class StockfishManager {
 
       this.send(`position fen ${fen}`);
       this.send(`go depth ${config.depth} movetime ${config.moveTime}`);
+    });
+  }
+
+  /**
+   * Evaluate a position: returns the best move AND the engine score.
+   * Uses depth 12 by default for quick coaching evaluation.
+   */
+  async evaluate(fen: string, depth = 12): Promise<EvalResult> {
+    if (!this.worker || !this.isReady) {
+      throw new Error("Stockfish not initialized. Call init() first.");
+    }
+
+    return new Promise<EvalResult>((resolve, reject) => {
+      let lastScore: EvalResult["score"] = { type: "cp", value: 0 };
+
+      const originalHandler = this.worker!.onmessage;
+
+      this.worker!.onmessage = (e: MessageEvent<string>) => {
+        const line = typeof e.data === "string" ? e.data : String(e.data);
+
+        // Parse "info ... score cp X ..." or "info ... score mate X ..."
+        if (line.startsWith("info") && line.includes("score")) {
+          const cpMatch = line.match(/score cp (-?\d+)/);
+          const mateMatch = line.match(/score mate (-?\d+)/);
+          if (cpMatch) {
+            lastScore = { type: "cp", value: parseInt(cpMatch[1]!, 10) };
+          } else if (mateMatch) {
+            lastScore = { type: "mate", value: parseInt(mateMatch[1]!, 10) };
+          }
+        }
+
+        // Parse "bestmove ..."
+        if (line.startsWith("bestmove")) {
+          if (this.timeoutId) {
+            clearTimeout(this.timeoutId);
+            this.timeoutId = null;
+          }
+          this.worker!.onmessage = originalHandler;
+          const bestMove = line.split(" ")[1];
+          if (bestMove) {
+            resolve({ bestMove, score: lastScore });
+          } else {
+            reject(new Error("No bestmove in response"));
+          }
+        }
+      };
+
+      this.timeoutId = setTimeout(() => {
+        this.worker!.onmessage = originalHandler;
+        this.send("stop");
+        reject(new Error("Stockfish evaluate timed out"));
+      }, this.timeoutMs);
+
+      this.send(`position fen ${fen}`);
+      this.send(`go depth ${depth}`);
     });
   }
 

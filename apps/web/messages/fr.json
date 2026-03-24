@@ -97,7 +97,8 @@
     "white": "Blancs",
     "blackAi": "Noirs (IA)",
     "flip": "Inverser",
-    "switchSides": "Changer de camp"
+    "switchSides": "Changer de camp",
+    "hint": "Indice"
   },
   "online": {
     "title": "Jouer en Ligne",
@@ -274,6 +275,14 @@
     "autoQueenDescription": "Promouvoir automatiquement en dame sans demander",
     "confirmResign": "Confirmer l'abandon",
     "confirmResignDescription": "Demander confirmation avant d'abandonner une partie",
+    "coaching": "Coaching (solo)",
+    "coachingMode": "Mode coaching",
+    "coachingDescription": "Recevoir du feedback sur vos coups contre l'IA",
+    "coachingOff": "Desactive",
+    "coachingSilent": "Silencieux",
+    "coachingSilentDescription": "Points colores sur vos coups",
+    "coachingHints": "Indices",
+    "coachingHintsDescription": "Points + bouton indice pour le meilleur coup",
     "resetAll": "Reinitialiser les parametres",
     "resetConfirm": "Tous les parametres seront remis par defaut.",
     "reset": "Reinitialiser",

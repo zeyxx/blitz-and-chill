@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { themes, themeNames } from "@/lib/themes/registry";
 import type { ThemeName } from "@/lib/themes/registry";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import type { CoachingMode } from "@/stores/preferences-store";
 
 function Toggle({
   checked,
@@ -199,6 +200,39 @@ export default function SettingsPage() {
           label={t("confirmResign")}
           description={t("confirmResignDescription")}
         />
+      </Section>
+
+      {/* Coaching */}
+      <Section title={t("coaching")}>
+        <div className="py-3">
+          <span className="text-sm font-medium">{t("coachingMode")}</span>
+          <p className="text-xs text-muted mt-0.5 mb-2">
+            {t("coachingDescription")}
+          </p>
+          <div className="flex gap-2">
+            {([
+              { value: "off" as CoachingMode, label: t("coachingOff") },
+              { value: "silent" as CoachingMode, label: t("coachingSilent"), desc: t("coachingSilentDescription") },
+              { value: "hints" as CoachingMode, label: t("coachingHints"), desc: t("coachingHintsDescription") },
+            ]).map(({ value, label, desc }) => {
+              const active = prefs.coachingMode === value;
+              return (
+                <button
+                  key={value}
+                  onClick={() => prefs.setCoachingMode(value)}
+                  className={`flex-1 px-3 py-2 rounded-md text-xs font-medium border transition-colors text-left ${
+                    active
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-card-border text-muted hover:text-foreground hover:border-foreground/20"
+                  }`}
+                >
+                  <div>{label}</div>
+                  {desc && <div className="text-[10px] opacity-70 mt-0.5">{desc}</div>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </Section>
 
       {/* Footer */}

@@ -11,12 +11,14 @@ interface ChessBoardProps {
   onMove: (move: MoveData) => boolean;
   getLegalMoves: (square: string) => string[];
   disabled?: boolean;
+  hintArrow?: { from: string; to: string } | null;
 }
 
 export default function ChessBoard({
   onMove,
   getLegalMoves,
   disabled = false,
+  hintArrow = null,
 }: ChessBoardProps) {
   const fen = useGameStore((s) => s.fen);
   const boardOrientation = useGameStore((s) => s.boardOrientation);
@@ -199,6 +201,7 @@ export default function ChessBoard({
             showNotation: boardCoordinates,
             animationDurationInMs: pieceAnimation ? 150 : 0,
             allowDragging: !disabled && !isGameOver,
+            arrows: hintArrow ? [{ startSquare: hintArrow.from, endSquare: hintArrow.to, color: "rgba(0, 200, 100, 0.6)" }] : [],
           }}
         />
       )}

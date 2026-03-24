@@ -97,7 +97,8 @@
     "white": "White",
     "blackAi": "Black (AI)",
     "flip": "Flip",
-    "switchSides": "Switch sides"
+    "switchSides": "Switch sides",
+    "hint": "Hint"
   },
   "online": {
     "title": "Play Online",
@@ -274,6 +275,14 @@
     "autoQueenDescription": "Skip the promotion dialog and always promote to queen",
     "confirmResign": "Confirm resignation",
     "confirmResignDescription": "Ask for confirmation before resigning a game",
+    "coaching": "Coaching (solo)",
+    "coachingMode": "Coaching mode",
+    "coachingDescription": "Get feedback on your moves while playing against AI",
+    "coachingOff": "Off",
+    "coachingSilent": "Silent",
+    "coachingSilentDescription": "Colored dots on your moves",
+    "coachingHints": "Hints",
+    "coachingHintsDescription": "Dots + hint button for best move",
     "resetAll": "Reset all settings",
     "resetConfirm": "This will reset all settings to their defaults.",
     "reset": "Reset",
