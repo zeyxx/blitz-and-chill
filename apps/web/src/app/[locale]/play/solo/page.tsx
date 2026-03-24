@@ -9,6 +9,7 @@ import GameInfo from "@/components/chess/GameInfo";
 import GameOverDialog from "@/components/chess/GameOverDialog";
 import GameSetup from "@/components/chess/GameSetup";
 import PromotionDialog from "@/components/chess/PromotionDialog";
+import { Modal, Button } from "@/components/ui";
 import { useChessGame } from "@/hooks/useChessGame";
 import { useStockfish } from "@/hooks/useStockfish";
 import { useClock } from "@/hooks/useClock";
@@ -275,36 +276,17 @@ export default function SoloPage() {
       />
 
       {/* Resign confirmation dialog */}
-      {confirmingResign && (
-        <div
-          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 flex items-center justify-center"
-          onClick={() => setConfirmingResign(false)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="bg-card rounded-xl p-6 max-w-sm shadow-2xl border border-card-border mx-4"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === "Escape") setConfirmingResign(false); }}
-          >
-            <p className="text-sm mb-4">{t("game.resign")}?</p>
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => setConfirmingResign(false)}
-                className="px-3 py-1.5 text-sm text-muted hover:text-foreground transition-colors"
-              >
-                {t("online.cancel")}
-              </button>
-              <button
-                onClick={doResign}
-                className="px-3 py-1.5 text-sm bg-danger text-white rounded-md hover:opacity-90 transition-opacity"
-              >
-                {t("game.resign")}
-              </button>
-            </div>
-          </div>
+      <Modal open={confirmingResign} onClose={() => setConfirmingResign(false)}>
+        <p className="text-sm mb-4">{t("game.resign")}?</p>
+        <div className="flex gap-2 justify-end">
+          <Button variant="ghost" size="sm" onClick={() => setConfirmingResign(false)}>
+            {t("online.cancel")}
+          </Button>
+          <Button variant="danger" size="sm" onClick={doResign}>
+            {t("game.resign")}
+          </Button>
         </div>
-      )}
+      </Modal>
 
       {/* Game over dialog */}
       <GameOverDialog

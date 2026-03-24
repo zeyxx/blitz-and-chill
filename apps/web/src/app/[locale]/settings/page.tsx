@@ -7,44 +7,7 @@ import { themes, themeNames } from "@/lib/themes/registry";
 import type { ThemeName } from "@/lib/themes/registry";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import type { CoachingMode } from "@/stores/preferences-store";
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-  description,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-  description?: string;
-}) {
-  return (
-    <label className="flex items-center justify-between gap-4 py-3 cursor-pointer group">
-      <div className="flex-1 min-w-0">
-        <span className="text-sm font-medium">{label}</span>
-        {description && (
-          <p className="text-xs text-muted mt-0.5">{description}</p>
-        )}
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${
-          checked ? "bg-accent" : "bg-card-border"
-        }`}
-      >
-        <span
-          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-foreground shadow-sm transition-transform ${
-            checked ? "translate-x-5" : "translate-x-0"
-          }`}
-        />
-      </button>
-    </label>
-  );
-}
+import { Modal, Button, Toggle, Section } from "@/components/ui";
 
 function VolumeSlider({
   value,
@@ -73,25 +36,6 @@ function VolumeSlider({
         className="w-full h-1.5 rounded-full appearance-none bg-card-border accent-accent cursor-pointer"
       />
     </div>
-  );
-}
-
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="mb-8">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-        {title}
-      </h2>
-      <div className="bg-card rounded-lg border border-card-border px-4 divide-y divide-card-border">
-        {children}
-      </div>
-    </section>
   );
 }
 
@@ -247,42 +191,21 @@ export default function SettingsPage() {
       </div>
 
       {/* Reset confirmation */}
-      {showReset && (
-        <div
-          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 flex items-center justify-center"
-          onClick={() => setShowReset(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setShowReset(false);
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="bg-card rounded-xl p-6 max-w-sm shadow-2xl border border-card-border mx-4"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={() => {}}
+      <Modal open={showReset} onClose={() => setShowReset(false)}>
+        <p className="text-sm mb-4">{t("resetConfirm")}</p>
+        <div className="flex gap-2 justify-end">
+          <Button variant="ghost" size="sm" onClick={() => setShowReset(false)}>
+            {t("cancel")}
+          </Button>
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={() => { prefs.reset(); setShowReset(false); }}
           >
-            <p className="text-sm mb-4">{t("resetConfirm")}</p>
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => setShowReset(false)}
-                className="px-3 py-1.5 text-sm text-muted hover:text-foreground transition-colors"
-              >
-                {t("cancel")}
-              </button>
-              <button
-                onClick={() => {
-                  prefs.reset();
-                  setShowReset(false);
-                }}
-                className="px-3 py-1.5 text-sm bg-accent text-accent-foreground rounded-md hover:opacity-90 transition-opacity"
-              >
-                {t("reset")}
-              </button>
-            </div>
-          </div>
+            {t("reset")}
+          </Button>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }
