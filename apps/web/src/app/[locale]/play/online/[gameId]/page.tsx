@@ -15,6 +15,7 @@ import ReviewBoard from "@/components/chess/ReviewBoard";
 import { useOnlineGame } from "@/hooks/useOnlineGame";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { createChessInstance } from "@blitzchill/shared";
 import type { MoveData, PieceColor } from "@blitzchill/shared";
 import type { Square as ChessSquare } from "chess.js";
@@ -74,6 +75,9 @@ export default function OnlineGamePage() {
 
   // Resign confirmation state
   const [confirmingResign, setConfirmingResign] = useState(false);
+
+  // Sound effects
+  useSoundEffects();
 
   // Sync server state -> Zustand store for components that read from it
   const updateFromEngine = useGameStore((s) => s.updateFromEngine);

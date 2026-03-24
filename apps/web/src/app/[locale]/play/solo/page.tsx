@@ -14,6 +14,7 @@ import { useStockfish } from "@/hooks/useStockfish";
 import { useClock } from "@/hooks/useClock";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { useSoundEffects } from "@/hooks/useSoundEffects";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export default function SoloPage() {
@@ -45,6 +46,9 @@ export default function SoloPage() {
     from: string;
     to: string;
   } | null>(null);
+
+  // Sound effects
+  useSoundEffects();
 
   // Set mode on mount
   useEffect(() => { setMode("solo"); }, [setMode]);
