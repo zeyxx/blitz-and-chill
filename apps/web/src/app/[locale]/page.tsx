@@ -1,11 +1,13 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
 
 export default function Home() {
   const t = useTranslations();
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center px-4">
+      <WelcomeOverlay />
       <div className="text-center space-y-6 max-w-lg">
         <h1 className="text-5xl sm:text-6xl font-bold tracking-tight">
           Blitz<span className="text-accent">&amp;</span>Chill

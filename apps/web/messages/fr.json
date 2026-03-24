@@ -289,6 +289,15 @@
     "cancel": "Annuler",
     "saved": "Parametres sauvegardes automatiquement"
   },
+  "onboarding": {
+    "welcomeTitle": "Bienvenue sur Blitz & Chill",
+    "welcomeSubtitle": "Les echecs, en mode social.",
+    "soloDescription": "Joue contre Stockfish — 10 niveaux de difficulte, du debutant au grand maitre.",
+    "onlineDescription": "Defie un ami par lien, ou trouve un adversaire instantanement.",
+    "getStarted": "C'est parti",
+    "moveTip": "Clique une piece puis sa destination. Ou glisse-depose.",
+    "gotIt": "Compris"
+  },
   "setup": {
     "title": "Nouvelle partie",
     "timeControl": "Cadence",

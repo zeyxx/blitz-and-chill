@@ -9,6 +9,7 @@ import GameOverDialog from "@/components/chess/GameOverDialog";
 import GameSetup from "@/components/chess/GameSetup";
 import PromotionDialog from "@/components/chess/PromotionDialog";
 import { Modal, Button } from "@/components/ui";
+import MoveTip from "@/components/onboarding/MoveTip";
 import { useSoloGame } from "@/hooks/useSoloGame";
 
 export default function SoloPage() {
@@ -52,7 +53,7 @@ export default function SoloPage() {
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
       {/* Board column with clocks */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-2">
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 relative">
         {timeControl && (
           <div className="w-full max-w-[min(100vw,80vh)]">
             <ChessClock
@@ -64,6 +65,7 @@ export default function SoloPage() {
           </div>
         )}
 
+        <MoveTip />
         <ChessBoard
           onMove={handleMove}
           getLegalMoves={getLegalMovesForSquare}
