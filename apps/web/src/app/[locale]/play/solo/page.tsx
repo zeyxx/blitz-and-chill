@@ -13,6 +13,7 @@ import { useChessGame } from "@/hooks/useChessGame";
 import { useStockfish } from "@/hooks/useStockfish";
 import { useClock } from "@/hooks/useClock";
 import { useGameStore } from "@/stores/game-store";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export default function SoloPage() {
@@ -29,10 +30,15 @@ export default function SoloPage() {
   const setShowGameOver = useGameStore((s) => s.setShowGameOver);
   const setMode = useGameStore((s) => s.setMode);
   const setStockfishLevel = useGameStore((s) => s.setStockfishLevel);
+  const autoQueen = usePreferencesStore((s) => s.autoQueen);
+  const confirmResign = usePreferencesStore((s) => s.confirmResign);
 
   // Clock
   const clock = useClock(timeControl);
   const clockStartedRef = useRef(false);
+
+  // Resign confirmation state
+  const [confirmingResign, setConfirmingResign] = useState(false);
 
   // Promotion state
   const [pendingPromotion, setPendingPromotion] = useState<{
@@ -68,13 +74,16 @@ export default function SoloPage() {
       }
 
       if (isPromotion(move)) {
+        if (autoQueen) {
+          return makeMove({ ...move, promotion: "q" });
+        }
         setPendingPromotion({ from: move.from, to: move.to });
         return false;
       }
 
       return makeMove(move);
     },
-    [makeMove, isPromotion]
+    [makeMove, isPromotion, autoQueen]
   );
 
   const handlePromotionSelect = useCallback(
@@ -134,10 +143,18 @@ export default function SoloPage() {
   }, [newGame, setShowGameOver, clock]);
 
   const handleResign = useCallback(() => {
-    if (!isGameOver) {
+    if (isGameOver) return;
+    if (confirmResign) {
+      setConfirmingResign(true);
+    } else {
       endGame(playerColor, "resignation");
     }
-  }, [isGameOver, endGame, playerColor]);
+  }, [isGameOver, endGame, playerColor, confirmResign]);
+
+  const doResign = useCallback(() => {
+    setConfirmingResign(false);
+    endGame(playerColor, "resignation");
+  }, [endGame, playerColor]);
 
   const handleFlipColor = useCallback(() => {
     const newColor = playerColor === "w" ? "b" : "w";
@@ -237,6 +254,38 @@ export default function SoloPage() {
         onSelect={handlePromotionSelect}
         onCancel={() => setPendingPromotion(null)}
       />
+
+      {/* Resign confirmation dialog */}
+      {confirmingResign && (
+        <div
+          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 flex items-center justify-center"
+          onClick={() => setConfirmingResign(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-card rounded-xl p-6 max-w-sm shadow-2xl border border-card-border mx-4"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === "Escape") setConfirmingResign(false); }}
+          >
+            <p className="text-sm mb-4">{t("game.resign")}?</p>
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => setConfirmingResign(false)}
+                className="px-3 py-1.5 text-sm text-muted hover:text-foreground transition-colors"
+              >
+                {t("online.cancel")}
+              </button>
+              <button
+                onClick={doResign}
+                className="px-3 py-1.5 text-sm bg-danger text-white rounded-md hover:opacity-90 transition-opacity"
+              >
+                {t("game.resign")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Game over dialog */}
       <GameOverDialog

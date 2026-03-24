@@ -8,7 +8,8 @@
     "playOnline": "Play Online",
     "leaderboard": "Leaderboard",
     "switchLang": "Switch to French",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "settings": "Settings"
   },
   "auth": {
     "signIn": "Sign in",
@@ -252,6 +253,32 @@
     "deletionDesc": "Deleting your account erases your profile, rating and sessions. Your games remain in your opponents' history with your identity anonymized.",
     "contactTitle": "Contact",
     "contactDesc": "For any question about your data: titoumusic1@gmail.com"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeDescription": "Choose your visual theme",
+    "language": "Language",
+    "board": "Board",
+    "boardCoordinates": "Board coordinates",
+    "boardCoordinatesDescription": "Show rank and file labels on the board",
+    "pieceAnimation": "Piece animation",
+    "pieceAnimationDescription": "Animate pieces when they move",
+    "sound": "Sound",
+    "soundEnabled": "Sound effects",
+    "soundEnabledDescription": "Play sounds on moves, captures, and game events",
+    "soundVolume": "Volume",
+    "gameplay": "Gameplay",
+    "autoQueen": "Auto-promote to queen",
+    "autoQueenDescription": "Skip the promotion dialog and always promote to queen",
+    "confirmResign": "Confirm resignation",
+    "confirmResignDescription": "Ask for confirmation before resigning a game",
+    "resetAll": "Reset all settings",
+    "resetConfirm": "This will reset all settings to their defaults.",
+    "reset": "Reset",
+    "cancel": "Cancel",
+    "saved": "Settings saved automatically"
   },
   "setup": {
     "title": "New Game",

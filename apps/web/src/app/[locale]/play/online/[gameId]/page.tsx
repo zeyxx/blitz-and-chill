@@ -14,6 +14,7 @@ import ChatPanel from "@/components/chess/ChatPanel";
 import ReviewBoard from "@/components/chess/ReviewBoard";
 import { useOnlineGame } from "@/hooks/useOnlineGame";
 import { useGameStore } from "@/stores/game-store";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import { createChessInstance } from "@blitzchill/shared";
 import type { MoveData, PieceColor } from "@blitzchill/shared";
 import type { Square as ChessSquare } from "chess.js";
@@ -67,6 +68,12 @@ export default function OnlineGamePage() {
     acceptDraw,
     declineDraw,
   } = useOnlineGame(gameId);
+
+  const autoQueen = usePreferencesStore((s) => s.autoQueen);
+  const confirmResignPref = usePreferencesStore((s) => s.confirmResign);
+
+  // Resign confirmation state
+  const [confirmingResign, setConfirmingResign] = useState(false);
 
   // Sync server state -> Zustand store for components that read from it
   const updateFromEngine = useGameStore((s) => s.updateFromEngine);
@@ -126,6 +133,10 @@ export default function OnlineGamePage() {
             const isPromo = (piece.color === "w" && toRank === "8") ||
                            (piece.color === "b" && toRank === "1");
             if (isPromo) {
+              if (autoQueen) {
+                serverMakeMove({ ...move, promotion: "q" });
+                return true;
+              }
               setPendingPromotion({ from: move.from, to: move.to });
               return false;
             }
@@ -138,7 +149,7 @@ export default function OnlineGamePage() {
       serverMakeMove(move);
       return true;
     },
-    [serverMakeMove, game?.fen]
+    [serverMakeMove, game?.fen, autoQueen]
   );
 
   const handlePromotionSelect = useCallback(
@@ -449,7 +460,13 @@ export default function OnlineGamePage() {
                 1/2
               </button>
               <button
-                onClick={resign}
+                onClick={() => {
+                  if (confirmResignPref) {
+                    setConfirmingResign(true);
+                  } else {
+                    resign();
+                  }
+                }}
                 className="py-2.5 px-4 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg font-medium transition-colors text-sm"
               >
                 {t("game.resign")}
@@ -458,6 +475,38 @@ export default function OnlineGamePage() {
           )}
         </div>
       </div>
+
+      {/* Resign confirmation dialog */}
+      {confirmingResign && (
+        <div
+          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 flex items-center justify-center"
+          onClick={() => setConfirmingResign(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-card rounded-xl p-6 max-w-sm shadow-2xl border border-card-border mx-4"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === "Escape") setConfirmingResign(false); }}
+          >
+            <p className="text-sm mb-4">{t("game.resign")}?</p>
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => setConfirmingResign(false)}
+                className="px-3 py-1.5 text-sm text-muted hover:text-foreground transition-colors"
+              >
+                {t("online.cancel")}
+              </button>
+              <button
+                onClick={() => { setConfirmingResign(false); resign(); }}
+                className="px-3 py-1.5 text-sm bg-danger text-white rounded-md hover:opacity-90 transition-opacity"
+              >
+                {t("game.resign")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Promotion dialog */}
       <PromotionDialog
