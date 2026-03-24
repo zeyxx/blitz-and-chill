@@ -1,0 +1,187 @@
+"use client";
+
+import { useCallback, useEffect, useState, useRef } from "react";
+import { useChessGame } from "@/hooks/useChessGame";
+import { useStockfish } from "@/hooks/useStockfish";
+import { useClock } from "@/hooks/useClock";
+import { useSoundEffects } from "@/hooks/useSoundEffects";
+import { useCoaching } from "@/hooks/useCoaching";
+import { useGameStore } from "@/stores/game-store";
+import { usePreferencesStore } from "@/stores/preferences-store";
+import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
+
+export interface GameStartConfig {
+  timeControl: TimeControl;
+  timeControlKey: string;
+  difficulty: number;
+  playerColor: PieceColor;
+}
+
+/**
+ * Composition hook for solo play.
+ * Orchestrates: chess engine, Stockfish AI, clock, sound, coaching, promotion, resign.
+ * The solo page becomes a thin UI shell that delegates all logic here.
+ */
+export function useSoloGame() {
+  const [gameStarted, setGameStarted] = useState(false);
+  const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
+  const [pendingPromotion, setPendingPromotion] = useState<{ from: string; to: string } | null>(null);
+  const [confirmingResign, setConfirmingResign] = useState(false);
+
+  // Chess engine
+  const { makeMove: rawMakeMove, getLegalMovesForSquare, isPromotion, newGame, endGame } = useChessGame();
+
+  // Game store
+  const playerColor = useGameStore((s) => s.playerColor);
+  const isGameOver = useGameStore((s) => s.isGameOver);
+  const isThinking = useGameStore((s) => s.isThinking);
+  const turn = useGameStore((s) => s.turn);
+  const setPlayerColor = useGameStore((s) => s.setPlayerColor);
+  const setShowGameOver = useGameStore((s) => s.setShowGameOver);
+  const setMode = useGameStore((s) => s.setMode);
+  const setStockfishLevel = useGameStore((s) => s.setStockfishLevel);
+
+  // Preferences
+  const autoQueen = usePreferencesStore((s) => s.autoQueen);
+  const confirmResignPref = usePreferencesStore((s) => s.confirmResign);
+
+  // Clock
+  const clock = useClock(timeControl);
+  const clockStartedRef = useRef(false);
+
+  // Sound + Coaching
+  useSoundEffects();
+  const coaching = useCoaching();
+
+  // Set mode on mount
+  useEffect(() => { setMode("solo"); }, [setMode]);
+
+  // Move with clock integration
+  const makeMove = useCallback(
+    (move: MoveData): boolean => {
+      const success = rawMakeMove(move);
+      if (success && timeControl) {
+        if (!clockStartedRef.current) {
+          clock.start(turn === "w" ? "b" : "w");
+          clockStartedRef.current = true;
+        } else {
+          clock.switchTurn();
+        }
+      }
+      return success;
+    },
+    [rawMakeMove, timeControl, clock, turn],
+  );
+
+  // Move handler with promotion detection
+  const handleMove = useCallback(
+    (move: MoveData): boolean => {
+      if (move.promotion) return makeMove(move);
+      if (isPromotion(move)) {
+        if (autoQueen) return makeMove({ ...move, promotion: "q" });
+        setPendingPromotion({ from: move.from, to: move.to });
+        return false;
+      }
+      return makeMove(move);
+    },
+    [makeMove, isPromotion, autoQueen],
+  );
+
+  const handlePromotionSelect = useCallback(
+    (piece: "q" | "r" | "b" | "n") => {
+      if (pendingPromotion) {
+        makeMove({ ...pendingPromotion, promotion: piece });
+        setPendingPromotion(null);
+      }
+    },
+    [pendingPromotion, makeMove],
+  );
+
+  // Stockfish AI
+  useStockfish({ makeMove, enabled: gameStarted });
+
+  // Clock timeout → game over
+  useEffect(() => {
+    if (clock.flagged && !isGameOver) endGame(clock.flagged, "timeout");
+  }, [clock.flagged, isGameOver, endGame]);
+
+  // Stop clock when game ends
+  useEffect(() => {
+    if (isGameOver) clock.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGameOver]);
+
+  const isPlayerTurn = turn === playerColor;
+  const boardDisabled = !isPlayerTurn || isThinking || pendingPromotion !== null;
+
+  const handleStart = useCallback(
+    (config: GameStartConfig) => {
+      setTimeControl(config.timeControl);
+      setStockfishLevel(config.difficulty);
+      setPlayerColor(config.playerColor);
+      newGame();
+      clockStartedRef.current = false;
+      setGameStarted(true);
+    },
+    [setStockfishLevel, setPlayerColor, newGame],
+  );
+
+  const handleNewGame = useCallback(() => {
+    setGameStarted(false);
+    setShowGameOver(false);
+    clock.reset();
+    clockStartedRef.current = false;
+    newGame();
+  }, [newGame, setShowGameOver, clock]);
+
+  const handleResign = useCallback(() => {
+    if (isGameOver) return;
+    if (confirmResignPref) {
+      setConfirmingResign(true);
+    } else {
+      endGame(playerColor, "resignation");
+    }
+  }, [isGameOver, endGame, playerColor, confirmResignPref]);
+
+  const doResign = useCallback(() => {
+    setConfirmingResign(false);
+    endGame(playerColor, "resignation");
+  }, [endGame, playerColor]);
+
+  const handleFlipColor = useCallback(() => {
+    const newColor = playerColor === "w" ? "b" : "w";
+    setPlayerColor(newColor as "w" | "b");
+    clock.reset();
+    clockStartedRef.current = false;
+    newGame();
+  }, [playerColor, setPlayerColor, newGame, clock]);
+
+  return {
+    // State
+    gameStarted,
+    timeControl,
+    pendingPromotion,
+    confirmingResign,
+    playerColor,
+    isGameOver,
+    isThinking,
+    boardDisabled,
+    clock,
+
+    // Coaching
+    coaching,
+
+    // Actions
+    handleMove,
+    handlePromotionSelect,
+    handleStart,
+    handleNewGame,
+    handleResign,
+    doResign,
+    handleFlipColor,
+    setConfirmingResign,
+    setShowGameOver,
+    setPendingPromotion,
+    getLegalMovesForSquare,
+  };
+}

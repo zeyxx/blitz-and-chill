@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
@@ -10,168 +9,33 @@ import GameOverDialog from "@/components/chess/GameOverDialog";
 import GameSetup from "@/components/chess/GameSetup";
 import PromotionDialog from "@/components/chess/PromotionDialog";
 import { Modal, Button } from "@/components/ui";
-import { useChessGame } from "@/hooks/useChessGame";
-import { useStockfish } from "@/hooks/useStockfish";
-import { useClock } from "@/hooks/useClock";
-import { useGameStore } from "@/stores/game-store";
-import { usePreferencesStore } from "@/stores/preferences-store";
-import { useSoundEffects } from "@/hooks/useSoundEffects";
-import { useCoaching } from "@/hooks/useCoaching";
-import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
+import { useSoloGame } from "@/hooks/useSoloGame";
 
 export default function SoloPage() {
   const t = useTranslations();
-  const [gameStarted, setGameStarted] = useState(false);
-  const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
-
-  const { makeMove: rawMakeMove, getLegalMovesForSquare, isPromotion, newGame, endGame } = useChessGame();
-  const playerColor = useGameStore((s) => s.playerColor);
-  const isGameOver = useGameStore((s) => s.isGameOver);
-  const isThinking = useGameStore((s) => s.isThinking);
-  const turn = useGameStore((s) => s.turn);
-  const setPlayerColor = useGameStore((s) => s.setPlayerColor);
-  const setShowGameOver = useGameStore((s) => s.setShowGameOver);
-  const setMode = useGameStore((s) => s.setMode);
-  const setStockfishLevel = useGameStore((s) => s.setStockfishLevel);
-  const autoQueen = usePreferencesStore((s) => s.autoQueen);
-  const confirmResign = usePreferencesStore((s) => s.confirmResign);
-
-  // Clock
-  const clock = useClock(timeControl);
-  const clockStartedRef = useRef(false);
-
-  // Resign confirmation state
-  const [confirmingResign, setConfirmingResign] = useState(false);
-
-  // Promotion state
-  const [pendingPromotion, setPendingPromotion] = useState<{
-    from: string;
-    to: string;
-  } | null>(null);
-
-  // Sound effects
-  useSoundEffects();
-
-  // Coaching
-  const { classifications, hintMove, isEvaluating, requestHint, coachingMode } = useCoaching();
-
-  // Set mode on mount
-  useEffect(() => { setMode("solo"); }, [setMode]);
-
-  // Wrap makeMove to integrate clock switching and promotion
-  const makeMove = useCallback(
-    (move: MoveData): boolean => {
-      const success = rawMakeMove(move);
-      if (success && timeControl) {
-        if (!clockStartedRef.current) {
-          clock.start(turn === "w" ? "b" : "w");
-          clockStartedRef.current = true;
-        } else {
-          clock.switchTurn();
-        }
-      }
-      return success;
-    },
-    [rawMakeMove, timeControl, clock, turn]
-  );
-
-  // Handle promotion: intercept pawn promotion moves via chess.js flags
-  const handleMove = useCallback(
-    (move: MoveData): boolean => {
-      if (move.promotion) {
-        return makeMove(move);
-      }
-
-      if (isPromotion(move)) {
-        if (autoQueen) {
-          return makeMove({ ...move, promotion: "q" });
-        }
-        setPendingPromotion({ from: move.from, to: move.to });
-        return false;
-      }
-
-      return makeMove(move);
-    },
-    [makeMove, isPromotion, autoQueen]
-  );
-
-  const handlePromotionSelect = useCallback(
-    (piece: "q" | "r" | "b" | "n") => {
-      if (pendingPromotion) {
-        makeMove({ ...pendingPromotion, promotion: piece });
-        setPendingPromotion(null);
-      }
-    },
-    [pendingPromotion, makeMove]
-  );
-
-  // Stockfish integration — only active when game is in progress
-  useStockfish({ makeMove, enabled: gameStarted });
-
-  // Handle clock timeout → game over
-  useEffect(() => {
-    if (clock.flagged && !isGameOver) {
-      endGame(clock.flagged, "timeout");
-    }
-  }, [clock.flagged, isGameOver, endGame]);
-
-  // Stop clock when game ends
-  useEffect(() => {
-    if (isGameOver) {
-      clock.pause();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- clock.pause is stable (useCallback with no deps), including clock object causes infinite loop
-  }, [isGameOver]);
-
-  const isPlayerTurn = turn === playerColor;
-  const boardDisabled = !isPlayerTurn || isThinking || pendingPromotion !== null;
-
-  const handleStart = useCallback(
-    (config: {
-      timeControl: TimeControl;
-      timeControlKey: string;
-      difficulty: number;
-      playerColor: PieceColor;
-    }) => {
-      setTimeControl(config.timeControl);
-      setStockfishLevel(config.difficulty);
-      setPlayerColor(config.playerColor);
-      newGame();
-      clockStartedRef.current = false;
-      setGameStarted(true);
-    },
-    [setStockfishLevel, setPlayerColor, newGame]
-  );
-
-  const handleNewGame = useCallback(() => {
-    setGameStarted(false);
-    setShowGameOver(false);
-    clock.reset();
-    clockStartedRef.current = false;
-    newGame();
-  }, [newGame, setShowGameOver, clock]);
-
-  const handleResign = useCallback(() => {
-    if (isGameOver) return;
-    if (confirmResign) {
-      setConfirmingResign(true);
-    } else {
-      endGame(playerColor, "resignation");
-    }
-  }, [isGameOver, endGame, playerColor, confirmResign]);
-
-  const doResign = useCallback(() => {
-    setConfirmingResign(false);
-    endGame(playerColor, "resignation");
-  }, [endGame, playerColor]);
-
-  const handleFlipColor = useCallback(() => {
-    const newColor = playerColor === "w" ? "b" : "w";
-    setPlayerColor(newColor as "w" | "b");
-    clock.reset();
-    clockStartedRef.current = false;
-    newGame();
-  }, [playerColor, setPlayerColor, newGame, clock]);
+  const {
+    gameStarted,
+    timeControl,
+    pendingPromotion,
+    confirmingResign,
+    playerColor,
+    isGameOver,
+    isThinking,
+    boardDisabled,
+    clock,
+    coaching,
+    handleMove,
+    handlePromotionSelect,
+    handleStart,
+    handleNewGame,
+    handleResign,
+    doResign,
+    handleFlipColor,
+    setConfirmingResign,
+    setShowGameOver,
+    setPendingPromotion,
+    getLegalMovesForSquare,
+  } = useSoloGame();
 
   // Pre-game setup screen
   if (!gameStarted) {
@@ -182,7 +46,6 @@ export default function SoloPage() {
     );
   }
 
-  // Determine which side is on top/bottom based on board orientation
   const topSide = playerColor === "w" ? "b" : "w";
   const bottomSide = playerColor === "w" ? "w" : "b";
 
@@ -190,7 +53,6 @@ export default function SoloPage() {
     <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
       {/* Board column with clocks */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2">
-        {/* Opponent clock (top) */}
         {timeControl && (
           <div className="w-full max-w-[min(100vw,80vh)]">
             <ChessClock
@@ -206,10 +68,9 @@ export default function SoloPage() {
           onMove={handleMove}
           getLegalMoves={getLegalMovesForSquare}
           disabled={boardDisabled}
-          hintArrow={hintMove}
+          hintArrow={coaching.hintMove}
         />
 
-        {/* Player clock (bottom) */}
         {timeControl && (
           <div className="w-full max-w-[min(100vw,80vh)]">
             <ChessClock
@@ -230,44 +91,33 @@ export default function SoloPage() {
 
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
           <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
-          <MoveHistory classifications={coachingMode !== "off" ? classifications : undefined} />
+          <MoveHistory classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined} />
         </div>
 
         <div className="flex gap-2">
-          <button
-            onClick={handleNewGame}
-            className="flex-1 py-2.5 bg-success hover:bg-success-hover text-white rounded-lg font-medium transition-colors text-sm"
-          >
+          <Button variant="primary" className="flex-1" onClick={handleNewGame}>
             {t("game.newGame")}
-          </button>
-          {coachingMode === "hints" && (
-            <button
-              onClick={requestHint}
-              disabled={isGameOver || isThinking || isEvaluating}
-              className="py-2.5 px-4 bg-accent/10 hover:bg-accent/20 text-accent rounded-lg font-medium transition-colors text-sm border border-accent/30 disabled:opacity-30 disabled:cursor-not-allowed"
+          </Button>
+          {coaching.coachingMode === "hints" && (
+            <Button
+              variant="accent"
+              onClick={coaching.requestHint}
+              disabled={isGameOver || isThinking || coaching.isEvaluating}
               title={t("solo.hint")}
             >
-              {isEvaluating ? "..." : t("solo.hint")}
-            </button>
+              {coaching.isEvaluating ? "..." : t("solo.hint")}
+            </Button>
           )}
-          <button
-            onClick={handleFlipColor}
-            className="py-2.5 px-4 bg-card hover:opacity-80 text-muted rounded-lg font-medium transition-colors text-sm border border-card-border"
-            title={t("solo.switchSides")}
-          >
+          <Button variant="ghost" onClick={handleFlipColor} title={t("solo.switchSides")}>
             {t("solo.flip")}
-          </button>
-          <button
-            onClick={handleResign}
-            disabled={isGameOver}
-            className="py-2.5 px-4 bg-danger-muted hover:bg-danger/20 text-danger rounded-lg font-medium transition-colors text-sm disabled:opacity-30 disabled:cursor-not-allowed"
-          >
+          </Button>
+          <Button variant="danger" onClick={handleResign} disabled={isGameOver}>
             {t("game.resign")}
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* Promotion dialog */}
+      {/* Dialogs */}
       <PromotionDialog
         isOpen={pendingPromotion !== null}
         color={playerColor}
@@ -275,7 +125,6 @@ export default function SoloPage() {
         onCancel={() => setPendingPromotion(null)}
       />
 
-      {/* Resign confirmation dialog */}
       <Modal open={confirmingResign} onClose={() => setConfirmingResign(false)}>
         <p className="text-sm mb-4">{t("game.resign")}?</p>
         <div className="flex gap-2 justify-end">
@@ -288,7 +137,6 @@ export default function SoloPage() {
         </div>
       </Modal>
 
-      {/* Game over dialog */}
       <GameOverDialog
         onNewGame={handleNewGame}
         onClose={() => setShowGameOver(false)}
