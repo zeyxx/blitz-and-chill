@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { StockfishManager } from "@/lib/chess/stockfish-manager";
-import type { EvalResult } from "@/lib/chess/stockfish-manager";
+import { getStockfishPool } from "@/lib/chess/stockfish-pool";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { classifyMove, scoreToCP, normalizeToWhite, moveToUCI } from "@/lib/chess/move-classifier";
@@ -21,8 +20,6 @@ export interface MoveCoachingInfo {
  * Also provides a "hint" feature showing the best move.
  */
 export function useCoaching() {
-  const sfRef = useRef<StockfishManager | null>(null);
-  const isInitRef = useRef(false);
   const prevMoveCountRef = useRef(0);
 
   const moves = useGameStore((s) => s.moves);
@@ -36,29 +33,13 @@ export function useCoaching() {
   const [hintMove, setHintMove] = useState<{ from: string; to: string } | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
 
-  // Init a separate Stockfish instance for coaching (don't interfere with the AI player)
-  useEffect(() => {
-    if (mode !== "solo" || coachingMode === "off") return;
-
-    const sf = new StockfishManager();
-    sfRef.current = sf;
-
-    sf.init()
-      .then(() => { isInitRef.current = true; })
-      .catch(() => { isInitRef.current = false; });
-
-    return () => {
-      sf.destroy();
-      sfRef.current = null;
-      isInitRef.current = false;
-    };
-  }, [mode, coachingMode]);
-
-  // After each player move, evaluate the position
+  // After each player move, evaluate the position using the shared pool
   useEffect(() => {
     if (coachingMode === "off") return;
     if (mode !== "solo") return;
-    if (!sfRef.current || !isInitRef.current) return;
+
+    const pool = getStockfishPool();
+    if (!pool.isReady) return;
 
     const currentCount = moves.length;
     const prevCount = prevMoveCountRef.current;
@@ -80,16 +61,15 @@ export function useCoaching() {
     const fenBefore = prevMove ? prevMove.fen : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     const fenAfter = lastMove.fen;
 
-    const sf = sfRef.current;
     let cancelled = false;
 
     setIsEvaluating(true);
 
-    // Evaluate sequentially — a single worker can only handle one `go` at a time
-    sf.evaluate(fenBefore, 12)
+    // Evaluate sequentially via shared pool queue
+    pool.evaluate(fenBefore, 12)
       .then((evalBefore) => {
         if (cancelled) return Promise.reject(new Error("cancelled"));
-        return sf.evaluate(fenAfter, 12).then((evalAfter) => ({ evalBefore, evalAfter }));
+        return pool.evaluate(fenAfter, 12).then((evalAfter) => ({ evalBefore, evalAfter }));
       })
       .then(({ evalBefore, evalAfter }) => {
         if (cancelled) return;
@@ -124,11 +104,11 @@ export function useCoaching() {
 
   // Hint: get the best move for the current position
   const requestHint = useCallback(() => {
-    if (!sfRef.current || !isInitRef.current) return;
-    if (isGameOver) return;
+    const pool = getStockfishPool();
+    if (!pool.isReady || isGameOver) return;
 
     setIsEvaluating(true);
-    sfRef.current.evaluate(fen, 14)
+    pool.evaluate(fen, 14)
       .then((result) => {
         const from = result.bestMove.slice(0, 2);
         const to = result.bestMove.slice(2, 4);

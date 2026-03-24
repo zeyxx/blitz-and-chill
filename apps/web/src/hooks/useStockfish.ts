@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback } from "react";
 import { Chess } from "chess.js";
-import { StockfishManager } from "@/lib/chess/stockfish-manager";
+import { getStockfishPool, destroyStockfishPool } from "@/lib/chess/stockfish-pool";
 import { useGameStore } from "@/stores/game-store";
 import type { MoveData } from "@blitzchill/shared";
 
@@ -29,7 +29,6 @@ function getRandomMove(fen: string): MoveData | null {
 }
 
 export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) {
-  const sfRef = useRef<StockfishManager | null>(null);
   const isInitialized = useRef(false);
   const initFailed = useRef(false);
 
@@ -41,18 +40,17 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
   const mode = useGameStore((s) => s.mode);
   const setThinking = useGameStore((s) => s.setThinking);
 
-  // Init Stockfish on mount
+  // Init shared Stockfish pool on mount
   useEffect(() => {
     if (mode !== "solo") return;
 
-    const sf = new StockfishManager();
-    sfRef.current = sf;
+    const pool = getStockfishPool();
     initFailed.current = false;
 
-    sf.init()
+    pool.init()
       .then(() => {
         isInitialized.current = true;
-        sf.setLevel(stockfishLevel);
+        pool.setLevel(stockfishLevel);
       })
       .catch((err) => {
         console.error("Failed to init Stockfish, using random moves:", err);
@@ -60,8 +58,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       });
 
     return () => {
-      sf.destroy();
-      sfRef.current = null;
+      destroyStockfishPool();
       isInitialized.current = false;
       initFailed.current = false;
     };
@@ -69,8 +66,8 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
 
   // Update level when it changes
   useEffect(() => {
-    if (sfRef.current && isInitialized.current) {
-      sfRef.current.setLevel(stockfishLevel);
+    if (isInitialized.current) {
+      getStockfishPool().setLevel(stockfishLevel);
     }
   }, [stockfishLevel]);
 
@@ -80,12 +77,13 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
     if (mode !== "solo") return;
     if (isGameOver) return;
     if (turn === playerColor) return; // Player's turn
-    if (!initFailed.current && (!sfRef.current || !isInitialized.current)) return;
+    const pool = getStockfishPool();
+    if (!initFailed.current && !isInitialized.current) return;
 
     let cancelled = false;
 
     // If Stockfish init failed, fall back to random moves immediately
-    if (initFailed.current || !sfRef.current) {
+    if (initFailed.current || !pool.isReady) {
       setThinking(true);
       setTimeout(() => {
         if (cancelled) return;
@@ -96,11 +94,9 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       return () => { cancelled = true; };
     }
 
-    const sf = sfRef.current;
-
     setThinking(true);
 
-    sf.getBestMove(fen)
+    pool.getBestMove(fen)
       .then((bestMove) => {
         if (cancelled) return;
 
@@ -126,13 +122,13 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
 
     return () => {
       cancelled = true;
-      sf.stop();
+      pool.stop();
       setThinking(false);
     };
   }, [fen, turn, playerColor, isGameOver, mode, makeMove, setThinking, enabled]);
 
   const stopThinking = useCallback(() => {
-    sfRef.current?.stop();
+    getStockfishPool().stop();
     setThinking(false);
   }, [setThinking]);
 
