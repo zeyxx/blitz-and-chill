@@ -231,7 +231,7 @@ describe("StockfishManager", () => {
       // Destroy while getBestMove is pending
       m2.destroy();
 
-      await expect(movePromise).rejects.toThrow("Stockfish destroyed");
+      await expect(movePromise).rejects.toThrow("Stockfish stopped");
     });
   });
 
