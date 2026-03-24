@@ -142,11 +142,29 @@ function synthesize(effect: SoundEffect): void {
   }
 }
 
+/** Haptic feedback patterns per effect (ms). Null = no vibration. */
+const HAPTIC_PATTERNS: Record<SoundEffect, number[] | null> = {
+  move: [10],
+  capture: [15, 30, 15],
+  check: [20, 40, 20],
+  castle: [10, 20, 10],
+  illegal: [30, 20, 30],
+  gameEnd: [20, 40, 20, 40, 20],
+};
+
+function triggerHaptic(effect: SoundEffect): void {
+  const pattern = HAPTIC_PATTERNS[effect];
+  if (pattern && navigator.vibrate) {
+    navigator.vibrate(pattern);
+  }
+}
+
 export function playSound(effect: SoundEffect): void {
   if (typeof window === "undefined") return;
   try {
     synthesize(effect);
+    triggerHaptic(effect);
   } catch {
-    // Audio API may not be available — fail silently
+    // Audio/Vibration API may not be available — fail silently
   }
 }

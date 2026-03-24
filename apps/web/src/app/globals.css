@@ -128,6 +128,19 @@ body {
   user-select: none;
 }
 
+/* Safe areas for notch devices */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Larger touch targets on mobile */
+@media (pointer: coarse) {
+  button, a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* ============ Game Feedback Animations ============ */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
