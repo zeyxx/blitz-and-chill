@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import CookieBanner from "@/components/layout/CookieBanner";
 import Footer from "@/components/layout/Footer";
 import ErrorReporterInit from "@/components/layout/ErrorReporterInit";
+import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
 import { ThemeProvider } from "@/lib/themes/provider";
 import "../globals.css";
 
@@ -41,6 +42,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
+    manifest: "/manifest.json",
   };
 }
 
@@ -65,6 +67,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <ErrorReporterInit />
+            <ServiceWorkerRegister />
             <Navbar />
             <main className="pt-14">{children}</main>
             <Footer />
