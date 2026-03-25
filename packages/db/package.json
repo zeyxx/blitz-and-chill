@@ -12,6 +12,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "db:seed-puzzles": "tsx scripts/seed-puzzles.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

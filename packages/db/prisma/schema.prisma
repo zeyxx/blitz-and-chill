@@ -20,9 +20,11 @@ model User {
 
   sessions   Session[]
   accounts   Account[]
-  rating     Rating?
-  whiteGames Game[]    @relation("WhitePlayer")
-  blackGames Game[]    @relation("BlackPlayer")
+  rating         Rating?
+  whiteGames     Game[]          @relation("WhitePlayer")
+  blackGames     Game[]          @relation("BlackPlayer")
+  puzzleRating   PuzzleRating?
+  puzzleAttempts PuzzleAttempt[]
 }
 
 model Session {
@@ -106,4 +108,54 @@ model Game {
   @@index([blackId, createdAt(sort: Desc)])
   @@index([createdAt])
   @@index([status])
+}
+
+// ============ Puzzles ============
+
+model Puzzle {
+  id              String          @id
+  fen             String
+  moves           String
+  rating          Int
+  ratingDeviation Int
+  popularity      Int
+  nbPlays         Int
+  themes          String
+  openingTags     String          @default("")
+  gameUrl         String          @default("")
+  attempts        PuzzleAttempt[]
+
+  @@index([rating])
+  @@index([popularity(sort: Desc)])
+}
+
+model PuzzleRating {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating        Float     @default(1500)
+  rd            Float     @default(350)
+  volatility    Float     @default(0.06)
+  puzzlesSolved Int       @default(0)
+  puzzlesFailed Int       @default(0)
+  currentStreak Int       @default(0)
+  bestStreak    Int       @default(0)
+  lastSolvedAt  DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@index([rating(sort: Desc)])
+}
+
+model PuzzleAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  puzzleId  String
+  puzzle    Puzzle   @relation(fields: [puzzleId], references: [id])
+  success   Boolean
+  timeMs    Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, puzzleId])
+  @@index([userId, createdAt(sort: Desc)])
 }
