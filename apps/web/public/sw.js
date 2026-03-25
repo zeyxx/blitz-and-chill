@@ -5,8 +5,9 @@
  */
 
 const CACHE_NAME = "blitzchill-v1";
+// Only pre-cache Stockfish (large, rarely changes).
+// Pages are cached at runtime via network-first strategy.
 const STATIC_ASSETS = [
-  "/",
   "/stockfish/stockfish.js",
   "/stockfish/stockfish.wasm",
 ];

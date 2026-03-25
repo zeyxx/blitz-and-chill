@@ -1,6 +1,6 @@
 "use client";
 
-import { Component } from "react";
+import { Component, createElement } from "react";
 import type { ReactNode, ErrorInfo } from "react";
 
 interface Props {
@@ -14,20 +14,21 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
+  resetKey: number;
 }
 
 /**
  * React error boundary.
  * Catches render errors in children and displays a fallback UI.
- * Prevents full-page crashes when a single component fails.
+ * "Try again" forces a full remount of children via key change.
  */
 export default class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, resetKey: 0 };
   }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): Partial<State> {
     return { hasError: true, error };
   }
 
@@ -35,6 +36,14 @@ export default class ErrorBoundary extends Component<Props, State> {
     console.error("[ErrorBoundary]", error, info.componentStack);
     this.props.onError?.(error, info);
   }
+
+  handleReset = () => {
+    this.setState((prev) => ({
+      hasError: false,
+      error: null,
+      resetKey: prev.resetKey + 1,
+    }));
+  };
 
   render() {
     if (this.state.hasError) {
@@ -48,7 +57,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               {this.state.error?.message ?? "An unexpected error occurred."}
             </p>
             <button
-              onClick={() => this.setState({ hasError: false, error: null })}
+              onClick={this.handleReset}
               className="px-4 py-2 bg-accent text-accent-foreground rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
             >
               Try again
@@ -58,6 +67,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       );
     }
 
-    return this.props.children;
+    // Key change forces React to unmount + remount all children
+    return createElement("div", { key: this.state.resetKey }, this.props.children);
   }
 }
