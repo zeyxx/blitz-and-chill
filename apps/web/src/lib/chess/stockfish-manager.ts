@@ -19,17 +19,19 @@ interface SkillConfig {
 }
 
 // 10 difficulty levels mapped to Stockfish UCI parameters
+// Reduced moveTime for snappier feel. Depth is the primary strength control.
+// Stockfish stops at whichever comes first (depth OR moveTime).
 const LEVEL_CONFIGS: Record<number, SkillConfig> = {
-  1:  { skillLevel: 0,  depth: 1,  moveTime: 100 },
-  2:  { skillLevel: 2,  depth: 2,  moveTime: 200 },
-  3:  { skillLevel: 4,  depth: 4,  moveTime: 300 },
-  4:  { skillLevel: 6,  depth: 6,  moveTime: 500 },
-  5:  { skillLevel: 8,  depth: 8,  moveTime: 800 },
-  6:  { skillLevel: 10, depth: 10, moveTime: 1000 },
-  7:  { skillLevel: 13, depth: 12, moveTime: 1500 },
-  8:  { skillLevel: 16, depth: 14, moveTime: 2000 },
-  9:  { skillLevel: 18, depth: 16, moveTime: 3000 },
-  10: { skillLevel: 20, depth: 20, moveTime: 5000 },
+  1:  { skillLevel: 0,  depth: 1,  moveTime: 50 },
+  2:  { skillLevel: 2,  depth: 2,  moveTime: 100 },
+  3:  { skillLevel: 4,  depth: 4,  moveTime: 150 },
+  4:  { skillLevel: 6,  depth: 6,  moveTime: 250 },
+  5:  { skillLevel: 8,  depth: 8,  moveTime: 400 },
+  6:  { skillLevel: 10, depth: 10, moveTime: 600 },
+  7:  { skillLevel: 13, depth: 12, moveTime: 800 },
+  8:  { skillLevel: 16, depth: 14, moveTime: 1200 },
+  9:  { skillLevel: 18, depth: 16, moveTime: 2000 },
+  10: { skillLevel: 20, depth: 20, moveTime: 3000 },
 };
 
 type QueuedCommand = {

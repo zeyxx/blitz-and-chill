@@ -32,7 +32,7 @@ export default function SoloPage() {
     handleNewGame,
     handleResign,
     doResign,
-    handleFlipColor,
+    handleFlipBoard,
     setConfirmingResign,
     setShowGameOver,
     setPendingPromotion,
@@ -112,7 +112,7 @@ export default function SoloPage() {
               {coaching.isEvaluating ? "..." : t("solo.hint")}
             </Button>
           )}
-          <Button variant="ghost" onClick={handleFlipColor} title={t("solo.switchSides")}>
+          <Button variant="ghost" onClick={handleFlipBoard} title={t("solo.switchSides")}>
             {t("solo.flip")}
           </Button>
           <Button variant="danger" onClick={handleResign} disabled={isGameOver}>

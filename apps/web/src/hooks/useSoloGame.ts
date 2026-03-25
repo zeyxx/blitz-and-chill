@@ -40,6 +40,7 @@ export function useSoloGame() {
   const setShowGameOver = useGameStore((s) => s.setShowGameOver);
   const setMode = useGameStore((s) => s.setMode);
   const setStockfishLevel = useGameStore((s) => s.setStockfishLevel);
+  const setBoardOrientation = useGameStore((s) => s.setBoardOrientation);
 
   // Preferences
   const autoQueen = usePreferencesStore((s) => s.autoQueen);
@@ -148,13 +149,10 @@ export function useSoloGame() {
     endGame(playerColor, "resignation");
   }, [endGame, playerColor]);
 
-  const handleFlipColor = useCallback(() => {
-    const newColor = playerColor === "w" ? "b" : "w";
-    setPlayerColor(newColor as "w" | "b");
-    clock.reset();
-    clockStartedRef.current = false;
-    newGame();
-  }, [playerColor, setPlayerColor, newGame, clock]);
+  const handleFlipBoard = useCallback(() => {
+    const currentOrientation = useGameStore.getState().boardOrientation;
+    setBoardOrientation(currentOrientation === "white" ? "black" : "white");
+  }, [setBoardOrientation]);
 
   return {
     // State
@@ -178,7 +176,7 @@ export function useSoloGame() {
     handleNewGame,
     handleResign,
     doResign,
-    handleFlipColor,
+    handleFlipBoard,
     setConfirmingResign,
     setShowGameOver,
     setPendingPromotion,
