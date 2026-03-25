@@ -7,6 +7,7 @@ import { themes, themeNames } from "@/lib/themes/registry";
 import type { ThemeName } from "@/lib/themes/registry";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import type { CoachingMode } from "@/stores/preferences-store";
+import { useOnboardingStore } from "@/stores/onboarding-store";
 import { Modal, Button, Toggle, Section } from "@/components/ui";
 
 function VolumeSlider({
@@ -43,6 +44,7 @@ export default function SettingsPage() {
   const t = useTranslations("settings");
   const { theme, setTheme } = useTheme();
   const prefs = usePreferencesStore();
+  const onboarding = useOnboardingStore();
   const [mounted, setMounted] = useState(false);
   const [showReset, setShowReset] = useState(false);
 
@@ -180,14 +182,26 @@ export default function SettingsPage() {
       </Section>
 
       {/* Footer */}
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-muted">{t("saved")}</p>
-        <button
-          onClick={() => setShowReset(true)}
-          className="text-xs text-muted hover:text-foreground transition-colors"
-        >
-          {t("resetAll")}
-        </button>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-muted">{t("saved")}</p>
+          <button
+            onClick={() => setShowReset(true)}
+            className="text-xs text-muted hover:text-foreground transition-colors"
+          >
+            {t("resetAll")}
+          </button>
+        </div>
+        {onboarding.welcomeSeen && (
+          <button
+            onClick={() => {
+              useOnboardingStore.setState({ welcomeSeen: false, moveTipSeen: false });
+            }}
+            className="text-xs text-muted hover:text-foreground transition-colors text-left"
+          >
+            {t("resetOnboarding")}
+          </button>
+        )}
       </div>
 
       {/* Reset confirmation */}

@@ -61,7 +61,9 @@ export default function SoloPage() {
             <ChessClock
               timeMs={topSide === "w" ? clock.whiteMs : clock.blackMs}
               isActive={clock.activeSide === topSide}
-              label={topSide === "w" ? t("solo.white") : t("solo.blackAi")}
+              label={topSide === playerColor
+                ? (topSide === "w" ? t("solo.white") : t("solo.black"))
+                : (topSide === "w" ? t("solo.whiteAi") : t("solo.blackAi"))}
               side="top"
             />
           </div>
@@ -80,7 +82,9 @@ export default function SoloPage() {
             <ChessClock
               timeMs={bottomSide === "w" ? clock.whiteMs : clock.blackMs}
               isActive={clock.activeSide === bottomSide}
-              label={bottomSide === "w" ? t("solo.white") : t("solo.blackAi")}
+              label={bottomSide === playerColor
+                ? (bottomSide === "w" ? t("solo.white") : t("solo.black"))
+                : (bottomSide === "w" ? t("solo.whiteAi") : t("solo.blackAi"))}
               side="bottom"
             />
           </div>

@@ -39,13 +39,16 @@ export function useCoaching() {
     if (mode !== "solo") return;
 
     const pool = getStockfishPool();
-    if (!pool.isReady) return;
+    if (!pool.isReady) return; // Don't update ref — retry on next render when pool is ready
 
     const currentCount = moves.length;
     const prevCount = prevMoveCountRef.current;
-    prevMoveCountRef.current = currentCount;
 
-    if (currentCount <= prevCount || currentCount === 0) return;
+    if (currentCount <= prevCount || currentCount === 0) {
+      prevMoveCountRef.current = currentCount;
+      return;
+    }
+    prevMoveCountRef.current = currentCount;
 
     // Only classify the player's moves (not the AI's)
     const lastMoveIndex = currentCount - 1;

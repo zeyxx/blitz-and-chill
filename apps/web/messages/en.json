@@ -95,6 +95,8 @@
     "start": "Start Game",
     "thinking": "AI is thinking...",
     "white": "White",
+    "black": "Black",
+    "whiteAi": "White (AI)",
     "blackAi": "Black (AI)",
     "flip": "Flip",
     "switchSides": "Switch sides",
@@ -287,7 +289,8 @@
     "resetConfirm": "This will reset all settings to their defaults.",
     "reset": "Reset",
     "cancel": "Cancel",
-    "saved": "Settings saved automatically"
+    "saved": "Settings saved automatically",
+    "resetOnboarding": "Show welcome tutorial again"
   },
   "onboarding": {
     "welcomeTitle": "Welcome to Blitz & Chill",

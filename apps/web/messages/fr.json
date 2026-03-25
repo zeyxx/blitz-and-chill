@@ -95,6 +95,8 @@
     "start": "Lancer la partie",
     "thinking": "L'IA reflechit...",
     "white": "Blancs",
+    "black": "Noirs",
+    "whiteAi": "Blancs (IA)",
     "blackAi": "Noirs (IA)",
     "flip": "Inverser",
     "switchSides": "Changer de camp",
@@ -287,7 +289,8 @@
     "resetConfirm": "Tous les parametres seront remis par defaut.",
     "reset": "Reinitialiser",
     "cancel": "Annuler",
-    "saved": "Parametres sauvegardes automatiquement"
+    "saved": "Parametres sauvegardes automatiquement",
+    "resetOnboarding": "Revoir le tutoriel de bienvenue"
   },
   "onboarding": {
     "welcomeTitle": "Bienvenue sur Blitz & Chill",
