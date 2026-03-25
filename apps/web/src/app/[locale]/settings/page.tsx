@@ -181,28 +181,29 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      {/* Footer */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-muted">{t("saved")}</p>
-          <button
-            onClick={() => setShowReset(true)}
-            className="text-xs text-muted hover:text-foreground transition-colors"
-          >
-            {t("resetAll")}
-          </button>
-        </div>
+      {/* Actions */}
+      <div className="bg-card rounded-lg border border-card-border px-4 divide-y divide-card-border">
         {onboarding.welcomeSeen && (
           <button
             onClick={() => {
               useOnboardingStore.setState({ welcomeSeen: false, moveTipSeen: false });
             }}
-            className="text-xs text-muted hover:text-foreground transition-colors text-left"
+            className="w-full flex items-center justify-between py-3 text-sm text-muted hover:text-foreground transition-colors"
           >
-            {t("resetOnboarding")}
+            <span>{t("resetOnboarding")}</span>
+            <span className="text-xs opacity-50">{"\u203A"}</span>
           </button>
         )}
+        <button
+          onClick={() => setShowReset(true)}
+          className="w-full flex items-center justify-between py-3 text-sm text-danger/70 hover:text-danger transition-colors"
+        >
+          <span>{t("resetAll")}</span>
+          <span className="text-xs opacity-50">{"\u203A"}</span>
+        </button>
       </div>
+
+      <p className="text-xs text-muted text-center mt-2">{t("saved")}</p>
 
       {/* Reset confirmation */}
       <Modal open={showReset} onClose={() => setShowReset(false)}>
