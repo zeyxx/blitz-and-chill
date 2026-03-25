@@ -231,9 +231,9 @@
     }
   },
   "cookie": {
-    "notice": "This site uses a session cookie for authentication.",
-    "learnMore": "Learn more",
-    "dismiss": "Got it"
+    "notice": "This site uses a single essential cookie for authentication. No tracking, no ads, no third-party cookies.",
+    "learnMore": "Privacy policy",
+    "dismiss": "OK"
   },
   "privacy": {
     "title": "Privacy Policy",
