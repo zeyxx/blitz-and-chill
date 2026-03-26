@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/hooks/useSession";
 import { authClient } from "@/lib/auth-client";
+import { usePreferencesStore } from "@/stores/preferences-store";
 
 interface ProfileData {
   user: { id: string; name: string; email: string; image: string | null };
@@ -21,6 +22,7 @@ export default function ProfilePage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const zenMode = usePreferencesStore((s) => s.zenMode);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -86,10 +88,10 @@ export default function ProfilePage() {
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-        <StatCard label={t("rating")} value={profile.rating?.rating ?? 1500} />
+        <StatCard label={t("rating")} value={zenMode ? "—" : (profile.rating?.rating ?? 1500)} />
         <StatCard label={t("gamesPlayed")} value={profile.stats.total} />
         <StatCard label={t("winRate")} value={`${winRate}%`} />
-        <StatCard label={t("rd")} value={profile.rating?.rd ?? 350} />
+        <StatCard label={t("rd")} value={zenMode ? "—" : (profile.rating?.rd ?? 350)} />
       </div>
 
       {/* W/L/D breakdown */}

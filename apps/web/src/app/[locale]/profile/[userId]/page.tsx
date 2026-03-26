@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import { usePreferencesStore } from "@/stores/preferences-store";
 
 interface PublicProfile {
   user: { id: string; name: string; image: string | null; createdAt: string };
@@ -18,6 +19,7 @@ export default function PublicProfilePage() {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const zenMode = usePreferencesStore((s) => s.zenMode);
 
   useEffect(() => {
     fetch(`/api/profile/${userId}`)
@@ -76,10 +78,10 @@ export default function PublicProfilePage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-        <StatCard label={t("rating")} value={profile.rating?.rating ?? 1500} />
+        <StatCard label={t("rating")} value={zenMode ? "—" : (profile.rating?.rating ?? 1500)} />
         <StatCard label={t("gamesPlayed")} value={profile.stats.total} />
         <StatCard label={t("winRate")} value={`${winRate}%`} />
-        <StatCard label={t("rd")} value={profile.rating?.rd ?? 350} />
+        <StatCard label={t("rd")} value={zenMode ? "—" : (profile.rating?.rd ?? 350)} />
       </div>
 
       <div className="bg-card border border-card-border rounded-xl p-4">

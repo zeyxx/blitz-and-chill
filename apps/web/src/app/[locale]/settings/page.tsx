@@ -146,6 +146,12 @@ export default function SettingsPage() {
           label={t("confirmResign")}
           description={t("confirmResignDescription")}
         />
+        <Toggle
+          checked={prefs.zenMode}
+          onChange={prefs.setZenMode}
+          label={t("zenMode")}
+          description={t("zenModeDescription")}
+        />
       </Section>
 
       {/* Coaching */}

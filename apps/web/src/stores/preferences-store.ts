@@ -18,6 +18,7 @@ export interface Preferences {
   // Gameplay
   confirmResign: boolean;
   coachingMode: CoachingMode;
+  zenMode: boolean;
 }
 
 interface PreferencesActions {
@@ -28,6 +29,7 @@ interface PreferencesActions {
   setAutoQueen: (auto: boolean) => void;
   setConfirmResign: (confirm: boolean) => void;
   setCoachingMode: (mode: CoachingMode) => void;
+  setZenMode: (zen: boolean) => void;
   reset: () => void;
 }
 
@@ -41,6 +43,7 @@ const DEFAULTS: Preferences = {
   autoQueen: false,
   confirmResign: true,
   coachingMode: "silent",
+  zenMode: false,
 };
 
 export const usePreferencesStore = create<PreferencesSlice>()(
@@ -55,6 +58,7 @@ export const usePreferencesStore = create<PreferencesSlice>()(
       setAutoQueen: (auto) => set({ autoQueen: auto }),
       setConfirmResign: (confirm) => set({ confirmResign: confirm }),
       setCoachingMode: (mode) => set({ coachingMode: mode }),
+      setZenMode: (zen) => set({ zenMode: zen }),
       reset: () => set(DEFAULTS),
     }),
     {

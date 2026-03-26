@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { usePreferencesStore } from "@/stores/preferences-store";
 
 interface LeaderboardEntry {
   rank: number;
@@ -18,6 +19,7 @@ export default function LeaderboardPage() {
   const t = useTranslations("leaderboard");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const zenMode = usePreferencesStore((s) => s.zenMode);
 
   useEffect(() => {
     fetch("/api/leaderboard")
@@ -79,7 +81,7 @@ export default function LeaderboardPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-right font-mono font-bold">
-                    {entry.rating}
+                    {zenMode ? "—" : entry.rating}
                   </td>
                   <td className="px-4 py-3 text-right text-muted">
                     {entry.gamesPlayed}

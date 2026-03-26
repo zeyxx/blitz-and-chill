@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { TIME_CONTROLS } from "@blitzchill/shared";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import type { TimeControl, PieceColor } from "@blitzchill/shared";
 
 export interface GameSetupConfig {
@@ -46,6 +47,7 @@ export default function GameSetup({
   const [selectedTC, setSelectedTC] = useState("blitz_5_3");
   const [difficulty, setDifficulty] = useState(3);
   const [playerColor, setPlayerColor] = useState<PieceColor | "random">("w");
+  const zenMode = usePreferencesStore((s) => s.zenMode);
 
   const getConfig = (): GameSetupConfig | null => {
     const tc = TIME_CONTROLS[selectedTC];
@@ -108,9 +110,11 @@ export default function GameSetup({
               <span className="text-muted">{t("level", { level: difficulty })}</span>
               <span className="text-foreground font-medium">
                 {t(`difficulty.${difficulty}`)}
-                <span className="text-muted font-normal ml-2 text-xs">
-                  {t("estimatedRating", { rating: ESTIMATED_RATINGS[difficulty] ?? 800 })}
-                </span>
+                {!zenMode && (
+                  <span className="text-muted font-normal ml-2 text-xs">
+                    {t("estimatedRating", { rating: ESTIMATED_RATINGS[difficulty] ?? 800 })}
+                  </span>
+                )}
               </span>
             </div>
             <input
