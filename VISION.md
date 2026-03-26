@@ -4,7 +4,7 @@
 >
 > Open-source, social-first, casual-friendly chess platform.
 >
-> Last updated: 2026-03-25
+> Last updated: 2026-03-26
 
 ---
 
@@ -46,6 +46,14 @@ The differentiator is **ambiance** — not competitive pressure, but the fun of 
 - GDPR (privacy page, data export, account deletion)
 - PWA offline solo play
 - Onboarding (welcome overlay + move tip)
+
+### Shipped (post-v1.0)
+- Multi-threaded Stockfish WASM (COOP/COEP cross-origin isolation)
+- Accuracy % per player (ACPL formula, displayed after analysis)
+- Zen Mode (hide all ratings across profile, leaderboard, game setup)
+- Matchmaking AI fallback (offer bot play after 30s wait)
+- GPL compliance (correct Stockfish attribution, COPYING file)
+- Puzzle foundation (schema + types + seed script — not yet active)
 
 ### Planned (v1.1+)
 - **Puzzles** — Lichess database, daily puzzle, training by theme, puzzle rating (Glicko-2)
