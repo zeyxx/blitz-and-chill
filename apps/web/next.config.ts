@@ -42,10 +42,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // COOP/COEP for Stockfish WASM multi-threading
-        source: "/stockfish/:path*",
+        // COOP/COEP for Stockfish WASM multi-threading (SharedArrayBuffer)
+        // Safe: OAuth uses redirect flow (not popup), so COOP same-origin is fine
+        source: "/:path*",
         headers: [
-          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },
