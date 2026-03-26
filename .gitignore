@@ -42,6 +42,9 @@ prisma/generated/
 CRYSTAL-*.md
 ENGINEERING-*.md
 SKILL-*.md
+ROADMAP.md
+DESIGN.md
+docs/superpowers/
 .claude/
 
 # Testing
