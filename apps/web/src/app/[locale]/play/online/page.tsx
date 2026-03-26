@@ -25,7 +25,7 @@ export default function OnlineLobbyPage() {
     [router]
   );
 
-  const { searchTimeMs, error, joinQueue, leaveQueue } =
+  const { searchTimeMs, error, showFallback, joinQueue, leaveQueue } =
     useMatchmaking(onMatchFound);
 
   // --- Find Match (matchmaking queue) ---
@@ -86,6 +86,22 @@ export default function OnlineLobbyPage() {
           </div>
 
           {error && <p className="text-sm text-red-500">{error}</p>}
+
+          {showFallback && (
+            <div className="bg-card border border-card-border rounded-xl p-4 space-y-2 max-w-xs">
+              <p className="text-sm text-muted">{t("noOpponent")}</p>
+              <button
+                onClick={() => {
+                  leaveQueue();
+                  setLobbyState("setup");
+                  router.push("/play/solo");
+                }}
+                className="w-full px-4 py-2 rounded-lg bg-accent text-accent-foreground text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                {t("playVsAI")}
+              </button>
+            </div>
+          )}
 
           <button
             onClick={handleCancelSearch}

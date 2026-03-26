@@ -11,11 +11,14 @@ export interface MatchFoundData {
   timeControl: TimeControl;
 }
 
+const AI_FALLBACK_TIMEOUT_MS = 30_000;
+
 interface UseMatchmakingReturn {
   isSearching: boolean;
   queuePosition: number | null;
   searchTimeMs: number;
   error: string | null;
+  showFallback: boolean;
   joinQueue: (timeControl: TimeControl, stake?: number) => void;
   leaveQueue: () => void;
 }
@@ -27,8 +30,10 @@ export function useMatchmaking(
   const [queuePosition, setQueuePosition] = useState<number | null>(null);
   const [searchTimeMs, setSearchTimeMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [showFallback, setShowFallback] = useState(false);
 
   const searchingRef = useRef(false);
+  const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(0);
   const onMatchFoundRef = useRef(onMatchFound);
@@ -40,6 +45,11 @@ export function useMatchmaking(
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (fallbackRef.current) {
+      clearTimeout(fallbackRef.current);
+      fallbackRef.current = null;
+    }
+    setShowFallback(false);
   }, []);
 
   const joinQueue = useCallback(
@@ -82,6 +92,13 @@ export function useMatchmaking(
         timerRef.current = setInterval(() => {
           setSearchTimeMs(Date.now() - startTimeRef.current);
         }, 1000);
+
+        // AI fallback after timeout
+        fallbackRef.current = setTimeout(() => {
+          if (searchingRef.current) {
+            setShowFallback(true);
+          }
+        }, AI_FALLBACK_TIMEOUT_MS);
       };
 
       if (socket.connected) {
@@ -159,6 +176,7 @@ export function useMatchmaking(
     queuePosition,
     searchTimeMs,
     error,
+    showFallback,
     joinQueue,
     leaveQueue,
   };
