@@ -1,7 +1,7 @@
 /**
  * High-level API for Stockfish WASM engine.
  * Runs in a Web Worker to avoid blocking the UI thread.
- * Uses single-threaded lite build (~7MB) to avoid COOP/COEP conflicts with OAuth.
+ * Uses multi-threaded lite build (~7MB) when crossOriginIsolated, single-thread fallback otherwise.
  *
  * All commands are queued — only one `go` command runs at a time.
  * This eliminates the need for multiple workers and fragile onmessage swaps.
@@ -76,6 +76,7 @@ export class StockfishManager {
 
           if (line === "uciok") {
             this.isReady = true;
+            this.configureThreads();
             resolve();
             return;
           }
@@ -93,6 +94,15 @@ export class StockfishManager {
         reject(err);
       }
     });
+  }
+
+  private configureThreads(): void {
+    if (typeof globalThis.crossOriginIsolated !== "undefined" && globalThis.crossOriginIsolated) {
+      const threads = Math.min(navigator.hardwareConcurrency ?? 1, 4);
+      if (threads > 1) {
+        this.send(`setoption name Threads value ${threads}`);
+      }
+    }
   }
 
   private send(command: string): void {

@@ -10,6 +10,7 @@ const INIT_TIMEOUT_MS = 10_000;
 /**
  * Manages a Stockfish Web Worker for post-game analysis.
  * Separate from StockfishManager (solo play) — uses MultiPV and streams info lines.
+ * Uses multi-threading when crossOriginIsolated is available.
  */
 export class AnalysisManager {
   private worker: Worker | null = null;
@@ -34,6 +35,7 @@ export class AnalysisManager {
           if (line === "uciok") {
             clearTimeout(timer);
             this.isReady = true;
+            this.configureThreads();
             resolve();
           }
         };
@@ -48,6 +50,15 @@ export class AnalysisManager {
         reject(err);
       }
     });
+  }
+
+  private configureThreads(): void {
+    if (typeof globalThis.crossOriginIsolated !== "undefined" && globalThis.crossOriginIsolated) {
+      const threads = Math.min(navigator.hardwareConcurrency ?? 1, 4);
+      if (threads > 1) {
+        this.send(`setoption name Threads value ${threads}`);
+      }
+    }
   }
 
   private send(command: string): void {
