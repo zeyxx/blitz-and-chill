@@ -260,6 +260,22 @@ export default function ReviewBoard({ moves, orientation = "white", analysisEnab
         </div>
       </div>
 
+      {/* Accuracy badges */}
+      {isAnalysisComplete && analysis.accuracy && (
+        <div className="flex justify-center gap-6">
+          <div className="flex items-center gap-2 bg-card rounded-lg border border-card-border px-4 py-2">
+            <div className="w-3 h-3 rounded-full bg-white border border-card-border" />
+            <span className="text-sm text-muted">{t("accuracy")}</span>
+            <span className="text-lg font-bold text-foreground">{analysis.accuracy.white}%</span>
+          </div>
+          <div className="flex items-center gap-2 bg-card rounded-lg border border-card-border px-4 py-2">
+            <div className="w-3 h-3 rounded-full bg-zinc-800 border border-card-border" />
+            <span className="text-sm text-muted">{t("accuracy")}</span>
+            <span className="text-lg font-bold text-foreground">{analysis.accuracy.black}%</span>
+          </div>
+        </div>
+      )}
+
       {/* Eval graph (below board) */}
       {isAnalysisComplete && showEvalGraph && analysis.positionEvals.length > 0 && (
         <EvalGraph

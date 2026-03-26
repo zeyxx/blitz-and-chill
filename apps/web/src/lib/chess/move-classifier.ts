@@ -4,6 +4,7 @@ import type {
   MoveAnalysis,
   PositionEval,
   MoveRecord,
+  GameAccuracy,
 } from "@blitzchill/shared";
 
 /** Large value representing forced mate for CP comparison */
@@ -79,6 +80,33 @@ export function moveToUCI(move: MoveRecord): string {
     ? move.san.slice(move.san.indexOf("=") + 1, move.san.indexOf("=") + 2).toLowerCase()
     : "";
   return `${move.from}${move.to}${promo}`;
+}
+
+/**
+ * Compute accuracy % from move analyses.
+ * Uses the standard formula: 103.1668 * exp(-0.04354 * ACPL) - 3.1668
+ * where ACPL = average centipawn loss for a player's moves.
+ * Returns per-player accuracy (0-100).
+ */
+export function computeAccuracy(analyses: MoveAnalysis[]): GameAccuracy {
+  const whiteMoves = analyses.filter((_, i) => analyses[i]!.moveIndex % 2 === 0);
+  const blackMoves = analyses.filter((_, i) => analyses[i]!.moveIndex % 2 !== 0);
+
+  const avgCPL = (moves: MoveAnalysis[]): number => {
+    if (moves.length === 0) return 0;
+    const total = moves.reduce((sum, m) => sum + m.cpLoss, 0);
+    return total / moves.length;
+  };
+
+  const acplToAccuracy = (acpl: number): number => {
+    const raw = 103.1668 * Math.exp(-0.04354 * acpl) - 3.1668;
+    return Math.round(Math.max(0, Math.min(100, raw)) * 10) / 10;
+  };
+
+  return {
+    white: acplToAccuracy(avgCPL(whiteMoves)),
+    black: acplToAccuracy(avgCPL(blackMoves)),
+  };
 }
 
 /**

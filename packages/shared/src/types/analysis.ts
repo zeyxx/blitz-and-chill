@@ -60,6 +60,14 @@ export interface MoveAnalysis {
   isTopEngine: boolean;
 }
 
+/** Accuracy percentages for a game */
+export interface GameAccuracy {
+  /** White's accuracy (0-100) */
+  white: number;
+  /** Black's accuracy (0-100) */
+  black: number;
+}
+
 /** Analysis depth presets */
 export type AnalysisPreset = "quick" | "precise" | "deep";
 

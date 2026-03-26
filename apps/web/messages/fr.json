@@ -119,7 +119,9 @@
     "cancel": "Annuler",
     "or": "ou",
     "scanQR": "Scannez pour rejoindre",
-    "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble"
+    "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble",
+    "noOpponent": "Aucun adversaire pour l'instant. Jouer contre l'IA ?",
+    "playVsAI": "Jouer contre l'IA"
   },
   "meta": {
     "title": "Blitz & Chill — Echecs Sociaux",
@@ -139,7 +141,8 @@
     "previous": "Coup precedent",
     "next": "Coup suivant",
     "last": "Aller a la fin",
-    "backToHome": "Retour"
+    "backToHome": "Retour",
+    "accuracy": "Précision"
   },
   "analysis": {
     "analyze": "Analyser",
@@ -277,6 +280,8 @@
     "autoQueenDescription": "Promouvoir automatiquement en dame sans demander",
     "confirmResign": "Confirmer l'abandon",
     "confirmResignDescription": "Demander confirmation avant d'abandonner une partie",
+    "zenMode": "Mode Zen",
+    "zenModeDescription": "Masquer tous les classements — jouez sans pression",
     "coaching": "Coaching (solo)",
     "coachingMode": "Mode coaching",
     "coachingDescription": "Recevoir du feedback sur vos coups contre l'IA",

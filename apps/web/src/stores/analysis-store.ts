@@ -8,6 +8,7 @@ import type {
   PositionEval,
   MoveAnalysis,
   AnalysisPreset,
+  GameAccuracy,
 } from "@blitzchill/shared";
 import { ANALYSIS_PRESETS } from "@blitzchill/shared";
 
@@ -23,6 +24,7 @@ interface AnalysisSlice {
   // Results
   positionEvals: PositionEval[];
   moveAnalyses: MoveAnalysis[];
+  accuracy: GameAccuracy | null;
 
   // UI toggles
   showEvalBar: boolean;
@@ -37,6 +39,7 @@ interface AnalysisSlice {
   addPositionEval: (eval_: PositionEval) => void;
   setPositionEvals: (evals: PositionEval[]) => void;
   setMoveAnalyses: (analyses: MoveAnalysis[]) => void;
+  setAccuracy: (accuracy: GameAccuracy) => void;
   toggleEvalBar: () => void;
   toggleEvalGraph: () => void;
   toggleEngineLines: () => void;
@@ -58,6 +61,7 @@ export const useAnalysisStore = create<AnalysisSlice>((set) => ({
   // Results
   positionEvals: [],
   moveAnalyses: [],
+  accuracy: null,
 
   // UI toggles
   showEvalBar: true,
@@ -74,6 +78,7 @@ export const useAnalysisStore = create<AnalysisSlice>((set) => ({
     set((state) => ({ positionEvals: [...state.positionEvals, eval_] })),
   setPositionEvals: (evals) => set({ positionEvals: evals }),
   setMoveAnalyses: (analyses) => set({ moveAnalyses: analyses }),
+  setAccuracy: (accuracy) => set({ accuracy }),
   toggleEvalBar: () => set((s) => ({ showEvalBar: !s.showEvalBar })),
   toggleEvalGraph: () => set((s) => ({ showEvalGraph: !s.showEvalGraph })),
   toggleEngineLines: () => set((s) => ({ showEngineLines: !s.showEngineLines })),
@@ -84,5 +89,6 @@ export const useAnalysisStore = create<AnalysisSlice>((set) => ({
       progress: INITIAL_PROGRESS,
       positionEvals: [],
       moveAnalyses: [],
+      accuracy: null,
     }),
 }));

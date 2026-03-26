@@ -3,7 +3,7 @@
 import { useRef, useCallback } from "react";
 import { useAnalysisStore } from "@/stores/analysis-store";
 import { AnalysisManager } from "@/lib/chess/analysis-manager";
-import { classifyAllMoves } from "@/lib/chess/move-classifier";
+import { classifyAllMoves, computeAccuracy } from "@/lib/chess/move-classifier";
 import type { MoveRecord, AnalysisPreset } from "@blitzchill/shared";
 
 /**
@@ -18,6 +18,7 @@ export function useAnalysis(fens: string[], moves: MoveRecord[]) {
   const progress = useAnalysisStore((s) => s.progress);
   const positionEvals = useAnalysisStore((s) => s.positionEvals);
   const moveAnalyses = useAnalysisStore((s) => s.moveAnalyses);
+  const accuracy = useAnalysisStore((s) => s.accuracy);
   const preset = useAnalysisStore((s) => s.preset);
 
   const setPreset = useAnalysisStore((s) => s.setPreset);
@@ -26,6 +27,7 @@ export function useAnalysis(fens: string[], moves: MoveRecord[]) {
   const addPositionEval = useAnalysisStore((s) => s.addPositionEval);
   const setPositionEvals = useAnalysisStore((s) => s.setPositionEvals);
   const setMoveAnalyses = useAnalysisStore((s) => s.setMoveAnalyses);
+  const setAccuracy = useAnalysisStore((s) => s.setAccuracy);
   const reset = useAnalysisStore((s) => s.reset);
 
   const startAnalysis = useCallback(async () => {
@@ -55,9 +57,10 @@ export function useAnalysis(fens: string[], moves: MoveRecord[]) {
 
       setPositionEvals(evals);
 
-      // Classify all moves
+      // Classify all moves and compute accuracy
       const analyses = classifyAllMoves(moves, evals);
       setMoveAnalyses(analyses);
+      setAccuracy(computeAccuracy(analyses));
 
       setStatus("complete");
     } catch (err) {
@@ -68,7 +71,7 @@ export function useAnalysis(fens: string[], moves: MoveRecord[]) {
       manager.destroy();
       managerRef.current = null;
     }
-  }, [fens, moves, config, reset, setStatus, setProgress, addPositionEval, setPositionEvals, setMoveAnalyses]);
+  }, [fens, moves, config, reset, setStatus, setProgress, addPositionEval, setPositionEvals, setMoveAnalyses, setAccuracy]);
 
   const cancelAnalysis = useCallback(() => {
     setStatus("cancelled");
@@ -90,6 +93,7 @@ export function useAnalysis(fens: string[], moves: MoveRecord[]) {
     progress,
     positionEvals,
     moveAnalyses,
+    accuracy,
     preset,
     config,
 

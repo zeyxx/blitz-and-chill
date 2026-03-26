@@ -119,7 +119,9 @@
     "cancel": "Cancel",
     "or": "or",
     "scanQR": "Scan to join",
-    "challengeDescription": "Send a link to a friend to play together"
+    "challengeDescription": "Send a link to a friend to play together",
+    "noOpponent": "No opponent found yet. Want to play against the AI instead?",
+    "playVsAI": "Play vs AI"
   },
   "meta": {
     "title": "Blitz & Chill — Social Chess",
@@ -139,7 +141,8 @@
     "previous": "Previous move",
     "next": "Next move",
     "last": "Go to end",
-    "backToHome": "Back to Home"
+    "backToHome": "Back to Home",
+    "accuracy": "Accuracy"
   },
   "analysis": {
     "analyze": "Analyze",
@@ -277,6 +280,8 @@
     "autoQueenDescription": "Skip the promotion dialog and always promote to queen",
     "confirmResign": "Confirm resignation",
     "confirmResignDescription": "Ask for confirmation before resigning a game",
+    "zenMode": "Zen Mode",
+    "zenModeDescription": "Hide all ratings — just play, no numbers",
     "coaching": "Coaching (solo)",
     "coachingMode": "Coaching mode",
     "coachingDescription": "Get feedback on your moves while playing against AI",
