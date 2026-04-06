@@ -53,7 +53,7 @@ export default function SoloPage() {
 
   return (
     <ErrorBoundary onError={(err, info) => reportError(err, { componentStack: info.componentStack ?? undefined, type: "react-boundary" })}>
-    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto">
+    <div className="min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto lg:overflow-hidden">
       {/* Board column with clocks */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2 relative">
         {timeControl && (
@@ -92,7 +92,7 @@ export default function SoloPage() {
       </div>
 
       {/* Sidebar */}
-      <div className="w-full lg:w-80 flex flex-col gap-3">
+      <div className="w-full lg:w-80 flex flex-col gap-3 lg:overflow-y-auto">
         <div className="bg-card rounded-xl p-4 border border-card-border">
           <GameInfo />
         </div>

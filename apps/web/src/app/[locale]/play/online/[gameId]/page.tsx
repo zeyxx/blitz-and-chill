@@ -15,6 +15,11 @@ import ReviewBoard from "@/components/chess/ReviewBoard";
 import { Modal, Button, ErrorBoundary } from "@/components/ui";
 import { reportError } from "@/lib/error-reporter";
 import { useOnlineGameLogic } from "@/hooks/useOnlineGameLogic";
+import { useGameStore } from "@/stores/game-store";
+
+const PIECE_SYMBOLS: Record<string, string> = {
+  p: "\u265F", n: "\u265E", b: "\u265D", r: "\u265C", q: "\u265B",
+};
 
 export default function OnlineGamePage() {
   const params = useParams<{ gameId: string }>();
@@ -22,6 +27,7 @@ export default function OnlineGamePage() {
   const t = useTranslations();
 
   const g = useOnlineGameLogic(gameId);
+  const captured = useGameStore((s) => s.captured);
 
   // Copy-to-clipboard
   const [copied, setCopied] = useState(false);
@@ -127,7 +133,7 @@ export default function OnlineGamePage() {
   // --- Active game ---
   return (
     <ErrorBoundary onError={(err, info) => reportError(err, { componentStack: info.componentStack ?? undefined, type: "react-boundary" })}>
-    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto overflow-x-hidden">
+    <div className="min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto overflow-x-hidden lg:overflow-hidden">
       {/* Board column */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2">
         <div className="w-full max-w-[min(100vw,80vh)]">
@@ -150,7 +156,7 @@ export default function OnlineGamePage() {
       </div>
 
       {/* Sidebar */}
-      <div className="w-full lg:w-80 flex flex-col gap-3">
+      <div className="w-full lg:w-80 flex flex-col gap-3 lg:overflow-y-auto">
         {/* Status */}
         <div className="bg-card rounded-xl p-4 border border-card-border">
           <div className="text-center space-y-2">
@@ -200,6 +206,20 @@ export default function OnlineGamePage() {
             )}
           </div>
         </div>
+
+        {/* Captured pieces */}
+        {(captured.w.length > 0 || captured.b.length > 0) && (
+          <div className="bg-card rounded-xl px-4 py-2 border border-card-border">
+            <div className="flex justify-between text-base">
+              <div className="flex flex-wrap gap-0.5 opacity-70" title={t("game.capturedByWhite")}>
+                {captured.w.map((p, i) => <span key={i}>{PIECE_SYMBOLS[p] ?? p}</span>)}
+              </div>
+              <div className="flex flex-wrap gap-0.5 opacity-70" title={t("game.capturedByBlack")}>
+                {captured.b.map((p, i) => <span key={i}>{PIECE_SYMBOLS[p] ?? p}</span>)}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Moves */}
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
