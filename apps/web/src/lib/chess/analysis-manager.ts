@@ -83,6 +83,11 @@ export class AnalysisManager {
       }, POSITION_TIMEOUT_MS);
 
       this.worker!.onmessage = (e: MessageEvent<string>) => {
+        if (this.cancelled) {
+          clearTimeout(timer);
+          return;
+        }
+
         const raw = typeof e.data === "string" ? e.data : String(e.data);
 
         const pvLine = parseInfoLine(raw);
