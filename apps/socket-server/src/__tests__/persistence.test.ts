@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mockUpsert = vi.fn();
 const mockRatingUpsert = vi.fn();
+const mockFindUnique = vi.fn();
 
 vi.mock("@blitzchill/db", () => ({
   prisma: {
@@ -9,8 +10,16 @@ vi.mock("@blitzchill/db", () => ({
       upsert: (...args: unknown[]) => mockUpsert(...args),
     },
     rating: {
+      findUnique: (...args: unknown[]) => mockFindUnique(...args),
       upsert: (...args: unknown[]) => mockRatingUpsert(...args),
     },
+    $transaction: (callback: (tx: unknown) => Promise<unknown>) =>
+      callback({
+        rating: {
+          findUnique: (...args: unknown[]) => mockFindUnique(...args),
+          upsert: (...args: unknown[]) => mockRatingUpsert(...args),
+        },
+      }),
   },
 }));
 
@@ -135,6 +144,8 @@ describe("archiveGame", () => {
 describe("updateRatings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Default: no existing rating row — code falls back to PlayerInfo values
+    mockFindUnique.mockResolvedValue(null);
   });
 
   it("updates ratings for both authenticated players", async () => {

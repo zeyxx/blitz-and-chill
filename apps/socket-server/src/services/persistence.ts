@@ -79,71 +79,78 @@ export async function updateRatings(room: GameRoom): Promise<void> {
     const whiteScore = state.result === "white_win" ? 1.0 : state.result === "draw" ? 0.5 : 0.0;
     const blackScore = 1.0 - whiteScore;
 
-    // Use ratings already loaded at game start (carried in PlayerInfo)
-    const wRating = w.info.rating;
-    const wRd = w.info.ratingDeviation;
-    const wVol = w.info.volatility;
-    const bRating = b.info.rating;
-    const bRd = b.info.ratingDeviation;
-    const bVol = b.info.volatility;
+    await prisma.$transaction(async (tx) => {
+      // Fetch current ratings from DB — prevents stale-read overwrite if a concurrent
+      // game completes for the same user before this one finishes persisting.
+      const [wRow, bRow] = await Promise.all([
+        whiteIsAuth ? tx.rating.findUnique({ where: { userId: w.info.id } }) : Promise.resolve(null),
+        blackIsAuth ? tx.rating.findUnique({ where: { userId: b.info.id } }) : Promise.resolve(null),
+      ]);
 
-    // Calculate new ratings
-    const whiteNew = calculateGlicko2(
-      { rating: wRating, rd: wRd, volatility: wVol },
-      [{ opponentRating: bRating, opponentRd: bRd, score: whiteScore }]
-    );
+      const wRating = wRow?.rating ?? w.info.rating;
+      const wRd = wRow?.rd ?? w.info.ratingDeviation;
+      const wVol = wRow?.volatility ?? w.info.volatility;
+      const bRating = bRow?.rating ?? b.info.rating;
+      const bRd = bRow?.rd ?? b.info.ratingDeviation;
+      const bVol = bRow?.volatility ?? b.info.volatility;
 
-    const blackNew = calculateGlicko2(
-      { rating: bRating, rd: bRd, volatility: bVol },
-      [{ opponentRating: wRating, opponentRd: wRd, score: blackScore }]
-    );
-
-    // Upsert ratings
-    const updates = [];
-
-    if (whiteIsAuth) {
-      updates.push(
-        prisma.rating.upsert({
-          where: { userId: w.info.id },
-          create: {
-            userId: w.info.id,
-            rating: whiteNew.rating,
-            rd: whiteNew.rd,
-            volatility: whiteNew.volatility,
-            gamesPlayed: 1,
-          },
-          update: {
-            rating: whiteNew.rating,
-            rd: whiteNew.rd,
-            volatility: whiteNew.volatility,
-            gamesPlayed: { increment: 1 },
-          },
-        })
+      const whiteNew = calculateGlicko2(
+        { rating: wRating, rd: wRd, volatility: wVol },
+        [{ opponentRating: bRating, opponentRd: bRd, score: whiteScore }]
       );
-    }
 
-    if (blackIsAuth) {
-      updates.push(
-        prisma.rating.upsert({
-          where: { userId: b.info.id },
-          create: {
-            userId: b.info.id,
-            rating: blackNew.rating,
-            rd: blackNew.rd,
-            volatility: blackNew.volatility,
-            gamesPlayed: 1,
-          },
-          update: {
-            rating: blackNew.rating,
-            rd: blackNew.rd,
-            volatility: blackNew.volatility,
-            gamesPlayed: { increment: 1 },
-          },
-        })
+      const blackNew = calculateGlicko2(
+        { rating: bRating, rd: bRd, volatility: bVol },
+        [{ opponentRating: wRating, opponentRd: wRd, score: blackScore }]
       );
-    }
 
-    await Promise.all(updates);
+      const updates = [];
+
+      if (whiteIsAuth) {
+        updates.push(
+          tx.rating.upsert({
+            where: { userId: w.info.id },
+            create: {
+              userId: w.info.id,
+              rating: whiteNew.rating,
+              rd: whiteNew.rd,
+              volatility: whiteNew.volatility,
+              gamesPlayed: 1,
+            },
+            update: {
+              rating: whiteNew.rating,
+              rd: whiteNew.rd,
+              volatility: whiteNew.volatility,
+              gamesPlayed: { increment: 1 },
+            },
+          })
+        );
+      }
+
+      if (blackIsAuth) {
+        updates.push(
+          tx.rating.upsert({
+            where: { userId: b.info.id },
+            create: {
+              userId: b.info.id,
+              rating: blackNew.rating,
+              rd: blackNew.rd,
+              volatility: blackNew.volatility,
+              gamesPlayed: 1,
+            },
+            update: {
+              rating: blackNew.rating,
+              rd: blackNew.rd,
+              volatility: blackNew.volatility,
+              gamesPlayed: { increment: 1 },
+            },
+          })
+        );
+      }
+
+      await Promise.all(updates);
+    });
+
     log.info("persistence", `updated ratings for game ${room.id}`);
   } catch (err) {
     log.error("persistence", "failed to update ratings", err);
