@@ -42,36 +42,9 @@ describe("wireRoomEvents", () => {
     wireRoomEvents(mockIo as any, room);
   });
 
-  it("wires onMove callback", () => {
-    expect(room.onMove).toBeDefined();
-  });
-
-  it("wires onGameOver callback", () => {
-    expect(room.onGameOver).toBeDefined();
-  });
-
-  it("wires onDrawOffered callback", () => {
-    expect(room.onDrawOffered).toBeDefined();
-  });
-
-  it("wires onDrawDeclined callback", () => {
-    expect(room.onDrawDeclined).toBeDefined();
-  });
-
-  it("wires onClockSync callback", () => {
-    expect(room.onClockSync).toBeDefined();
-  });
-
-  it("wires onDisconnect callback", () => {
-    expect(room.onDisconnect).toBeDefined();
-  });
-
-  it("wires onReconnect callback", () => {
-    expect(room.onReconnect).toBeDefined();
-  });
-
-  it("wires onSpectators callback", () => {
-    expect(room.onSpectators).toBeDefined();
+  it("onDrawDeclined emits game:draw:declined", () => {
+    room.onDrawDeclined!();
+    expect(mockIo.emitted.find((e) => e.event === "game:draw:declined")).toBeDefined();
   });
 
   it("onMove emits game:moved to room", () => {
