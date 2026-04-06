@@ -18,6 +18,9 @@ export default function OnlineLobbyPage() {
   const onMatchFound = useCallback(
     (data: MatchFoundData) => {
       setLobbyState("matched");
+      // Store assigned color so the game page can set playerColor immediately,
+      // bypassing the socket.id comparison which fails for authenticated users.
+      sessionStorage.setItem(`chessmate:color:${data.gameId}`, data.yourColor);
       setTimeout(() => {
         router.push(`/play/online/${data.gameId}`);
       }, 500);

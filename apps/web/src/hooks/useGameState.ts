@@ -68,6 +68,15 @@ export function useGameState(gameId: string | null): GameStateResult {
     activeRef.current = true;
     joinedRef.current = false;
 
+    // Matchmaking pre-sets the color to avoid socket.id vs userId mismatch
+    // for authenticated users (where state.white.id is userId, not socketId).
+    const storedColor = sessionStorage.getItem(`chessmate:color:${gameId}`) as PieceColor | null;
+    if (storedColor) {
+      setPlayerColor(storedColor);
+      playerColorRef.current = storedColor;
+      sessionStorage.removeItem(`chessmate:color:${gameId}`);
+    }
+
     const socket = getSocket();
 
     // --- Connection handlers ---
@@ -238,12 +247,15 @@ export function useGameState(gameId: string | null): GameStateResult {
         if (state) {
           setGame(state);
           setIsCheck(deriveIsCheck(state.fen));
-          if (state.white?.id === socket.id) {
-            setPlayerColor("w");
-            playerColorRef.current = "w";
-          } else if (state.black?.id === socket.id) {
-            setPlayerColor("b");
-            playerColorRef.current = "b";
+          // Only derive color if not already set (e.g., from matchmaking:found)
+          if (!playerColorRef.current) {
+            if (state.white?.id === socket.id) {
+              setPlayerColor("w");
+              playerColorRef.current = "w";
+            } else if (state.black?.id === socket.id) {
+              setPlayerColor("b");
+              playerColorRef.current = "b";
+            }
           }
         } else {
           setError("Game not found");
