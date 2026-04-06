@@ -135,12 +135,15 @@ export class StockfishManager {
       const cmd = this.current;
       this.current = null;
 
-      if (!bestMove) {
-        cmd.reject(new Error("No bestmove in response"));
-      } else if (cmd.type === "bestmove") {
-        cmd.resolve(bestMove);
-      } else {
-        cmd.resolve({ bestMove, score: this.lastScore });
+      // cmd may be null if stop() was called after the search already completed
+      if (cmd) {
+        if (!bestMove) {
+          cmd.reject(new Error("No bestmove in response"));
+        } else if (cmd.type === "bestmove") {
+          cmd.resolve(bestMove);
+        } else {
+          cmd.resolve({ bestMove, score: this.lastScore });
+        }
       }
 
       // Process next in queue
