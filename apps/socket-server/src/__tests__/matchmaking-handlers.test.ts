@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import type { TimeControl } from "@blitzchill/shared";
+import type { TimeControl, PlayerInfo } from "@blitzchill/shared";
 import { registerMatchmakingHandlers } from "../handlers/matchmaking-handlers.js";
 import { GameManager } from "../game/GameManager.js";
 import { MatchmakingQueue } from "../matchmaking/MatchmakingQueue.js";
@@ -80,14 +80,32 @@ describe("registerMatchmakingHandlers", () => {
     expect(queue.isInQueue("socket-1")).toBe(false);
   });
 
-  it("emits matchmaking:cancelled when already in a game", async () => {
-    // Create a game and associate the socket
+  it("emits matchmaking:cancelled when in an active game", async () => {
+    const p1: PlayerInfo = { id: "p1", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
+    const p2: PlayerInfo = { id: "p2", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
     const room = manager.createGame({ mode: "online", timeControl: BLITZ_TC, stake: 0 });
+    room.addPlayer("socket-1", p1);
+    room.addPlayer("other-socket", p2); // starts the game (status: active)
     manager.associateSocket("socket-1", room.id);
 
     await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
 
     expect(socket.emit).toHaveBeenCalledWith("matchmaking:cancelled", { reason: "already_in_game" });
+  });
+
+  it("allows queue and dissociates when game is completed (stale association)", async () => {
+    const p1: PlayerInfo = { id: "p1", username: "P1", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
+    const p2: PlayerInfo = { id: "p2", username: "P2", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false };
+    const room = manager.createGame({ mode: "online", timeControl: BLITZ_TC, stake: 0 });
+    room.addPlayer("socket-1", p1);
+    room.addPlayer("other-socket", p2); // starts game
+    manager.associateSocket("socket-1", room.id);
+    room.resign("socket-1"); // ends game → status: completed
+
+    await socket.trigger("matchmaking:join", { timeControl: BLITZ_TC });
+
+    expect(socket.emit).not.toHaveBeenCalledWith("matchmaking:cancelled", { reason: "already_in_game" });
+    expect(queue.isInQueue("socket-1")).toBe(true);
   });
 
   it("rate limits matchmaking:join", async () => {

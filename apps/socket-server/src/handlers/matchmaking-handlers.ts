@@ -36,10 +36,15 @@ export function registerMatchmakingHandlers(
         return;
       }
 
-      // Cannot join queue while in a game
-      if (manager.getGameForSocket(socket.id)) {
-        socket.emit("matchmaking:cancelled", { reason: "already_in_game" });
-        return;
+      // Cannot join queue while in an active game
+      const existingGame = manager.getGameForSocket(socket.id);
+      if (existingGame) {
+        if (existingGame.status === "active" || existingGame.status === "waiting") {
+          socket.emit("matchmaking:cancelled", { reason: "already_in_game" });
+          return;
+        }
+        // Game ended but socket association wasn't cleaned up yet — dissociate proactively
+        manager.dissociateSocket(socket.id);
       }
 
       const player = socket.data.userId
