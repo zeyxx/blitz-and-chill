@@ -120,6 +120,7 @@ io.on("connection", (socket) => {
     const cur = connectionsByIp.get(ip) ?? 1;
     if (cur <= 1) connectionsByIp.delete(ip);
     else connectionsByIp.set(ip, cur - 1);
+    rateLimiter.removeSocket(socket.id);
   });
 
   log.debug("connect", socket.id);
