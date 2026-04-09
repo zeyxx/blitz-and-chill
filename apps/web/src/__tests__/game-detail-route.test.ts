@@ -16,14 +16,17 @@ vi.mock("@/lib/rate-limit", () => ({
 
 import { GET } from "../app/api/games/[gameId]/route";
 
-function makeRequest() {
-  return new Request("http://localhost:3000/api/games/g1", {
+// Valid 8-char base64url game ID (matches GAME_ID_RE in route)
+const VALID_GAME_ID = "AbCd1234";
+
+function makeRequest(gameId = VALID_GAME_ID) {
+  return new Request(`http://localhost:3000/api/games/${gameId}`, {
     headers: { "x-forwarded-for": "127.0.0.1" },
   }) as any;
 }
 
 const fakeGame = {
-  id: "g1",
+  id: VALID_GAME_ID,
   result: "1-0",
   endReason: "checkmate",
   whiteName: "Alice",
@@ -43,11 +46,11 @@ describe("GET /api/games/[gameId]", () => {
   it("returns game data when found", async () => {
     mockFindUnique.mockResolvedValue(fakeGame);
 
-    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: "g1" }) });
+    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(200);
 
     const body = await res.json();
-    expect(body.id).toBe("g1");
+    expect(body.id).toBe(VALID_GAME_ID);
     expect(body.result).toBe("1-0");
     expect(body.moves).toHaveLength(1);
   });
@@ -55,14 +58,20 @@ describe("GET /api/games/[gameId]", () => {
   it("returns 404 when game not found", async () => {
     mockFindUnique.mockResolvedValue(null);
 
-    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: "nonexistent" }) });
+    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(404);
+  });
+
+  it("returns 404 for invalid game ID format", async () => {
+    const res = await GET(makeRequest("bad"), { params: Promise.resolve({ gameId: "bad" }) });
+    expect(res.status).toBe(404);
+    expect(mockFindUnique).not.toHaveBeenCalled();
   });
 
   it("returns 500 on database error", async () => {
     mockFindUnique.mockRejectedValue(new Error("DB down"));
 
-    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: "g1" }) });
+    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(500);
   });
 });
