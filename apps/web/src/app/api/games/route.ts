@@ -21,14 +21,17 @@ export async function GET(request: NextRequest) {
     const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1", 10));
     const pageSize = 20;
 
+    const userGamesWhere = {
+      OR: [
+        { whiteId: session.user.id },
+        { blackId: session.user.id },
+      ],
+      deletedAt: null,
+    };
+
     const [games, total] = await Promise.all([
       prisma.game.findMany({
-        where: {
-          OR: [
-            { whiteId: session.user.id },
-            { blackId: session.user.id },
-          ],
-        },
+        where: userGamesWhere,
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -46,14 +49,7 @@ export async function GET(request: NextRequest) {
           createdAt: true,
         },
       }),
-      prisma.game.count({
-        where: {
-          OR: [
-            { whiteId: session.user.id },
-            { blackId: session.user.id },
-          ],
-        },
-      }),
+      prisma.game.count({ where: userGamesWhere }),
     ]);
 
     return NextResponse.json({

@@ -9,6 +9,7 @@ export async function computeStats(userId: string) {
           { whiteId: userId, result: "1-0" },
           { blackId: userId, result: "0-1" },
         ],
+        deletedAt: null,
       },
     }),
     prisma.game.count({
@@ -17,12 +18,14 @@ export async function computeStats(userId: string) {
           { whiteId: userId, result: "0-1" },
           { blackId: userId, result: "1-0" },
         ],
+        deletedAt: null,
       },
     }),
     prisma.game.count({
       where: {
         OR: [{ whiteId: userId }, { blackId: userId }],
         result: "1/2-1/2",
+        deletedAt: null,
       },
     }),
   ]);

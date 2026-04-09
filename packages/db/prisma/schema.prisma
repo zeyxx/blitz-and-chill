@@ -103,11 +103,13 @@ model Game {
   whiteRating Float?     // Rating at time of game
   blackRating Float?
   createdAt   DateTime   @default(now())
+  deletedAt   DateTime?  // Soft delete — RGPD retention policy (7-year TTL)
 
   @@index([whiteId, createdAt(sort: Desc)])
   @@index([blackId, createdAt(sort: Desc)])
   @@index([createdAt])
   @@index([status])
+  @@index([deletedAt])
 }
 
 // ============ Puzzles ============

@@ -19,15 +19,21 @@ export async function GET(request: NextRequest) {
 
     const userId = session.user.id;
 
-    const [user, rating, games] = await Promise.all([
+    const [user, rating, games, puzzleRating, puzzleAttempts] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         select: { id: true, name: true, email: true, image: true, createdAt: true, updatedAt: true, emailVerified: true },
       }),
       prisma.rating.findUnique({ where: { userId } }),
       prisma.game.findMany({
-        where: { OR: [{ whiteId: userId }, { blackId: userId }] },
+        where: { OR: [{ whiteId: userId }, { blackId: userId }], deletedAt: null },
         orderBy: { createdAt: "desc" },
+      }),
+      prisma.puzzleRating.findUnique({ where: { userId } }),
+      prisma.puzzleAttempt.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        select: { puzzleId: true, success: true, timeMs: true, createdAt: true },
       }),
     ]);
 
@@ -40,6 +46,14 @@ export async function GET(request: NextRequest) {
         volatility: rating.volatility,
         gamesPlayed: rating.gamesPlayed,
       } : null,
+      puzzleRating: puzzleRating ? {
+        rating: Math.round(puzzleRating.rating),
+        rd: Math.round(puzzleRating.rd),
+        puzzlesSolved: puzzleRating.puzzlesSolved,
+        puzzlesFailed: puzzleRating.puzzlesFailed,
+        bestStreak: puzzleRating.bestStreak,
+      } : null,
+      puzzleAttempts,
       games: games.map((g: (typeof games)[number]) => ({
         id: g.id,
         result: g.result,

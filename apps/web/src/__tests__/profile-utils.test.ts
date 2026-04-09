@@ -52,6 +52,7 @@ describe("computeStats", () => {
           { whiteId: "u1", result: "1-0" },
           { blackId: "u1", result: "0-1" },
         ],
+        deletedAt: null,
       },
     });
 
@@ -62,6 +63,7 @@ describe("computeStats", () => {
           { whiteId: "u1", result: "0-1" },
           { blackId: "u1", result: "1-0" },
         ],
+        deletedAt: null,
       },
     });
 
@@ -70,6 +72,7 @@ describe("computeStats", () => {
       where: {
         OR: [{ whiteId: "u1" }, { blackId: "u1" }],
         result: "1/2-1/2",
+        deletedAt: null,
       },
     });
   });

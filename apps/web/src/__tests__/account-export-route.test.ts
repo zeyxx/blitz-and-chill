@@ -25,6 +25,14 @@ vi.mock("@blitzchill/db", () => ({
         },
       ]),
     },
+    puzzleRating: {
+      findUnique: () => Promise.resolve({ rating: 1600, rd: 150, puzzlesSolved: 42, puzzlesFailed: 8, bestStreak: 10 }),
+    },
+    puzzleAttempt: {
+      findMany: () => Promise.resolve([
+        { puzzleId: "p1", success: true, timeMs: 5000, createdAt: new Date() },
+      ]),
+    },
   },
 }));
 
@@ -55,6 +63,8 @@ describe("GET /api/account/export", () => {
     expect(body.user.name).toBe("Test");
     expect(body.rating.rating).toBe(1500);
     expect(body.games).toHaveLength(1);
+    expect(body.puzzleRating.rating).toBe(1600);
+    expect(body.puzzleAttempts).toHaveLength(1);
     expect(body.exportedAt).toBeDefined();
   });
 });
