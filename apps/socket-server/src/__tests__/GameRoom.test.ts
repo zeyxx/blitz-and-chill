@@ -394,16 +394,27 @@ describe("GameRoom", () => {
   });
 
   describe("clock deduction accuracy", () => {
-    it("first move does not deduct time from white", () => {
+    it("deducts time from white on the first move", () => {
       room.addPlayer("socket-w", makePlayer("white"));
       room.addPlayer("socket-b", makePlayer("black"));
 
       vi.advanceTimersByTime(2000); // 2 seconds pass
       room.makeMove("socket-w", { from: "e2", to: "e4" });
 
-      // White should still have ~300s because first move doesn't deduct
+      // White should lose ~2s and gain 3s increment => ~301s.
       const clock = room.getClockState();
-      expect(clock.whiteMs).toBeGreaterThanOrEqual(299_000);
+      expect(clock.whiteMs).toBeGreaterThanOrEqual(300_000);
+      expect(clock.whiteMs).toBeLessThanOrEqual(302_000);
+    });
+
+    it("records time spent for the first move", () => {
+      room.addPlayer("socket-w", makePlayer("white"));
+      room.addPlayer("socket-b", makePlayer("black"));
+
+      vi.advanceTimersByTime(2000);
+      room.makeMove("socket-w", { from: "e2", to: "e4" });
+
+      expect(room.getState().moves[0]!.timeSpentMs).toBe(2000);
     });
 
     it("deducts time from player after first move", () => {

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockUpsert = vi.fn();
 const mockRatingUpsert = vi.fn();
 const mockFindUnique = vi.fn();
+const mockTransaction = vi.fn();
 
 vi.mock("@blitzchill/db", () => ({
   prisma: {
@@ -13,13 +14,7 @@ vi.mock("@blitzchill/db", () => ({
       findUnique: (...args: unknown[]) => mockFindUnique(...args),
       upsert: (...args: unknown[]) => mockRatingUpsert(...args),
     },
-    $transaction: (callback: (tx: unknown) => Promise<unknown>) =>
-      callback({
-        rating: {
-          findUnique: (...args: unknown[]) => mockFindUnique(...args),
-          upsert: (...args: unknown[]) => mockRatingUpsert(...args),
-        },
-      }),
+    $transaction: (...args: unknown[]) => mockTransaction(...args),
   },
 }));
 
@@ -146,6 +141,14 @@ describe("updateRatings", () => {
     vi.clearAllMocks();
     // Default: no existing rating row — code falls back to PlayerInfo values
     mockFindUnique.mockResolvedValue(null);
+    mockTransaction.mockImplementation((callback: (tx: unknown) => Promise<unknown>) =>
+      callback({
+        rating: {
+          findUnique: (...args: unknown[]) => mockFindUnique(...args),
+          upsert: (...args: unknown[]) => mockRatingUpsert(...args),
+        },
+      })
+    );
   });
 
   it("updates ratings for both authenticated players", async () => {
@@ -247,11 +250,48 @@ describe("updateRatings", () => {
   });
 
   it("logs error on database failure", async () => {
-    mockRatingUpsert.mockRejectedValue(new Error("DB connection lost"));
+    mockTransaction.mockRejectedValue(new Error("DB connection lost"));
     const room = createRoomWithPlayers({ result: "white_win" });
 
     await updateRatings(room);
 
     expect(log.error).toHaveBeenCalledWith("persistence", "failed to update ratings", expect.any(Error));
+  });
+
+  it("uses Serializable isolation for rating updates", async () => {
+    mockRatingUpsert.mockResolvedValue({});
+    const room = createRoomWithPlayers({ result: "white_win" });
+
+    await updateRatings(room);
+
+    expect(mockTransaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ isolationLevel: "Serializable" })
+    );
+  });
+
+  it("retries serialization conflicts before succeeding", async () => {
+    const conflict = Object.assign(new Error("serialization conflict"), { code: "P2034" });
+    mockTransaction
+      .mockRejectedValueOnce(conflict)
+      .mockImplementationOnce((callback: (tx: unknown) => Promise<unknown>) =>
+        callback({
+          rating: {
+            findUnique: (...args: unknown[]) => mockFindUnique(...args),
+            upsert: (...args: unknown[]) => mockRatingUpsert(...args),
+          },
+        })
+      );
+
+    const room = createRoomWithPlayers({ result: "white_win" });
+    await updateRatings(room);
+
+    expect(mockTransaction).toHaveBeenCalledTimes(2);
+    expect(log.warn).toHaveBeenCalledWith(
+      "persistence",
+      expect.stringContaining("serialization conflict updating ratings"),
+      conflict
+    );
+    expect(log.info).toHaveBeenCalledWith("persistence", expect.stringContaining("updated ratings"));
   });
 });

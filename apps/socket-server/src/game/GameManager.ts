@@ -82,7 +82,7 @@ export class GameManager {
       const state = room.getState();
       const lastActivity = state.moves.length > 0
         ? state.moves[state.moves.length - 1]!.timestamp
-        : 0;
+        : room.createdAt;
 
       // Remove finished games after TTL
       if (isFinished && now - lastActivity > STALE_GAME_TTL_MS) {

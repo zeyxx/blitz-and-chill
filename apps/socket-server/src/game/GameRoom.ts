@@ -168,29 +168,25 @@ export class GameRoom {
 
     // Update clock
     const now = Date.now();
-    if (this.moves.length > 0) {
-      // Deduct time from the player who just moved
-      const elapsed = now - this.lastTickAt;
-      if (turn === "w") {
-        this.whiteMs -= elapsed;
-      } else {
-        this.blackMs -= elapsed;
-      }
+    // Deduct time from the player who just moved, including White's first move.
+    const elapsed = now - this.lastTickAt;
+    if (turn === "w") {
+      this.whiteMs -= elapsed;
+    } else {
+      this.blackMs -= elapsed;
+    }
 
-      // Apply increment
-      const incMs = this.config.timeControl.increment * 1000;
-      if (turn === "w") {
-        this.whiteMs += incMs;
-      } else {
-        this.blackMs += incMs;
-      }
+    // Apply increment
+    const incMs = this.config.timeControl.increment * 1000;
+    if (turn === "w") {
+      this.whiteMs += incMs;
+    } else {
+      this.blackMs += incMs;
     }
     this.lastTickAt = now;
 
     // Record the move
-    const timeSpentMs = this.moves.length > 0
-      ? now - this.moves[this.moves.length - 1]!.timestamp
-      : 0;
+    const timeSpentMs = elapsed;
 
     const record: MoveRecord = {
       moveNumber: this.moves.length + 1,

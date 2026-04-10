@@ -289,6 +289,22 @@ describe("registerGameHandlers integration", () => {
     });
   });
 
+  it("game:create blocks creating a second active game from the same socket", async () => {
+    const ack1 = vi.fn();
+    await socket.trigger("game:create", { timeControl: VALID_TC }, ack1);
+    const firstGameId = ack1.mock.calls[0][0].gameId;
+
+    const ack2 = vi.fn();
+    await socket.trigger("game:create", { timeControl: VALID_TC }, ack2);
+
+    expect(ack2).toHaveBeenCalledWith({ gameId: "" });
+    expect(socket.emit).toHaveBeenCalledWith("game:error", {
+      code: "already_in_game",
+      message: "Leave your current game before creating another",
+    });
+    expect(manager.getGame(firstGameId)).toBeDefined();
+  });
+
   // --- game:join ---
 
   it("game:join — joins existing game, ack returns game state", async () => {
@@ -325,6 +341,26 @@ describe("registerGameHandlers integration", () => {
     await socket.trigger("game:join", { gameId: "nonexistent" }, ack);
 
     expect(ack).toHaveBeenCalledWith(null);
+  });
+
+  it("game:join blocks joining a different active game while already associated", async () => {
+    const ackCreate1 = vi.fn();
+    await socket.trigger("game:create", { timeControl: VALID_TC }, ackCreate1);
+
+    const socket2 = createMockSocket("socket-2");
+    registerGameHandlers(io as any, socket2 as any, manager, rateLimiter);
+    const ackCreate2 = vi.fn();
+    await socket2.trigger("game:create", { timeControl: VALID_TC }, ackCreate2);
+    const secondGameId = ackCreate2.mock.calls[0][0].gameId;
+
+    const ackJoin = vi.fn();
+    await socket.trigger("game:join", { gameId: secondGameId }, ackJoin);
+
+    expect(ackJoin).toHaveBeenCalledWith(null);
+    expect(socket.emit).toHaveBeenCalledWith("game:error", {
+      code: "already_in_game",
+      message: "Leave your current game before joining another",
+    });
   });
 
   // --- game:move ---

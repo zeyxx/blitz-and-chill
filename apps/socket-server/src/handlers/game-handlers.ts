@@ -28,6 +28,21 @@ export function registerGameHandlers(
   manager: GameManager,
   rateLimiter: RateLimiter
 ): void {
+  function hasBlockingGameAssociation(targetGameId?: string): boolean {
+    const existingGame = manager.getGameForSocket(socket.id);
+    if (!existingGame) return false;
+
+    const sameGame = targetGameId !== undefined && existingGame.id === targetGameId;
+    if (sameGame) return false;
+
+    if (existingGame.status === "active" || existingGame.status === "waiting") {
+      return true;
+    }
+
+    manager.dissociateSocket(socket.id);
+    return false;
+  }
+
   /** Check rate limit; emit error and return true if blocked. */
   function rateLimited(event: string): boolean {
     if (!rateLimiter.check(socket.id, event)) {
@@ -43,6 +58,11 @@ export function registerGameHandlers(
       if (rateLimited("game:create")) { ack({ gameId: "" }); return; }
       if (!data || !isValidTimeControl(data.timeControl)) {
         emitError(socket, "invalid_data", "Invalid time control");
+        ack({ gameId: "" });
+        return;
+      }
+      if (hasBlockingGameAssociation()) {
+        emitError(socket, "already_in_game", "Leave your current game before creating another");
         ack({ gameId: "" });
         return;
       }
@@ -76,6 +96,11 @@ export function registerGameHandlers(
     try {
       if (rateLimited("game:join")) { ack(null); return; }
       if (!data || !isValidGameId(data.gameId)) {
+        ack(null);
+        return;
+      }
+      if (hasBlockingGameAssociation(data.gameId)) {
+        emitError(socket, "already_in_game", "Leave your current game before joining another");
         ack(null);
         return;
       }

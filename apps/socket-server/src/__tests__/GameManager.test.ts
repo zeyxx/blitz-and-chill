@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { GameManager } from "../game/GameManager.js";
 import type { GameConfig, TimeControl } from "@blitzchill/shared";
 
@@ -122,6 +122,24 @@ describe("GameManager", () => {
       expect(manager.getGame(room.id)).toBeUndefined();
       expect(manager.getGameForSocket("socket-1")).toBeUndefined();
       expect(manager.stats.total).toBe(0);
+    });
+  });
+
+  describe("cleanup timing", () => {
+    it("does not immediately purge a finished game with no moves", () => {
+      vi.useFakeTimers();
+      const manager = new GameManager();
+      const room = manager.createGame(makeConfig());
+
+      room.addPlayer("s1", { id: "p1", username: "A", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false });
+      room.addPlayer("s2", { id: "p2", username: "B", rating: 1500, ratingDeviation: 350, volatility: 0.06, isAuthenticated: false });
+      room.resign("s1");
+
+      vi.advanceTimersByTime(60_000);
+      expect(manager.getGame(room.id)).toBeDefined();
+
+      manager.destroy();
+      vi.useRealTimers();
     });
   });
 });
