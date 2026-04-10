@@ -11,7 +11,7 @@ export const DISCONNECT_GRACE_MS = 30_000;
 export const MAX_TOTAL_GRACE_MS = 60_000;
 
 // --- Game manager ---
-export const GAME_ID_LENGTH = 8;
+export { GAME_ID_LENGTH } from "@blitzchill/shared";
 export const STALE_GAME_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 // --- Chat ---

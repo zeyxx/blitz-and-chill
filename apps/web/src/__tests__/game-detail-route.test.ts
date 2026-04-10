@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const mockFindUnique = vi.fn();
+const mockFindFirst = vi.fn();
 
 vi.mock("@blitzchill/db", () => ({
   prisma: {
     game: {
-      findUnique: (...args: unknown[]) => mockFindUnique(...args),
+      findFirst: (...args: unknown[]) => mockFindFirst(...args),
     },
   },
 }));
@@ -16,7 +16,7 @@ vi.mock("@/lib/rate-limit", () => ({
 
 import { GET } from "../app/api/games/[gameId]/route";
 
-// Valid 8-char base64url game ID (matches GAME_ID_RE in route)
+// Valid 8-char base64url game ID (matches GAME_ID_RE built from shared GAME_ID_LENGTH)
 const VALID_GAME_ID = "AbCd1234";
 
 function makeRequest(gameId = VALID_GAME_ID) {
@@ -25,7 +25,7 @@ function makeRequest(gameId = VALID_GAME_ID) {
   }) as any;
 }
 
-const fakeGame = {
+const fakeCompletedGame = {
   id: VALID_GAME_ID,
   result: "1-0",
   endReason: "checkmate",
@@ -38,13 +38,15 @@ const fakeGame = {
   createdAt: new Date(),
 };
 
+const fakeAbandonedGame = { ...fakeCompletedGame, result: null, endReason: "abandoned" };
+
 describe("GET /api/games/[gameId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns game data when found", async () => {
-    mockFindUnique.mockResolvedValue(fakeGame);
+  it("returns completed game data", async () => {
+    mockFindFirst.mockResolvedValue(fakeCompletedGame);
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(200);
@@ -55,21 +57,28 @@ describe("GET /api/games/[gameId]", () => {
     expect(body.moves).toHaveLength(1);
   });
 
+  it("returns abandoned game data", async () => {
+    mockFindFirst.mockResolvedValue(fakeAbandonedGame);
+
+    const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
+    expect(res.status).toBe(200);
+  });
+
   it("returns 404 when game not found", async () => {
-    mockFindUnique.mockResolvedValue(null);
+    mockFindFirst.mockResolvedValue(null);
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(404);
   });
 
-  it("returns 404 for invalid game ID format", async () => {
+  it("returns 404 for invalid game ID format — no DB hit", async () => {
     const res = await GET(makeRequest("bad"), { params: Promise.resolve({ gameId: "bad" }) });
     expect(res.status).toBe(404);
-    expect(mockFindUnique).not.toHaveBeenCalled();
+    expect(mockFindFirst).not.toHaveBeenCalled();
   });
 
   it("returns 500 on database error", async () => {
-    mockFindUnique.mockRejectedValue(new Error("DB down"));
+    mockFindFirst.mockRejectedValue(new Error("DB down"));
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(500);
