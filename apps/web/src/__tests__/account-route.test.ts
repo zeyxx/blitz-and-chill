@@ -56,10 +56,16 @@ describe("DELETE /api/account", () => {
     // Should nullify white and black game references
     expect(mockUpdateMany).toHaveBeenCalledTimes(2);
     expect(mockUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { whiteId: "user-123" }, data: { whiteId: null } })
+      expect.objectContaining({
+        where: { whiteId: "user-123" },
+        data: { whiteId: null, whiteName: "Deleted User", whiteRating: null },
+      })
     );
     expect(mockUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { blackId: "user-123" }, data: { blackId: null } })
+      expect.objectContaining({
+        where: { blackId: "user-123" },
+        data: { blackId: null, blackName: "Deleted User", blackRating: null },
+      })
     );
 
     // Should delete user

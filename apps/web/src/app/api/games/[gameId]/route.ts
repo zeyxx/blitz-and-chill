@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@blitzchill/db";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { GAME_ID_LENGTH, FINISHED_GAME_STATUSES } from "@blitzchill/shared";
+import { getClientIp } from "@/lib/request-ip";
 
 const GAME_ID_RE = new RegExp(`^[A-Za-z0-9_-]{${GAME_ID_LENGTH}}$`);
 
@@ -9,7 +10,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ gameId: string }> }
 ) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = getClientIp(request);
   const rl = await checkRateLimit(ip);
   if (rl.limited) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });

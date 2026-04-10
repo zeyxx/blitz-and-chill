@@ -3,9 +3,10 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@blitzchill/db";
 import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request-ip";
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = getClientIp(request);
   const rl = await checkRateLimit(ip);
   if (rl.limited) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
@@ -18,7 +19,8 @@ export async function GET(request: NextRequest) {
     }
 
     const url = new URL(request.url);
-    const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1", 10));
+    const parsedPage = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
     const pageSize = 20;
 
     const userGamesWhere = {

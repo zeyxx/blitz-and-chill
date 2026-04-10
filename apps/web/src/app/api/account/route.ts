@@ -3,9 +3,12 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@blitzchill/db";
 import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request-ip";
+
+const DELETED_USER_NAME = "Deleted User";
 
 export async function DELETE(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = getClientIp(request);
   const rl = await checkRateLimit(ip);
   if (rl.limited) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
@@ -23,11 +26,19 @@ export async function DELETE(request: NextRequest) {
     await prisma.$transaction([
       prisma.game.updateMany({
         where: { whiteId: userId },
-        data: { whiteId: null },
+        data: {
+          whiteId: null,
+          whiteName: DELETED_USER_NAME,
+          whiteRating: null,
+        },
       }),
       prisma.game.updateMany({
         where: { blackId: userId },
-        data: { blackId: null },
+        data: {
+          blackId: null,
+          blackName: DELETED_USER_NAME,
+          blackRating: null,
+        },
       }),
       // Delete user (cascades to Session, Account, Rating)
       prisma.user.delete({ where: { id: userId } }),

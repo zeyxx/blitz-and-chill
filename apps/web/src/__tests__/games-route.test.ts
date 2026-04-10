@@ -114,6 +114,19 @@ describe("GET /api/games", () => {
     expect(body.page).toBe(1);
   });
 
+  it("clamps non-numeric page to 1", async () => {
+    mockGetSession.mockResolvedValue({ user: { id: "u1" } });
+    mockFindMany.mockResolvedValue([]);
+    mockCount.mockResolvedValue(0);
+
+    const res = await GET(makeRequest("abc"));
+    const body = await res.json();
+    expect(body.page).toBe(1);
+    expect(mockFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 0, take: 20 })
+    );
+  });
+
   it("returns 500 on database error", async () => {
     mockGetSession.mockResolvedValue({ user: { id: "u1" } });
     mockFindMany.mockRejectedValue(new Error("DB down"));
