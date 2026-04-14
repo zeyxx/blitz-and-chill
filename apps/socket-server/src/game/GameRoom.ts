@@ -19,13 +19,13 @@ import type {
 } from "@blitzchill/shared";
 import type { MoveResult } from "@blitzchill/shared";
 import { ClockManager } from "./ClockManager.js";
+import { DisconnectManager } from "./DisconnectManager.js";
 
 interface Player {
   socketId: string;
   info: PlayerInfo;
 }
 
-import { DISCONNECT_GRACE_MS, MAX_TOTAL_GRACE_MS } from "../constants.js";
 
 /**
  * Manages a single chess game: players, chess.js state, clock, draw offers.
@@ -51,10 +51,8 @@ export class GameRoom {
   // Clock — delegated to ClockManager
   private clock: ClockManager;
 
-  // Disconnect handling
-  private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
-  private totalGraceUsed = new Map<string, number>(); // socketId → ms of grace used
-  private disconnectStarted = new Map<string, number>(); // socketId → timestamp
+  // Disconnect — delegated to DisconnectManager
+  private disconnects: DisconnectManager;
 
   // Move idempotence: cache last successful result per socket
   private lastMoveResult = new Map<string, { moveCount: number; result: MoveResult }>();
@@ -77,6 +75,14 @@ export class GameRoom {
       config.timeControl.base * 1000,
       config.timeControl.increment * 1000,
     );
+
+    this.disconnects = new DisconnectManager();
+    this.disconnects.onExpired = (socketId, color) => {
+      if (this._status === "active") {
+        const result: GameResult = color === "w" ? "black_win" : "white_win";
+        this.endGame(result, "abandoned");
+      }
+    };
   }
 
   get status(): GameStatus { return this._status; }
@@ -254,62 +260,26 @@ export class GameRoom {
     const color = this.getPlayerColor(socketId);
     if (!color || this._status !== "active") return;
 
-    // Check if total grace time exhausted
-    const used = this.totalGraceUsed.get(socketId) ?? 0;
-    if (used >= MAX_TOTAL_GRACE_MS) {
-      const result: GameResult = color === "w" ? "black_win" : "white_win";
-      this.endGame(result, "abandoned");
-      return;
+    const remaining = this.disconnects.handleDisconnect(socketId, color);
+    if (remaining > 0) {
+      this.onDisconnect?.(socketId, remaining);
     }
-
-    const remaining = Math.min(DISCONNECT_GRACE_MS, MAX_TOTAL_GRACE_MS - used);
-    this.onDisconnect?.(socketId, remaining);
-    this.disconnectStarted.set(socketId, Date.now());
-
-    const timer = setTimeout(() => {
-      this.disconnectTimers.delete(socketId);
-      this.disconnectStarted.delete(socketId);
-      if (this._status === "active") {
-        const result: GameResult = color === "w" ? "black_win" : "white_win";
-        this.endGame(result, "abandoned");
-      }
-    }, remaining);
-
-    this.disconnectTimers.set(socketId, timer);
+    // If remaining === 0, DisconnectManager fires onExpired immediately → endGame called from there
   }
 
   /** Handle a player reconnecting. Cancels grace period. */
   handleReconnect(socketId: string, newSocketId: string): void {
-    // Update socket ID
+    // Update socket ID on the player slot
     if (this._white?.socketId === socketId) {
       this._white.socketId = newSocketId;
     } else if (this._black?.socketId === socketId) {
       this._black.socketId = newSocketId;
     }
 
-    // Track how much grace time was used this cycle
-    const startedAt = this.disconnectStarted.get(socketId);
-    if (startedAt) {
-      const elapsed = Date.now() - startedAt;
-      const prev = this.totalGraceUsed.get(socketId) ?? 0;
-      this.totalGraceUsed.set(socketId, prev + elapsed);
-      this.disconnectStarted.delete(socketId);
-    }
+    // Delegate disconnect tracking/cancellation to DisconnectManager
+    this.disconnects.handleReconnect(socketId, newSocketId);
 
-    const timer = this.disconnectTimers.get(socketId);
-    if (timer) {
-      clearTimeout(timer);
-      this.disconnectTimers.delete(socketId);
-    }
-
-    // Migrate tracking to new socket ID
-    const graceUsed = this.totalGraceUsed.get(socketId);
-    if (graceUsed !== undefined) {
-      this.totalGraceUsed.delete(socketId);
-      this.totalGraceUsed.set(newSocketId, graceUsed);
-    }
-
-    // Migrate idempotence cache to new socket ID
+    // Migrate idempotence cache (not a disconnect concern — stays here)
     const cached = this.lastMoveResult.get(socketId);
     if (cached) {
       this.lastMoveResult.delete(socketId);
@@ -347,10 +317,7 @@ export class GameRoom {
   /** Clean up timers. */
   destroy(): void {
     this.clock.stop();
-    for (const timer of this.disconnectTimers.values()) {
-      clearTimeout(timer);
-    }
-    this.disconnectTimers.clear();
+    this.disconnects.destroy();
   }
 
   // --- Private ---
@@ -377,12 +344,7 @@ export class GameRoom {
     this._endReason = reason;
 
     this.clock.stop();
-
-    // Clean up disconnect grace timers
-    for (const timer of this.disconnectTimers.values()) {
-      clearTimeout(timer);
-    }
-    this.disconnectTimers.clear();
+    this.disconnects.destroy();
 
     // Clear idempotence cache — game is over, no more moves
     this.lastMoveResult.clear();
