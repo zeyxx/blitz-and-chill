@@ -5,3 +5,4 @@ export * from "./types";
 export * from "./validation";
 export * from "./constants";
 export * from "./rating";
+export * from "./chess-personality";
