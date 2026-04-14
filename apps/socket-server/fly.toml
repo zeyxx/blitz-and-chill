@@ -11,6 +11,10 @@ primary_region = "cdg"
   auto_start_machines = true
   min_machines_running = 1
 
+[http_service.session_affinity]
+  cookie_name = "fly_session"
+  cookie_ttl = "24h"
+
 [[http_service.checks]]
   grace_period = "10s"
   interval = "30s"

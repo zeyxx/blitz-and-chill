@@ -1,19 +1,23 @@
 import { randomBytes } from "node:crypto";
 import { GameRoom } from "./GameRoom.js";
 import type { GameConfig, PlayerInfo } from "@blitzchill/shared";
+import type { IGameStore } from "../adapters/IGameStore.js";
+import { InMemoryGameStore } from "../adapters/InMemoryGameStore.js";
 
 import { GAME_ID_LENGTH, STALE_GAME_TTL_MS } from "../constants.js";
 
 /**
  * Manages all active game rooms.
- * In-memory Map — hot path, <10ms latency.
+ * Accepts an IGameStore for storage — defaults to in-process Map.
+ * Swap for RedisGameStore to enable cross-machine HA without changing this class.
  */
 export class GameManager {
-  private rooms = new Map<string, GameRoom>();
+  private rooms: IGameStore;
   private socketToGame = new Map<string, string>(); // socketId → gameId
   private cleanupInterval: ReturnType<typeof setInterval>;
 
-  constructor() {
+  constructor(store: IGameStore = new InMemoryGameStore()) {
+    this.rooms = store;
     // Periodically clean up stale/completed games
     this.cleanupInterval = setInterval(() => this.cleanup(), 60_000);
   }
@@ -25,7 +29,7 @@ export class GameManager {
       id = randomBytes(GAME_ID_LENGTH)
         .toString("base64url")
         .slice(0, GAME_ID_LENGTH);
-    } while (this.rooms.has(id));
+    } while (this.rooms.get(id) !== undefined);
     return id;
   }
 
@@ -77,7 +81,7 @@ export class GameManager {
     const now = Date.now();
     const removedIds = new Set<string>();
 
-    for (const [id, room] of this.rooms) {
+    for (const [id, room] of this.rooms.entries()) {
       const isFinished = room.status === "completed" || room.status === "abandoned" || room.status === "cancelled";
       const state = room.getState();
       const lastActivity = state.moves.length > 0
@@ -113,7 +117,7 @@ export class GameManager {
   get stats() {
     let active = 0;
     let waiting = 0;
-    for (const room of this.rooms.values()) {
+    for (const [, room] of this.rooms.entries()) {
       if (room.status === "active") active++;
       if (room.status === "waiting") waiting++;
     }
@@ -123,10 +127,11 @@ export class GameManager {
   /** Shutdown — clean up all rooms. */
   destroy(): void {
     clearInterval(this.cleanupInterval);
-    for (const room of this.rooms.values()) {
+    // Snapshot entries before iterating to avoid mutation during iteration
+    for (const [id, room] of [...this.rooms.entries()]) {
       room.destroy();
+      this.rooms.delete(id);
     }
-    this.rooms.clear();
     this.socketToGame.clear();
   }
 }
