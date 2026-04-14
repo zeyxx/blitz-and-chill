@@ -53,6 +53,26 @@ export async function findUserGames(userId: string, page: number, pageSize: numb
   return { games, total };
 }
 
+/** Returns the last N games for a user with move data, for Chess Personality computation. */
+export async function findUserGamesForPersonality(userId: string, limit = 50) {
+  return prisma.game.findMany({
+    where: {
+      OR: [{ whiteId: userId }, { blackId: userId }],
+      status: { in: FINISHED_STATUSES },
+      deletedAt: null,
+    },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      result: true,
+      endReason: true,
+      whiteId: true,
+      blackId: true,
+      moves: true,
+    },
+  });
+}
+
 /** Returns all games for a user (for data export). */
 export async function findUserAllGames(userId: string) {
   return prisma.game.findMany({
