@@ -18,6 +18,7 @@ import type {
   PlayerInfo,
 } from "@blitzchill/shared";
 import type { MoveResult } from "@blitzchill/shared";
+import { ClockManager } from "./ClockManager.js";
 
 interface Player {
   socketId: string;
@@ -47,11 +48,8 @@ export class GameRoom {
   private moves: MoveRecord[] = [];
   private spectators = new Set<string>();
 
-  // Clock
-  private whiteMs: number;
-  private blackMs: number;
-  private lastTickAt: number = 0;
-  private clockInterval: ReturnType<typeof setInterval> | null = null;
+  // Clock — delegated to ClockManager
+  private clock: ClockManager;
 
   // Disconnect handling
   private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -75,8 +73,10 @@ export class GameRoom {
     this.id = id;
     this.config = config;
     this.chess = createChessInstance();
-    this.whiteMs = config.timeControl.base * 1000;
-    this.blackMs = config.timeControl.base * 1000;
+    this.clock = new ClockManager(
+      config.timeControl.base * 1000,
+      config.timeControl.increment * 1000,
+    );
   }
 
   get status(): GameStatus { return this._status; }
@@ -166,28 +166,10 @@ export class GameRoom {
       return { valid: false, error: "illegal_move" };
     }
 
-    // Update clock
-    const now = Date.now();
-    // Deduct time from the player who just moved, including White's first move.
-    const elapsed = now - this.lastTickAt;
-    if (turn === "w") {
-      this.whiteMs -= elapsed;
-    } else {
-      this.blackMs -= elapsed;
-    }
-
-    // Apply increment
-    const incMs = this.config.timeControl.increment * 1000;
-    if (turn === "w") {
-      this.whiteMs += incMs;
-    } else {
-      this.blackMs += incMs;
-    }
-    this.lastTickAt = now;
+    // Delegate clock update to ClockManager; get elapsed for move record
+    const timeSpentMs = this.clock.recordMove(turn);
 
     // Record the move
-    const timeSpentMs = elapsed;
-
     const record: MoveRecord = {
       moveNumber: this.moves.length + 1,
       san,
@@ -195,7 +177,7 @@ export class GameRoom {
       to: move.to,
       fen,
       timeSpentMs,
-      timestamp: now,
+      timestamp: Date.now(),
     };
     this.moves.push(record);
 
@@ -357,36 +339,14 @@ export class GameRoom {
     };
   }
 
-  /** Get current clock state with live elapsed deduction. */
+  /** Get current clock state (delegates to ClockManager). */
   getClockState(): ClockState {
-    const now = Date.now();
-    let wMs = this.whiteMs;
-    let bMs = this.blackMs;
-
-    // Deduct elapsed time since last tick for the active side.
-    // This is read-only — does NOT mutate whiteMs/blackMs.
-    // Only makeMove() and tickClock() mutate the stored values.
-    if (this._status === "active" && this.lastTickAt > 0) {
-      const elapsed = now - this.lastTickAt;
-      const turn = getCurrentTurn(this.chess);
-      if (turn === "w") wMs -= elapsed;
-      else bMs -= elapsed;
-    }
-
-    return {
-      whiteMs: Math.max(0, wMs),
-      blackMs: Math.max(0, bMs),
-      activeColor: this._status === "active" ? getCurrentTurn(this.chess) : null,
-      lastSyncAt: now,
-    };
+    return this.clock.getState();
   }
 
   /** Clean up timers. */
   destroy(): void {
-    if (this.clockInterval) {
-      clearInterval(this.clockInterval);
-      this.clockInterval = null;
-    }
+    this.clock.stop();
     for (const timer of this.disconnectTimers.values()) {
       clearTimeout(timer);
     }
@@ -395,31 +355,18 @@ export class GameRoom {
 
   // --- Private ---
 
-  private clockSyncCounter = 0;
-
   private startGame(): void {
     this._status = "active";
-    this.lastTickAt = Date.now();
 
-    // Check timeout every 1s, broadcast clock sync every 5s
-    this.clockInterval = setInterval(() => {
-      if (this._status !== "active") return;
-      this.checkTimeout();
-      this.clockSyncCounter++;
-      if (this.clockSyncCounter >= 5) {
-        this.clockSyncCounter = 0;
-        this.onClockSync?.(this.getClockState());
-      }
-    }, 1_000);
-  }
+    this.clock.onTimeout = (loser) => {
+      const result: GameResult = loser === "w" ? "black_win" : "white_win";
+      this.endGame(result, "timeout");
+    };
+    this.clock.onSync = (state) => {
+      this.onClockSync?.(state);
+    };
 
-  private checkTimeout(): void {
-    const clock = this.getClockState();
-    if (clock.whiteMs <= 0) {
-      this.endGame("black_win", "timeout");
-    } else if (clock.blackMs <= 0) {
-      this.endGame("white_win", "timeout");
-    }
+    this.clock.start();
   }
 
   private endGame(result: GameResult, reason: EndReason): void {
@@ -429,13 +376,9 @@ export class GameRoom {
     this._result = result;
     this._endReason = reason;
 
-    // Clean up clock interval
-    if (this.clockInterval) {
-      clearInterval(this.clockInterval);
-      this.clockInterval = null;
-    }
+    this.clock.stop();
 
-    // Clean up disconnect grace timers (C2 fix)
+    // Clean up disconnect grace timers
     for (const timer of this.disconnectTimers.values()) {
       clearTimeout(timer);
     }
