@@ -1,13 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const mockFindFirst = vi.fn();
+const mockFindPublicGame = vi.fn();
 
-vi.mock("@blitzchill/db", () => ({
-  prisma: {
-    game: {
-      findFirst: (...args: unknown[]) => mockFindFirst(...args),
-    },
-  },
+vi.mock("@/lib/repositories/game.repository", () => ({
+  findPublicGame: (...args: unknown[]) => mockFindPublicGame(...args),
 }));
 
 vi.mock("@/lib/rate-limit", () => ({
@@ -46,7 +42,7 @@ describe("GET /api/games/[gameId]", () => {
   });
 
   it("returns completed game data", async () => {
-    mockFindFirst.mockResolvedValue(fakeCompletedGame);
+    mockFindPublicGame.mockResolvedValue(fakeCompletedGame);
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(200);
@@ -58,27 +54,27 @@ describe("GET /api/games/[gameId]", () => {
   });
 
   it("returns abandoned game data", async () => {
-    mockFindFirst.mockResolvedValue(fakeAbandonedGame);
+    mockFindPublicGame.mockResolvedValue(fakeAbandonedGame);
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(200);
   });
 
   it("returns 404 when game not found", async () => {
-    mockFindFirst.mockResolvedValue(null);
+    mockFindPublicGame.mockResolvedValue(null);
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(404);
   });
 
-  it("returns 404 for invalid game ID format — no DB hit", async () => {
+  it("returns 404 for invalid game ID format — no repository hit", async () => {
     const res = await GET(makeRequest("bad"), { params: Promise.resolve({ gameId: "bad" }) });
     expect(res.status).toBe(404);
-    expect(mockFindFirst).not.toHaveBeenCalled();
+    expect(mockFindPublicGame).not.toHaveBeenCalled();
   });
 
-  it("returns 500 on database error", async () => {
-    mockFindFirst.mockRejectedValue(new Error("DB down"));
+  it("returns 500 on repository error", async () => {
+    mockFindPublicGame.mockRejectedValue(new Error("DB down"));
 
     const res = await GET(makeRequest(), { params: Promise.resolve({ gameId: VALID_GAME_ID }) });
     expect(res.status).toBe(500);

@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { prisma } from "@blitzchill/db";
-import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
+import { requireAuth } from "@/lib/auth-guard";
+import { findUserGames } from "@/lib/repositories/game.repository";
 
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
@@ -13,8 +12,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) {
+    const userId = await requireAuth();
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -23,36 +22,7 @@ export async function GET(request: NextRequest) {
     const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
     const pageSize = 20;
 
-    const userGamesWhere = {
-      OR: [
-        { whiteId: session.user.id },
-        { blackId: session.user.id },
-      ],
-      deletedAt: null,
-    };
-
-    const [games, total] = await Promise.all([
-      prisma.game.findMany({
-        where: userGamesWhere,
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        select: {
-          id: true,
-          result: true,
-          endReason: true,
-          whiteName: true,
-          blackName: true,
-          whiteRating: true,
-          blackRating: true,
-          whiteId: true,
-          blackId: true,
-          timeControl: true,
-          createdAt: true,
-        },
-      }),
-      prisma.game.count({ where: userGamesWhere }),
-    ]);
+    const { games, total } = await findUserGames(userId, page, pageSize);
 
     return NextResponse.json({
       games,

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@blitzchill/db";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { GAME_ID_LENGTH, FINISHED_GAME_STATUSES } from "@blitzchill/shared";
+import { GAME_ID_LENGTH } from "@blitzchill/shared";
 import { getClientIp } from "@/lib/request-ip";
+import { findPublicGame } from "@/lib/repositories/game.repository";
 
 const GAME_ID_RE = new RegExp(`^[A-Za-z0-9_-]{${GAME_ID_LENGTH}}$`);
 
@@ -23,21 +23,7 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const game = await prisma.game.findFirst({
-      where: { id: gameId, status: { in: [...FINISHED_GAME_STATUSES] }, deletedAt: null },
-      select: {
-        id: true,
-        result: true,
-        endReason: true,
-        whiteName: true,
-        blackName: true,
-        whiteRating: true,
-        blackRating: true,
-        moves: true,
-        timeControl: true,
-        createdAt: true,
-      },
-    });
+    const game = await findPublicGame(gameId);
 
     if (!game) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });

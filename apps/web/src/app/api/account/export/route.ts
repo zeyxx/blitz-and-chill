@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { prisma } from "@blitzchill/db";
-import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
+import { requireAuth } from "@/lib/auth-guard";
+import { findAccountExportData } from "@/lib/repositories/account.repository";
 
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
@@ -13,30 +12,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) {
+    const userId = await requireAuth();
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id;
-
-    const [user, rating, games, puzzleRating, puzzleAttempts] = await Promise.all([
-      prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, name: true, email: true, image: true, createdAt: true, updatedAt: true, emailVerified: true },
-      }),
-      prisma.rating.findUnique({ where: { userId } }),
-      prisma.game.findMany({
-        where: { OR: [{ whiteId: userId }, { blackId: userId }], deletedAt: null },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.puzzleRating.findUnique({ where: { userId } }),
-      prisma.puzzleAttempt.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        select: { puzzleId: true, success: true, timeMs: true, createdAt: true },
-      }),
-    ]);
+    const { user, rating, games, puzzleRating, puzzleAttempts } = await findAccountExportData(userId);
 
     const exportData = {
       exportedAt: new Date().toISOString(),
