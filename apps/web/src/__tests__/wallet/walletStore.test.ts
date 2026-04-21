@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useWalletStore } from '../../lib/wallet/walletStore';
 import type { Badge } from '../../lib/wallet/types';
 

@@ -9,6 +9,7 @@ import CookieBanner from "@/components/layout/CookieBanner";
 import Footer from "@/components/layout/Footer";
 import ErrorReporterInit from "@/components/layout/ErrorReporterInit";
 import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
+import { SolanaProviders } from "@/components/layout/SolanaProviders";
 import { ThemeProvider } from "@/lib/themes/provider";
 import "../globals.css";
 
@@ -65,14 +66,16 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <ThemeProvider>
-            <ErrorReporterInit />
-            <ServiceWorkerRegister />
-            <Navbar />
-            <main className="pt-14">{children}</main>
-            <Footer />
-            <CookieBanner />
-          </ThemeProvider>
+          <SolanaProviders>
+            <ThemeProvider>
+              <ErrorReporterInit />
+              <ServiceWorkerRegister />
+              <Navbar />
+              <main className="pt-14">{children}</main>
+              <Footer />
+              <CookieBanner />
+            </ThemeProvider>
+          </SolanaProviders>
         </NextIntlClientProvider>
       </body>
     </html>
