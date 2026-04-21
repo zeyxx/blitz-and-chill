@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/hooks/useSession";
 import { authClient } from "@/lib/auth-client";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { WalletSection } from "@/components/wallet";
 
 interface ProfileData {
   user: { id: string; name: string; email: string; image: string | null };
@@ -120,8 +121,14 @@ export default function ProfilePage() {
         {t("viewGames")}
       </Link>
 
+      {/* Solana Wallet */}
+      <div className="mt-8 pt-6 border-t border-card-border">
+        <h2 className="text-lg font-semibold mb-4">{t("solanaWallet")}</h2>
+        <WalletSection />
+      </div>
+
       {/* GDPR: My Data */}
-      <div className="mt-10 pt-6 border-t border-card-border">
+      <div className="mt-8 pt-6 border-t border-card-border">
         <h2 className="text-lg font-semibold mb-4">{t("myData")}</h2>
         {actionError && (
           <p className="text-sm text-danger mb-3">{actionError}</p>
