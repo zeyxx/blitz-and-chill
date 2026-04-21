@@ -21,9 +21,10 @@
     "myGames": "My Games"
   },
   "home": {
-    "playVsAi": "Play vs AI",
     "playOnline": "Play Online",
-    "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels"
+    "playVsAi": "Play vs AI",
+    "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels",
+    "solanaIntegration": "Solana Integration"
   },
   "game": {
     "yourTurn": "Your turn",

@@ -21,9 +21,10 @@
     "myGames": "Mes parties"
   },
   "home": {
-    "playVsAi": "Jouer vs IA",
     "playOnline": "Jouer en Ligne",
-    "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte"
+    "playVsAi": "Jouer vs IA",
+    "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte",
+    "solanaIntegration": "Intégration Solana"
   },
   "game": {
     "yourTurn": "A ton tour",

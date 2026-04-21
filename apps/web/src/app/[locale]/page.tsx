@@ -33,7 +33,7 @@ export default function Home() {
         </div>
 
         <section className="py-8 border-t border-gray-200 mt-8">
-          <h2 className="text-2xl font-bold mb-4">Solana Integration</h2>
+          <h2 className="text-2xl font-bold mb-4">{t("home.solanaIntegration")}</h2>
           <WalletSection />
         </section>
 
