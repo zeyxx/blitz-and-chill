@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
+import { WalletSection } from "@/components/wallet";
 
 export default function Home() {
   const t = useTranslations();
@@ -30,6 +31,11 @@ export default function Home() {
             {t("home.playOnline")}
           </Link>
         </div>
+
+        <section className="py-8 border-t border-gray-200 mt-8">
+          <h2 className="text-2xl font-bold mb-4">Solana Integration</h2>
+          <WalletSection />
+        </section>
 
         <p className="text-xs text-muted pt-2">
           {t("home.poweredBy")}
