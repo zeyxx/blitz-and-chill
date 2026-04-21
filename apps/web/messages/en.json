@@ -333,5 +333,8 @@
     },
     "estimatedRating": "~{rating} ELO",
     "or": "or"
+  },
+  "wallet": {
+    "solnaBadge": "Solana Badge:"
   }
 }
