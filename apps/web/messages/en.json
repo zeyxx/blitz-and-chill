@@ -1,15 +1,26 @@
 {
-  "common": {
-    "appName": "Blitz & Chill",
-    "tagline": "Chess, but social. Play solo against AI, challenge friends, stake your coins."
-  },
-  "nav": {
-    "playSolo": "Play Solo",
-    "playOnline": "Play Online",
-    "leaderboard": "Leaderboard",
-    "switchLang": "Switch to French",
-    "privacy": "Privacy",
-    "settings": "Settings"
+  "analysis": {
+    "analyze": "Analyze",
+    "cancel": "Cancel",
+    "preset": {
+      "quick": "Quick",
+      "precise": "Precise",
+      "deep": "Deep"
+    },
+    "progress": "Analyzing {current}/{total} positions...",
+    "evalBar": "Eval Bar",
+    "evalGraph": "Eval Graph",
+    "lines": "Engine Lines",
+    "annotations": "Annotations",
+    "engineLines": "Engine Lines",
+    "noLines": "No engine lines available",
+    "brilliant": "Brilliant",
+    "best": "Best move",
+    "excellent": "Excellent",
+    "good": "Good",
+    "inaccuracy": "Inaccuracy",
+    "mistake": "Mistake",
+    "blunder": "Blunder"
   },
   "auth": {
     "signIn": "Sign in",
@@ -20,11 +31,21 @@
     "profile": "Profile",
     "myGames": "My Games"
   },
-  "home": {
-    "playOnline": "Play Online",
-    "playVsAi": "Play vs AI",
-    "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels",
-    "solanaIntegration": "Solana Integration"
+  "chat": {
+    "title": "Chat",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "empty": "No messages yet",
+    "system": "System"
+  },
+  "common": {
+    "appName": "Blitz & Chill",
+    "tagline": "Chess, but social. Play solo against AI, challenge friends, stake your coins."
+  },
+  "cookie": {
+    "notice": "This site uses a single essential cookie for authentication. No tracking, no ads, no third-party cookies.",
+    "learnMore": "Privacy policy",
+    "dismiss": "OK"
   },
   "game": {
     "yourTurn": "Your turn",
@@ -89,125 +110,6 @@
       "abandoned": "abandoned"
     }
   },
-  "solo": {
-    "title": "Play vs AI",
-    "difficulty": "Difficulty",
-    "timeControl": "Time Control",
-    "start": "Start Game",
-    "thinking": "AI is thinking...",
-    "white": "White",
-    "black": "Black",
-    "whiteAi": "White (AI)",
-    "blackAi": "Black (AI)",
-    "flip": "Flip",
-    "switchSides": "Switch sides",
-    "hint": "Hint"
-  },
-  "online": {
-    "title": "Play Online",
-    "createGame": "Create Game",
-    "joinGame": "Join Game",
-    "gameNotFound": "Game not found",
-    "shareLink": "Share this link to invite someone:",
-    "copyLink": "Copy link",
-    "copied": "Copied!",
-    "creating": "Creating game...",
-    "waitingForOpponent": "Waiting for an opponent",
-    "findMatch": "Find Match",
-    "createChallenge": "Create Challenge Link",
-    "searching": "Searching for opponent...",
-    "matchFound": "Opponent found!",
-    "cancel": "Cancel",
-    "or": "or",
-    "scanQR": "Scan to join",
-    "challengeDescription": "Send a link to a friend to play together",
-    "noOpponent": "No opponent found yet. Want to play against the AI instead?",
-    "playVsAI": "Play vs AI"
-  },
-  "meta": {
-    "title": "Blitz & Chill — Social Chess",
-    "description": "Play chess solo against Stockfish AI, or challenge your friends. Social stakes, real fun.",
-    "ogGameTitle": "Blitz & Chill — Join my game!",
-    "ogGameDescription": "Click to play chess with me."
-  },
-  "theme": {
-    "switchTo": "Switch to {theme}",
-    "currentTheme": "Current theme: {theme}. Click to switch."
-  },
-  "review": {
-    "title": "Game Review",
-    "moves": "Moves",
-    "noMoves": "No moves",
-    "first": "Go to start",
-    "previous": "Previous move",
-    "next": "Next move",
-    "last": "Go to end",
-    "backToHome": "Back to Home",
-    "accuracy": "Accuracy"
-  },
-  "analysis": {
-    "analyze": "Analyze",
-    "cancel": "Cancel",
-    "preset": {
-      "quick": "Quick",
-      "precise": "Precise",
-      "deep": "Deep"
-    },
-    "progress": "Analyzing {current}/{total} positions...",
-    "evalBar": "Eval Bar",
-    "evalGraph": "Eval Graph",
-    "lines": "Engine Lines",
-    "annotations": "Annotations",
-    "engineLines": "Engine Lines",
-    "noLines": "No engine lines available",
-    "brilliant": "Brilliant",
-    "best": "Best move",
-    "excellent": "Excellent",
-    "good": "Good",
-    "inaccuracy": "Inaccuracy",
-    "mistake": "Mistake",
-    "blunder": "Blunder"
-  },
-  "chat": {
-    "title": "Chat",
-    "placeholder": "Type a message...",
-    "send": "Send",
-    "empty": "No messages yet",
-    "system": "System"
-  },
-  "profile": {
-    "backToLeaderboard": "Back to leaderboard",
-    "breakdown": "Results",
-    "cancel": "Cancel",
-    "deleteAccount": "Delete my account",
-    "deleteConfirm": "Confirm deletion",
-    "deleteError": "Failed to delete account. Please try again.",
-    "deleteWarning": "This action is irreversible. Your profile, rating and sessions will be deleted.",
-    "draws": "Draws",
-    "exporting": "Exporting...",
-    "exportData": "Export my data",
-    "exportError": "Failed to export data. Please try again.",
-    "gamesPlayed": "Games",
-    "losses": "Losses",
-    "memberSince": "Member since",
-    "myData": "My data",
-    "playerNotFound": "Player not found.",
-    "rating": "Rating",
-    "rd": "RD",
-    "signIn": "Sign in",
-    "signInRequired": "Sign in to view your profile.",
-    "solanaWallet": "Solana Wallet",
-    "viewGames": "View game history",
-    "winRate": "Win Rate",
-    "wins": "Wins"
-  },
-  "leaderboard": {
-    "title": "Leaderboard",
-    "player": "Player",
-    "rating": "Rating",
-    "games": "Games",
-    "noPlayers": "No rated players yet."
-  },
   "games": {
     "title": "My Games",
     "noGames": "No games played yet.",
@@ -235,10 +137,62 @@
       "aborted": "Aborted"
     }
   },
-  "cookie": {
-    "notice": "This site uses a single essential cookie for authentication. No tracking, no ads, no third-party cookies.",
-    "learnMore": "Privacy policy",
-    "dismiss": "OK"
+  "home": {
+    "playOnline": "Play Online",
+    "playVsAi": "Play vs AI",
+    "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels",
+    "solanaIntegration": "Solana Integration"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "player": "Player",
+    "rating": "Rating",
+    "games": "Games",
+    "noPlayers": "No rated players yet."
+  },
+  "meta": {
+    "title": "Blitz & Chill — Social Chess",
+    "description": "Play chess solo against Stockfish AI, or challenge your friends. Social stakes, real fun.",
+    "ogGameTitle": "Blitz & Chill — Join my game!",
+    "ogGameDescription": "Click to play chess with me."
+  },
+  "nav": {
+    "playSolo": "Play Solo",
+    "playOnline": "Play Online",
+    "leaderboard": "Leaderboard",
+    "switchLang": "Switch to French",
+    "privacy": "Privacy",
+    "settings": "Settings"
+  },
+  "onboarding": {
+    "welcomeTitle": "Welcome to Blitz & Chill",
+    "welcomeSubtitle": "Chess, but social.",
+    "soloDescription": "Play against Stockfish AI — 10 difficulty levels, from beginner to grandmaster.",
+    "onlineDescription": "Challenge a friend with a link, or find a match instantly.",
+    "getStarted": "Let's play",
+    "moveTip": "Click a piece, then click where to move. Or drag and drop.",
+    "gotIt": "Got it"
+  },
+  "online": {
+    "title": "Play Online",
+    "createGame": "Create Game",
+    "joinGame": "Join Game",
+    "gameNotFound": "Game not found",
+    "shareLink": "Share this link to invite someone:",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "creating": "Creating game...",
+    "waitingForOpponent": "Waiting for an opponent",
+    "findMatch": "Find Match",
+    "createChallenge": "Create Challenge Link",
+    "searching": "Searching for opponent...",
+    "matchFound": "Opponent found!",
+    "cancel": "Cancel",
+    "or": "or",
+    "scanQR": "Scan to join",
+    "challengeDescription": "Send a link to a friend to play together",
+    "noOpponent": "No opponent found yet. Want to play against the AI instead?",
+    "playVsAI": "Play vs AI"
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -261,6 +215,43 @@
     "deletionDesc": "Deleting your account erases your profile, rating and sessions. Your games remain in your opponents' history with your identity anonymized.",
     "contactTitle": "Contact",
     "contactDesc": "For any question about your data: titoumusic1@gmail.com"
+  },
+  "profile": {
+    "backToLeaderboard": "Back to leaderboard",
+    "breakdown": "Results",
+    "cancel": "Cancel",
+    "deleteAccount": "Delete my account",
+    "deleteConfirm": "Confirm deletion",
+    "deleteError": "Failed to delete account. Please try again.",
+    "deleteWarning": "This action is irreversible. Your profile, rating and sessions will be deleted.",
+    "draws": "Draws",
+    "exportData": "Export my data",
+    "exportError": "Failed to export data. Please try again.",
+    "exporting": "Exporting...",
+    "gamesPlayed": "Games",
+    "losses": "Losses",
+    "memberSince": "Member since",
+    "myData": "My data",
+    "playerNotFound": "Player not found.",
+    "rating": "Rating",
+    "rd": "RD",
+    "signIn": "Sign in",
+    "signInRequired": "Sign in to view your profile.",
+    "solanaWallet": "Solana Wallet",
+    "viewGames": "View game history",
+    "winRate": "Win Rate",
+    "wins": "Wins"
+  },
+  "review": {
+    "title": "Game Review",
+    "moves": "Moves",
+    "noMoves": "No moves",
+    "first": "Go to start",
+    "previous": "Previous move",
+    "next": "Next move",
+    "last": "Go to end",
+    "backToHome": "Back to Home",
+    "accuracy": "Accuracy"
   },
   "settings": {
     "title": "Settings",
@@ -299,15 +290,6 @@
     "saved": "Settings saved automatically",
     "resetOnboarding": "Show welcome tutorial again"
   },
-  "onboarding": {
-    "welcomeTitle": "Welcome to Blitz & Chill",
-    "welcomeSubtitle": "Chess, but social.",
-    "soloDescription": "Play against Stockfish AI — 10 difficulty levels, from beginner to grandmaster.",
-    "onlineDescription": "Challenge a friend with a link, or find a match instantly.",
-    "getStarted": "Let's play",
-    "moveTip": "Click a piece, then click where to move. Or drag and drop.",
-    "gotIt": "Got it"
-  },
   "setup": {
     "title": "New Game",
     "timeControl": "Time Control",
@@ -334,6 +316,24 @@
     },
     "estimatedRating": "~{rating} ELO",
     "or": "or"
+  },
+  "solo": {
+    "title": "Play vs AI",
+    "difficulty": "Difficulty",
+    "timeControl": "Time Control",
+    "start": "Start Game",
+    "thinking": "AI is thinking...",
+    "white": "White",
+    "black": "Black",
+    "whiteAi": "White (AI)",
+    "blackAi": "Black (AI)",
+    "flip": "Flip",
+    "switchSides": "Switch sides",
+    "hint": "Hint"
+  },
+  "theme": {
+    "switchTo": "Switch to {theme}",
+    "currentTheme": "Current theme: {theme}. Click to switch."
   },
   "wallet": {
     "solnaBadge": "Solana Badge:"

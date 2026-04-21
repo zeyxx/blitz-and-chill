@@ -1,15 +1,26 @@
 {
-  "common": {
-    "appName": "Blitz & Chill",
-    "tagline": "Les echecs, en mode social. Joue contre l'IA, defie tes amis, mise tes coins."
-  },
-  "nav": {
-    "playSolo": "Jouer Solo",
-    "playOnline": "Jouer en Ligne",
-    "leaderboard": "Classement",
-    "switchLang": "Passer en anglais",
-    "privacy": "Confidentialite",
-    "settings": "Parametres"
+  "analysis": {
+    "analyze": "Analyser",
+    "cancel": "Annuler",
+    "preset": {
+      "quick": "Rapide",
+      "precise": "Precis",
+      "deep": "Approfondi"
+    },
+    "progress": "Analyse {current}/{total} positions...",
+    "evalBar": "Barre d'eval",
+    "evalGraph": "Graphe d'eval",
+    "lines": "Lignes moteur",
+    "annotations": "Annotations",
+    "engineLines": "Lignes du moteur",
+    "noLines": "Pas de lignes disponibles",
+    "brilliant": "Brillant",
+    "best": "Meilleur coup",
+    "excellent": "Excellent",
+    "good": "Bon",
+    "inaccuracy": "Imprécision",
+    "mistake": "Erreur",
+    "blunder": "Gaffe"
   },
   "auth": {
     "signIn": "Se connecter",
@@ -20,11 +31,21 @@
     "profile": "Profil",
     "myGames": "Mes parties"
   },
-  "home": {
-    "playOnline": "Jouer en Ligne",
-    "playVsAi": "Jouer vs IA",
-    "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte",
-    "solanaIntegration": "Intégration Solana"
+  "chat": {
+    "title": "Chat",
+    "placeholder": "Ecrivez un message...",
+    "send": "Envoyer",
+    "empty": "Aucun message",
+    "system": "Systeme"
+  },
+  "common": {
+    "appName": "Blitz & Chill",
+    "tagline": "Les echecs, en mode social. Joue contre l'IA, defie tes amis, mise tes coins."
+  },
+  "cookie": {
+    "notice": "Ce site utilise un seul cookie essentiel pour l'authentification. Aucun tracking, aucune pub, aucun cookie tiers.",
+    "learnMore": "Politique de confidentialite",
+    "dismiss": "OK"
   },
   "game": {
     "yourTurn": "A ton tour",
@@ -89,125 +110,6 @@
       "abandoned": "abandon"
     }
   },
-  "solo": {
-    "title": "Jouer vs IA",
-    "difficulty": "Difficulte",
-    "timeControl": "Cadence",
-    "start": "Lancer la partie",
-    "thinking": "L'IA reflechit...",
-    "white": "Blancs",
-    "black": "Noirs",
-    "whiteAi": "Blancs (IA)",
-    "blackAi": "Noirs (IA)",
-    "flip": "Inverser",
-    "switchSides": "Changer de camp",
-    "hint": "Indice"
-  },
-  "online": {
-    "title": "Jouer en Ligne",
-    "createGame": "Creer une partie",
-    "joinGame": "Rejoindre",
-    "gameNotFound": "Partie introuvable",
-    "shareLink": "Partagez ce lien pour inviter quelqu'un :",
-    "copyLink": "Copier le lien",
-    "copied": "Copie !",
-    "creating": "Creation de la partie...",
-    "waitingForOpponent": "En attente d'un adversaire",
-    "findMatch": "Trouver un adversaire",
-    "createChallenge": "Creer un lien de defi",
-    "searching": "Recherche d'un adversaire...",
-    "matchFound": "Adversaire trouve !",
-    "cancel": "Annuler",
-    "or": "ou",
-    "scanQR": "Scannez pour rejoindre",
-    "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble",
-    "noOpponent": "Aucun adversaire pour l'instant. Jouer contre l'IA ?",
-    "playVsAI": "Jouer contre l'IA"
-  },
-  "meta": {
-    "title": "Blitz & Chill — Echecs Sociaux",
-    "description": "Joue aux echecs solo contre Stockfish, ou defie tes amis. Mises sociales, vrai fun.",
-    "ogGameTitle": "Blitz & Chill — Rejoins ma partie !",
-    "ogGameDescription": "Clique pour jouer aux echecs avec moi."
-  },
-  "theme": {
-    "switchTo": "Passer au theme {theme}",
-    "currentTheme": "Theme actuel : {theme}. Cliquer pour changer."
-  },
-  "review": {
-    "title": "Revoir la partie",
-    "moves": "Coups",
-    "noMoves": "Aucun coup",
-    "first": "Retour au debut",
-    "previous": "Coup precedent",
-    "next": "Coup suivant",
-    "last": "Aller a la fin",
-    "backToHome": "Retour",
-    "accuracy": "Précision"
-  },
-  "analysis": {
-    "analyze": "Analyser",
-    "cancel": "Annuler",
-    "preset": {
-      "quick": "Rapide",
-      "precise": "Precis",
-      "deep": "Approfondi"
-    },
-    "progress": "Analyse {current}/{total} positions...",
-    "evalBar": "Barre d'eval",
-    "evalGraph": "Graphe d'eval",
-    "lines": "Lignes moteur",
-    "annotations": "Annotations",
-    "engineLines": "Lignes du moteur",
-    "noLines": "Pas de lignes disponibles",
-    "brilliant": "Brillant",
-    "best": "Meilleur coup",
-    "excellent": "Excellent",
-    "good": "Bon",
-    "inaccuracy": "Imprécision",
-    "mistake": "Erreur",
-    "blunder": "Gaffe"
-  },
-  "chat": {
-    "title": "Chat",
-    "placeholder": "Ecrivez un message...",
-    "send": "Envoyer",
-    "empty": "Aucun message",
-    "system": "Systeme"
-  },
-  "profile": {
-    "backToLeaderboard": "Retour au classement",
-    "breakdown": "Resultats",
-    "cancel": "Annuler",
-    "deleteAccount": "Supprimer mon compte",
-    "deleteConfirm": "Confirmer la suppression",
-    "deleteError": "Echec de la suppression. Veuillez reessayer.",
-    "deleteWarning": "Cette action est irreversible. Votre profil, classement et sessions seront supprimes.",
-    "draws": "Nulles",
-    "exporting": "Export en cours...",
-    "exportData": "Exporter mes donnees",
-    "exportError": "Echec de l'export. Veuillez reessayer.",
-    "gamesPlayed": "Parties",
-    "losses": "Defaites",
-    "memberSince": "Membre depuis",
-    "myData": "Mes donnees",
-    "playerNotFound": "Joueur introuvable.",
-    "rating": "Classement",
-    "rd": "RD",
-    "signIn": "Se connecter",
-    "signInRequired": "Connectez-vous pour voir votre profil.",
-    "solanaWallet": "Portefeuille Solana",
-    "viewGames": "Voir l'historique des parties",
-    "winRate": "Victoires",
-    "wins": "Victoires"
-  },
-  "leaderboard": {
-    "title": "Classement",
-    "player": "Joueur",
-    "rating": "Classement",
-    "games": "Parties",
-    "noPlayers": "Aucun joueur classe."
-  },
   "games": {
     "title": "Mes parties",
     "noGames": "Aucune partie jouee.",
@@ -235,10 +137,62 @@
       "aborted": "Annule"
     }
   },
-  "cookie": {
-    "notice": "Ce site utilise un seul cookie essentiel pour l'authentification. Aucun tracking, aucune pub, aucun cookie tiers.",
-    "learnMore": "Politique de confidentialite",
-    "dismiss": "OK"
+  "home": {
+    "playOnline": "Jouer en Ligne",
+    "playVsAi": "Jouer vs IA",
+    "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte",
+    "solanaIntegration": "Intégration Solana"
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "player": "Joueur",
+    "rating": "Classement",
+    "games": "Parties",
+    "noPlayers": "Aucun joueur classe."
+  },
+  "meta": {
+    "title": "Blitz & Chill — Echecs Sociaux",
+    "description": "Joue aux echecs solo contre Stockfish, ou defie tes amis. Mises sociales, vrai fun.",
+    "ogGameTitle": "Blitz & Chill — Rejoins ma partie !",
+    "ogGameDescription": "Clique pour jouer aux echecs avec moi."
+  },
+  "nav": {
+    "playSolo": "Jouer Solo",
+    "playOnline": "Jouer en Ligne",
+    "leaderboard": "Classement",
+    "switchLang": "Passer en anglais",
+    "privacy": "Confidentialite",
+    "settings": "Parametres"
+  },
+  "onboarding": {
+    "welcomeTitle": "Bienvenue sur Blitz & Chill",
+    "welcomeSubtitle": "Les echecs, en mode social.",
+    "soloDescription": "Joue contre Stockfish — 10 niveaux de difficulte, du debutant au grand maitre.",
+    "onlineDescription": "Defie un ami par lien, ou trouve un adversaire instantanement.",
+    "getStarted": "C'est parti",
+    "moveTip": "Clique une piece puis sa destination. Ou glisse-depose.",
+    "gotIt": "Compris"
+  },
+  "online": {
+    "title": "Jouer en Ligne",
+    "createGame": "Creer une partie",
+    "joinGame": "Rejoindre",
+    "gameNotFound": "Partie introuvable",
+    "shareLink": "Partagez ce lien pour inviter quelqu'un :",
+    "copyLink": "Copier le lien",
+    "copied": "Copie !",
+    "creating": "Creation de la partie...",
+    "waitingForOpponent": "En attente d'un adversaire",
+    "findMatch": "Trouver un adversaire",
+    "createChallenge": "Creer un lien de defi",
+    "searching": "Recherche d'un adversaire...",
+    "matchFound": "Adversaire trouve !",
+    "cancel": "Annuler",
+    "or": "ou",
+    "scanQR": "Scannez pour rejoindre",
+    "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble",
+    "noOpponent": "Aucun adversaire pour l'instant. Jouer contre l'IA ?",
+    "playVsAI": "Jouer contre l'IA"
   },
   "privacy": {
     "title": "Politique de confidentialite",
@@ -261,6 +215,43 @@
     "deletionDesc": "La suppression de votre compte efface votre profil, classement et sessions. Vos parties restent dans l'historique de vos adversaires, avec votre identite anonymisee.",
     "contactTitle": "Contact",
     "contactDesc": "Pour toute question relative a vos donnees : titoumusic1@gmail.com"
+  },
+  "profile": {
+    "backToLeaderboard": "Retour au classement",
+    "breakdown": "Resultats",
+    "cancel": "Annuler",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteConfirm": "Confirmer la suppression",
+    "deleteError": "Echec de la suppression. Veuillez reessayer.",
+    "deleteWarning": "Cette action est irreversible. Votre profil, classement et sessions seront supprimes.",
+    "draws": "Nulles",
+    "exportData": "Exporter mes donnees",
+    "exportError": "Echec de l'export. Veuillez reessayer.",
+    "exporting": "Export en cours...",
+    "gamesPlayed": "Parties",
+    "losses": "Defaites",
+    "memberSince": "Membre depuis",
+    "myData": "Mes donnees",
+    "playerNotFound": "Joueur introuvable.",
+    "rating": "Classement",
+    "rd": "RD",
+    "signIn": "Se connecter",
+    "signInRequired": "Connectez-vous pour voir votre profil.",
+    "solanaWallet": "Portefeuille Solana",
+    "viewGames": "Voir l'historique des parties",
+    "winRate": "Victoires",
+    "wins": "Victoires"
+  },
+  "review": {
+    "title": "Revoir la partie",
+    "moves": "Coups",
+    "noMoves": "Aucun coup",
+    "first": "Retour au debut",
+    "previous": "Coup precedent",
+    "next": "Coup suivant",
+    "last": "Aller a la fin",
+    "backToHome": "Retour",
+    "accuracy": "Précision"
   },
   "settings": {
     "title": "Parametres",
@@ -299,15 +290,6 @@
     "saved": "Parametres sauvegardes automatiquement",
     "resetOnboarding": "Revoir le tutoriel de bienvenue"
   },
-  "onboarding": {
-    "welcomeTitle": "Bienvenue sur Blitz & Chill",
-    "welcomeSubtitle": "Les echecs, en mode social.",
-    "soloDescription": "Joue contre Stockfish — 10 niveaux de difficulte, du debutant au grand maitre.",
-    "onlineDescription": "Defie un ami par lien, ou trouve un adversaire instantanement.",
-    "getStarted": "C'est parti",
-    "moveTip": "Clique une piece puis sa destination. Ou glisse-depose.",
-    "gotIt": "Compris"
-  },
   "setup": {
     "title": "Nouvelle partie",
     "timeControl": "Cadence",
@@ -334,6 +316,24 @@
     },
     "estimatedRating": "~{rating} ELO",
     "or": "ou"
+  },
+  "solo": {
+    "title": "Jouer vs IA",
+    "difficulty": "Difficulte",
+    "timeControl": "Cadence",
+    "start": "Lancer la partie",
+    "thinking": "L'IA reflechit...",
+    "white": "Blancs",
+    "black": "Noirs",
+    "whiteAi": "Blancs (IA)",
+    "blackAi": "Noirs (IA)",
+    "flip": "Inverser",
+    "switchSides": "Changer de camp",
+    "hint": "Indice"
+  },
+  "theme": {
+    "switchTo": "Passer au theme {theme}",
+    "currentTheme": "Theme actuel : {theme}. Cliquer pour changer."
   },
   "wallet": {
     "solnaBadge": "Insigne Solana:"
