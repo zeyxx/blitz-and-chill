@@ -336,6 +336,32 @@
     "currentTheme": "Current theme: {theme}. Click to switch."
   },
   "wallet": {
-    "solnaBadge": "Solana Badge:"
+    "connectPhantom": "Connect Phantom",
+    "moreWallets": "More Wallets",
+    "disconnect": "Disconnect",
+    "connected": "Connected:",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "loading": "Loading...",
+    "noBadge": "Play a game first to see your Chess Personality badge.",
+    "badgeTitle": "Chess Personality",
+    "confidence": "Confidence: {confidence}%",
+    "gamesAnalyzed": "{count} games analyzed",
+    "staleData": "⏱️ {timeAgo}",
+    "error": "Error",
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "errorNetworkTitle": "Network Error",
+    "errorNetworkDesc": "Check your internet connection.",
+    "errorRateLimitTitle": "Too Many Attempts",
+    "errorRateLimitDesc": "Too many requests. Please try again in 1 minute.",
+    "errorInvalidAddressTitle": "Invalid Address",
+    "errorInvalidAddressDesc": "The wallet address is not valid.",
+    "errorServerTitle": "Server Error",
+    "errorServerDesc": "An error occurred. Please try again.",
+    "errorNoGames": "No games found for this wallet.",
+    "solnaBadge": "Solana Badge:",
+    "chessPersonality": "Chess Personality",
+    "archetype": "{archetype}"
   }
 }

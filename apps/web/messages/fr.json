@@ -336,6 +336,32 @@
     "currentTheme": "Theme actuel : {theme}. Cliquer pour changer."
   },
   "wallet": {
-    "solnaBadge": "Insigne Solana:"
+    "connectPhantom": "Connecter Phantom",
+    "moreWallets": "Plus de portefeuilles",
+    "disconnect": "Se déconnecter",
+    "connected": "Connecté:",
+    "refresh": "Rafraîchir",
+    "refreshing": "Actualisation...",
+    "loading": "Chargement...",
+    "noBadge": "Jouez d'abord une partie pour voir votre insigne de personnalité.",
+    "badgeTitle": "Insigne de personnalité",
+    "confidence": "Confiance: {confidence}%",
+    "gamesAnalyzed": "{count} parties analysées",
+    "staleData": "⏱️ {timeAgo}",
+    "error": "Erreur",
+    "retry": "Réessayer",
+    "retrying": "Nouvelle tentative...",
+    "errorNetworkTitle": "Erreur réseau",
+    "errorNetworkDesc": "Vérifiez votre connexion internet.",
+    "errorRateLimitTitle": "Trop de tentatives",
+    "errorRateLimitDesc": "Trop de demandes. Réessayez dans 1 minute.",
+    "errorInvalidAddressTitle": "Adresse invalide",
+    "errorInvalidAddressDesc": "L'adresse du portefeuille n'est pas valide.",
+    "errorServerTitle": "Erreur serveur",
+    "errorServerDesc": "Une erreur est survenue. Veuillez réessayer.",
+    "errorNoGames": "Aucune partie trouvée pour ce portefeuille.",
+    "solnaBadge": "Insigne Solana:",
+    "chessPersonality": "Personnalité aux échecs",
+    "archetype": "{archetype}"
   }
 }
