@@ -57,12 +57,12 @@ describe('Wallet Integration Tests', () => {
       expect(state.badge).toEqual(mockBadge);
       expect(state.badgeFetchedAt).not.toBeNull();
 
-      // Verify badge in localStorage
+      // Verify badge in localStorage (Zustand persist stores under 'state' key)
       const cached = localStorage.getItem('wallet:cache:mainnet-beta');
       expect(cached).toBeDefined();
       const parsed = JSON.parse(cached!);
-      expect(parsed.badge).toEqual(mockBadge);
-      expect(parsed.address).toBe('DJNdu15RH8XSWUVYHfGKzqsT3u6CtgZmRNT5uWFfmAhs');
+      expect(parsed.state.badge).toEqual(mockBadge);
+      expect(parsed.state.address).toBe('DJNdu15RH8XSWUVYHfGKzqsT3u6CtgZmRNT5uWFfmAhs');
     });
 
     it('should cache badge and reuse on subsequent calls', async () => {
@@ -381,11 +381,12 @@ describe('Wallet Integration Tests', () => {
       useWalletStore.getState().setAddress('wallet123');
       await useWalletStore.getState().refetchBadge('wallet123');
 
-      // Check cache exists
+      // Check cache exists (Zustand persist stores under 'state' key)
       const cached = localStorage.getItem('wallet:cache:mainnet-beta');
       expect(cached).toBeDefined();
       const parsed = JSON.parse(cached!);
-      expect(parsed.expiresAt).toBeGreaterThan(Date.now());
+      expect(parsed.state.badgeFetchedAt).not.toBeNull();
+      expect(parsed.state.badgeFetchedAt).toBeLessThanOrEqual(Date.now());
     });
   });
 

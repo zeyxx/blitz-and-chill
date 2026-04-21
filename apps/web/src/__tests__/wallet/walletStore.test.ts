@@ -91,13 +91,12 @@ describe('walletStore', () => {
       const cached = localStorage.getItem('wallet:cache:mainnet-beta');
       expect(cached).toBeDefined();
       const parsed = JSON.parse(cached!);
-      expect(parsed.badge).toEqual(mockBadge);
-      expect(parsed.address).toBe('wallet123');
-      expect(parsed.fetchedAt).toBe(now);
-      expect(parsed.expiresAt).toBe(now + 3600000);
+      expect(parsed.state.badge).toEqual(mockBadge);
+      expect(parsed.state.address).toBe('wallet123');
+      expect(parsed.state.badgeFetchedAt).toBe(now);
     });
 
-    it('should not store in localStorage if address is null', () => {
+    it('should persist full state even when address is null', () => {
       const mockBadge: Badge = {
         archetype: 'Barbare',
         confidence: 0.72,
@@ -115,8 +114,12 @@ describe('walletStore', () => {
       const now = Date.now();
       useWalletStore.getState().setBadge(mockBadge, now);
 
+      // With persist middleware, entire state is always stored
       const cached = localStorage.getItem('wallet:cache:mainnet-beta');
-      expect(cached).toBeNull();
+      expect(cached).toBeDefined();
+      const parsed = JSON.parse(cached!);
+      expect(parsed.state.address).toBeNull();
+      expect(parsed.state.badge).toEqual(mockBadge);
     });
 
     it('should set badge to null', () => {
@@ -385,8 +388,8 @@ describe('walletStore', () => {
       const cached = localStorage.getItem('wallet:cache:mainnet-beta');
       expect(cached).toBeDefined();
       const parsed = JSON.parse(cached!);
-      expect(parsed.badge).toEqual(mockBadge);
-      expect(parsed.address).toBe('wallet123');
+      expect(parsed.state.badge).toEqual(mockBadge);
+      expect(parsed.state.address).toBe('wallet123');
     });
   });
 });

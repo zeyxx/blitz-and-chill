@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { Badge, WalletState, BadgeResponse } from './types';
 
 const BADGE_CACHE_KEY = 'wallet:cache:mainnet-beta';
@@ -13,111 +14,90 @@ interface WalletStore extends WalletState {
   refetchBadge: (address: string) => Promise<void>;
 }
 
-export const useWalletStore = create<WalletStore>((set) => {
-  // Hydrate from localStorage on init
-  const cached = localStorage.getItem(BADGE_CACHE_KEY);
-  const initialState = cached ? JSON.parse(cached) : {};
-
-  return {
-    address: initialState.address || null,
-    isConnected: !!initialState.address,
-    badge: initialState.badge || null,
-    badgeFetchedAt: initialState.fetchedAt || null,
-    isLoading: false,
-    error: null,
-
-    setBadge: (badge, now) => set((state) => {
-      const newState = {
-        badge,
-        badgeFetchedAt: now,
-        error: null,
-        isLoading: false,
-      };
-      if (state.address) {
-        localStorage.setItem(BADGE_CACHE_KEY, JSON.stringify({
-          address: state.address,
-          badge,
-          fetchedAt: now,
-          expiresAt: now + CACHE_TTL,
-        }));
-      }
-      return newState;
-    }),
-
-    setError: (error) => set({
-      error,
-      isLoading: false,
-    }),
-
-    setLoading: (loading) => set({ isLoading: loading }),
-
-    setAddress: (address) => set({
-      address,
-      isConnected: !!address,
-    }),
-
-    clearWallet: () => set({
+export const useWalletStore = create<WalletStore>()(
+  persist(
+    (set) => ({
       address: null,
       isConnected: false,
       badge: null,
       badgeFetchedAt: null,
+      isLoading: false,
       error: null,
-    }),
 
-    refetchBadge: async (address) => {
-      set({ isLoading: true });
-      try {
-        const response = await fetch(
-          `/api/personality/badge?address=${encodeURIComponent(address)}`
-        );
+      setBadge: (badge, now) => set({
+        badge,
+        badgeFetchedAt: now,
+        error: null,
+        isLoading: false,
+      }),
 
-        if (!response.ok) {
-          if (response.status === 429) {
-            set({ error: 'Rate limited. Try again in 1 minute.', isLoading: false });
-          } else if (response.status === 400) {
-            set({ error: 'Invalid wallet address.', isLoading: false });
-          } else if (response.status === 404) {
-            set({
-              badge: null,
-              badgeFetchedAt: Date.now(),
-              error: null,
-              isLoading: false,
-            });
-          } else {
-            set({ error: 'Couldn\'t fetch badge. Try again.', isLoading: false });
+      setError: (error) => set({
+        error,
+        isLoading: false,
+      }),
+
+      setLoading: (loading) => set({ isLoading: loading }),
+
+      setAddress: (address) => set({
+        address,
+        isConnected: !!address,
+      }),
+
+      clearWallet: () => set({
+        address: null,
+        isConnected: false,
+        badge: null,
+        badgeFetchedAt: null,
+        error: null,
+      }),
+
+      refetchBadge: async (address) => {
+        set({ isLoading: true });
+        try {
+          const response = await fetch(
+            `/api/personality/badge?address=${encodeURIComponent(address)}`
+          );
+
+          if (!response.ok) {
+            if (response.status === 429) {
+              set({ error: 'Rate limited. Try again in 1 minute.', isLoading: false });
+            } else if (response.status === 400) {
+              set({ error: 'Invalid wallet address.', isLoading: false });
+            } else if (response.status === 404) {
+              set({
+                badge: null,
+                badgeFetchedAt: Date.now(),
+                error: null,
+                isLoading: false,
+              });
+            } else {
+              set({ error: 'Couldn\'t fetch badge. Try again.', isLoading: false });
+            }
+            return;
           }
-          return;
-        }
 
-        const data: BadgeResponse = await response.json();
+          const data: BadgeResponse = await response.json();
 
-        if (data.error) {
-          set({ error: data.error, isLoading: false });
-        } else {
-          set((state) => {
-            const newState = {
+          if (data.error) {
+            set({ error: data.error, isLoading: false });
+          } else {
+            set({
               badge: data.badge || null,
               badgeFetchedAt: Date.now(),
               error: null,
               isLoading: false,
-            };
-            if (state.address) {
-              localStorage.setItem(BADGE_CACHE_KEY, JSON.stringify({
-                address: state.address,
-                badge: data.badge || null,
-                fetchedAt: Date.now(),
-                expiresAt: Date.now() + CACHE_TTL,
-              }));
-            }
-            return newState;
+            });
+          }
+        } catch (e) {
+          set({
+            error: 'Network error. Check your connection.',
+            isLoading: false,
           });
         }
-      } catch (e) {
-        set({
-          error: 'Network error. Check your connection.',
-          isLoading: false,
-        });
-      }
-    },
-  };
-});
+      },
+    }),
+    {
+      name: BADGE_CACHE_KEY,
+    }
+  )
+);
