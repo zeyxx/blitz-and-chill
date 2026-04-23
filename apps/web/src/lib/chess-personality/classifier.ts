@@ -76,9 +76,12 @@ function classifyArchetype(signals: PlayerSignals): ArchetypeId {
 }
 
 function computeConfidence(gamesAnalyzed: number): PersonalityConfidence {
-  if (gamesAnalyzed < 3) return "low";
-  if (gamesAnalyzed < 10) return "medium";
-  return "high";
+  if (gamesAnalyzed === 0) return 0;
+  // Seuil anti-Sybil au 5ème jeu -> φ⁻¹ = 0.618
+  if (gamesAnalyzed >= 5) {
+    return Math.min(0.99, 0.618 + (gamesAnalyzed - 5) * 0.05); 
+  }
+  return 0.12 * gamesAnalyzed;
 }
 
 function buildStats(signals: PlayerSignals): { label: string; value: string }[] {

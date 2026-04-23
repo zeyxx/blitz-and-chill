@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useWalletStore } from '../../lib/wallet/walletStore';
-import type { Badge } from '../../lib/wallet/types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 describe('Wallet Integration Tests', () => {
   beforeEach(() => {
@@ -18,18 +18,19 @@ describe('Wallet Integration Tests', () => {
 
   describe('Full wallet flow', () => {
     it('should fetch badge on address change and store in localStorage', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Fantôme',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Fantôme', tagline: "Test" },
         confidence: 0.85,
         signals: {
-          time: 75,
-          variance: 60,
-          aggression: 50,
-          resign_rate: 20,
-          game_length: 70,
-          opening_speed: 80,
+          avgTimeMsPerMove: 75,
+          timeVarianceMs: 60,
+          aggressionScore: 50,
+          resignRate: 20,
+          avgGameLength: 70,
+          openingSpeedRatio: 80,
+          gamesAnalyzed: 50,
         },
-        gamesAnalyzed: 50,
+        stats: [],
       };
 
       global.fetch = vi.fn().mockResolvedValue({
@@ -66,18 +67,19 @@ describe('Wallet Integration Tests', () => {
     });
 
     it('should cache badge and reuse on subsequent calls', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Sniper',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Sniper', tagline: "Test" },
         confidence: 0.92,
         signals: {
-          time: 95,
-          variance: 20,
-          aggression: 30,
-          resign_rate: 10,
-          game_length: 85,
-          opening_speed: 98,
+          avgTimeMsPerMove: 95,
+          timeVarianceMs: 20,
+          aggressionScore: 30,
+          resignRate: 10,
+          avgGameLength: 85,
+          openingSpeedRatio: 98,
+          gamesAnalyzed: 100,
         },
-        gamesAnalyzed: 100,
+        stats: [],
       };
 
       global.fetch = vi.fn().mockResolvedValue({
@@ -211,18 +213,19 @@ describe('Wallet Integration Tests', () => {
       expect(useWalletStore.getState().error).not.toBeNull();
 
       // Second: recover with successful fetch
-      const mockBadge: Badge = {
-        archetype: 'Équilibré',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Équilibré', tagline: "Test" },
         confidence: 0.78,
         signals: {
-          time: 50,
-          variance: 50,
-          aggression: 50,
-          resign_rate: 50,
-          game_length: 50,
-          opening_speed: 50,
+          avgTimeMsPerMove: 50,
+          timeVarianceMs: 50,
+          aggressionScore: 50,
+          resignRate: 50,
+          avgGameLength: 50,
+          openingSpeedRatio: 50,
+          gamesAnalyzed: 75,
         },
-        gamesAnalyzed: 75,
+        stats: [],
       };
 
       (global.fetch as any).mockResolvedValueOnce({
@@ -269,18 +272,19 @@ describe('Wallet Integration Tests', () => {
 
   describe('Disconnect flow', () => {
     it('should clear wallet and remove cached badge on disconnect', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Chercheur',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Chercheur', tagline: "Test" },
         confidence: 0.81,
         signals: {
-          time: 65,
-          variance: 35,
-          aggression: 45,
-          resign_rate: 30,
-          game_length: 60,
-          opening_speed: 55,
+          avgTimeMsPerMove: 65,
+          timeVarianceMs: 35,
+          aggressionScore: 45,
+          resignRate: 30,
+          avgGameLength: 60,
+          openingSpeedRatio: 55,
+          gamesAnalyzed: 80,
         },
-        gamesAnalyzed: 80,
+        stats: [],
       };
 
       // Set up wallet with badge
@@ -308,18 +312,19 @@ describe('Wallet Integration Tests', () => {
 
   describe('Concurrent operations', () => {
     it('should handle concurrent refetch calls', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Attaquant',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Attaquant', tagline: "Test" },
         confidence: 0.88,
         signals: {
-          time: 40,
-          variance: 75,
-          aggression: 90,
-          resign_rate: 15,
-          game_length: 45,
-          opening_speed: 70,
+          avgTimeMsPerMove: 40,
+          timeVarianceMs: 75,
+          aggressionScore: 90,
+          resignRate: 15,
+          avgGameLength: 45,
+          openingSpeedRatio: 70,
+          gamesAnalyzed: 60,
         },
-        gamesAnalyzed: 60,
+        stats: [],
       };
 
       let callCount = 0;
@@ -355,18 +360,19 @@ describe('Wallet Integration Tests', () => {
 
   describe('Cache expiration', () => {
     it('should keep cache across refreshes for later hydration', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Défenseur',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Défenseur', tagline: "Test" },
         confidence: 0.79,
         signals: {
-          time: 70,
-          variance: 30,
-          aggression: 20,
-          resign_rate: 60,
-          game_length: 75,
-          opening_speed: 40,
+          avgTimeMsPerMove: 70,
+          timeVarianceMs: 30,
+          aggressionScore: 20,
+          resignRate: 60,
+          avgGameLength: 75,
+          openingSpeedRatio: 40,
+          gamesAnalyzed: 90,
         },
-        gamesAnalyzed: 90,
+        stats: [],
       };
 
       global.fetch = vi.fn().mockResolvedValue({

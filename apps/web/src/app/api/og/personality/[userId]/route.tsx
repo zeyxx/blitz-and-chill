@@ -25,8 +25,8 @@ function confidencePhrase(
   confidence: PersonalityConfidence,
   gamesAnalyzed: number
 ): string {
-  if (confidence === "low") return `Esquisse sur ${gamesAnalyzed} parties.`;
-  if (confidence === "medium") return `Révélé sur ${gamesAnalyzed} parties.`;
+  if (confidence < 0.6) return `Esquisse sur ${gamesAnalyzed} parties.`;
+  if (confidence < 0.9) return `Révélé sur ${gamesAnalyzed} parties.`;
   return `Affirmé sur ${gamesAnalyzed} parties.`;
 }
 

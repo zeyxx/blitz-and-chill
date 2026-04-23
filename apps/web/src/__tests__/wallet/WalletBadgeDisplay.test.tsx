@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Badge } from '../../lib/wallet/types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 /**
  * WalletBadgeDisplay Component Tests
@@ -11,7 +11,7 @@ import type { Badge } from '../../lib/wallet/types';
 
 // Type definitions matching the component props
 interface WalletBadgeDisplayProps {
-  badge: Badge | null;
+  badge: PersonalityResult | null;
   isFetching: boolean;
   isFresh: boolean;
   timeAgo: string | null;
@@ -61,18 +61,19 @@ function getExpectedDisplay(props: WalletBadgeDisplayProps): {
 }
 
 describe('WalletBadgeDisplay rendering logic', () => {
-  const mockBadge: Badge = {
-    archetype: 'Fantôme',
+  const mockBadge: PersonalityResult = {
+    archetype: { id: "fantome", name: "Fantôme", tagline: "Tu ne sacrifies pas..." },
     confidence: 0.85,
     signals: {
-      time: 75,
-      variance: 60,
-      aggression: 50,
-      resign_rate: 20,
-      game_length: 70,
-      opening_speed: 80,
+      avgTimeMsPerMove: 75,
+      timeVarianceMs: 60,
+      aggressionScore: 50,
+      resignRate: 20,
+      avgGameLength: 70,
+      openingSpeedRatio: 80,
+      gamesAnalyzed: 50,
     },
-    gamesAnalyzed: 50,
+    stats: []
   };
 
   beforeEach(() => {
@@ -300,7 +301,7 @@ describe('WalletBadgeDisplay rendering logic', () => {
 
   describe('badge content logic', () => {
     it('should display correct archetype', () => {
-      expect(mockBadge.archetype).toBe('Fantôme');
+      expect(mockBadge.archetype.name).toBe('Fantôme');
     });
 
     it('should display correct confidence', () => {
@@ -311,7 +312,7 @@ describe('WalletBadgeDisplay rendering logic', () => {
     });
 
     it('should display correct games analyzed count', () => {
-      expect(mockBadge.gamesAnalyzed).toBe(50);
+      expect(mockBadge.signals.gamesAnalyzed).toBe(50);
     });
 
     it('should handle different badge archetypes', () => {
@@ -328,21 +329,22 @@ describe('WalletBadgeDisplay rendering logic', () => {
       ];
 
       archetypes.forEach((archetype) => {
-        const badge: Badge = {
-          archetype: archetype as any,
+        const badge: PersonalityResult = {
+          archetype: { id: "fantome", name: archetype, tagline: "Test" },
           confidence: 0.75,
           signals: {
-            time: 50,
-            variance: 50,
-            aggression: 50,
-            resign_rate: 50,
-            game_length: 50,
-            opening_speed: 50,
+            avgTimeMsPerMove: 50,
+            timeVarianceMs: 50,
+            aggressionScore: 50,
+            resignRate: 50,
+            avgGameLength: 50,
+            openingSpeedRatio: 50,
+            gamesAnalyzed: 50,
           },
-          gamesAnalyzed: 50,
+          stats: []
         };
 
-        expect(badge.archetype).toBe(archetype);
+        expect(badge.archetype.name).toBe(archetype);
       });
     });
   });

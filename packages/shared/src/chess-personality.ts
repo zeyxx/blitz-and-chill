@@ -38,7 +38,7 @@ export interface ArchetypeInfo {
   tagline: string;
 }
 
-export type PersonalityConfidence = "low" | "medium" | "high";
+export type PersonalityConfidence = number;
 
 export interface PersonalityResult {
   archetype: ArchetypeInfo;

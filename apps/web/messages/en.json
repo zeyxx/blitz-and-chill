@@ -40,7 +40,7 @@
   },
   "common": {
     "appName": "Blitz & Chill",
-    "tagline": "Chess, but social. Play solo against AI, challenge friends, stake your coins."
+    "tagline": "Discover your true chess archetype. Play locally, verify on-chain."
   },
   "cookie": {
     "notice": "This site uses a single essential cookie for authentication. No tracking, no ads, no third-party cookies.",
@@ -141,7 +141,7 @@
     "playOnline": "Play Online",
     "playVsAi": "Play vs AI",
     "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels",
-    "solanaIntegration": "Solana Integration"
+    "solanaIntegration": "On-chain Reputation"
   },
   "leaderboard": {
     "title": "Leaderboard",

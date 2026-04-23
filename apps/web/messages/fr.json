@@ -40,7 +40,7 @@
   },
   "common": {
     "appName": "Blitz & Chill",
-    "tagline": "Les echecs, en mode social. Joue contre l'IA, defie tes amis, mise tes coins."
+    "tagline": "Découvrez votre véritable archétype. Jouez en local, vérifiez on-chain."
   },
   "cookie": {
     "notice": "Ce site utilise un seul cookie essentiel pour l'authentification. Aucun tracking, aucune pub, aucun cookie tiers.",
@@ -141,7 +141,7 @@
     "playOnline": "Jouer en Ligne",
     "playVsAi": "Jouer vs IA",
     "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte",
-    "solanaIntegration": "Intégration Solana"
+    "solanaIntegration": "Réputation On-chain"
   },
   "leaderboard": {
     "title": "Classement",

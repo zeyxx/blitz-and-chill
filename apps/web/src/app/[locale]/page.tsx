@@ -20,15 +20,18 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
           <Link
             href="/play/solo"
-            className="px-8 py-3 bg-success hover:bg-success-hover text-white rounded-lg font-semibold text-lg transition-colors"
+            className="px-8 py-3 bg-accent hover:opacity-90 text-accent-foreground rounded-lg font-semibold text-lg transition-colors"
           >
             {t("home.playVsAi")}
           </Link>
+        </div>
+
+        <div className="pt-2">
           <Link
             href="/play/online"
-            className="px-8 py-3 bg-accent hover:opacity-90 text-accent-foreground rounded-lg font-semibold text-lg transition-colors"
+            className="text-sm text-foreground/50 hover:text-foreground/80 transition-colors"
           >
-            {t("home.playOnline")}
+            {t("home.playOnline")} (Beta)
           </Link>
         </div>
 

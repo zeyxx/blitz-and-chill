@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Badge, WalletState, BadgeResponse } from './types';
+import type { WalletState, BadgeResponse } from './types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 const BADGE_CACHE_KEY = 'wallet:cache:mainnet-beta';
 const CACHE_TTL = 3600000; // 1 hour
 
 interface WalletStore extends WalletState {
-  setBadge: (badge: Badge | null, now: number) => void;
+  setBadge: (badge: PersonalityResult | null, now: number) => void;
   setError: (error: string | null) => void;
   setLoading: (loading: boolean) => void;
   setAddress: (address: string | null) => void;

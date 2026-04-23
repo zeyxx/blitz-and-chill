@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { Badge } from '../../lib/wallet/types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 interface WalletBadgeDisplayProps {
-  badge: Badge | null;
+  badge: PersonalityResult | null;
   isFetching: boolean;
   isFresh: boolean;
   timeAgo: string | null;
@@ -47,12 +47,12 @@ export const WalletBadgeDisplay = ({
     <div className="p-4 bg-card border border-card-border rounded">
       <div className="flex justify-between items-start">
         <div className="flex-1">
-          <h3 className="font-bold text-accent">{badge.archetype}</h3>
+          <h3 className="font-bold text-accent">{badge.archetype.name}</h3>
           <p className="text-xs text-foreground/70 mt-1">
             {t('confidence', { confidence: Math.round(badge.confidence * 100) })}
           </p>
           <p className="text-xs text-foreground/60 mt-1">
-            {t('gamesAnalyzed', { count: badge.gamesAnalyzed })}
+            {t('gamesAnalyzed', { count: badge.signals.gamesAnalyzed })}
           </p>
           {timeAgo && !isFresh && (
             <p className="text-xs text-foreground/50 mt-2">

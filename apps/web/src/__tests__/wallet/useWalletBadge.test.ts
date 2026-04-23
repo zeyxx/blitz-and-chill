@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useWalletStore } from '../../lib/wallet/walletStore';
-import type { Badge } from '../../lib/wallet/types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 /**
  * useWalletBadge Hook Tests
@@ -27,18 +27,19 @@ describe('useWalletBadge logic', () => {
 
   describe('freshness calculation', () => {
     it('should calculate isFresh as true when badge is recent (< 1 hour)', () => {
-      const mockBadge: Badge = {
-        archetype: 'Fantôme',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Fantôme', tagline: "Test" },
         confidence: 0.85,
         signals: {
-          time: 75,
-          variance: 60,
-          aggression: 50,
-          resign_rate: 20,
-          game_length: 70,
-          opening_speed: 80,
+          avgTimeMsPerMove: 75,
+          timeVarianceMs: 60,
+          aggressionScore: 50,
+          resignRate: 20,
+          avgGameLength: 70,
+          openingSpeedRatio: 80,
+          gamesAnalyzed: 50,
         },
-        gamesAnalyzed: 50,
+        stats: [],
       };
 
       const now = Date.now();
@@ -54,18 +55,19 @@ describe('useWalletBadge logic', () => {
     });
 
     it('should calculate isFresh as false when badge is stale (> 1 hour)', () => {
-      const mockBadge: Badge = {
-        archetype: 'Barbare',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Barbare', tagline: "Test" },
         confidence: 0.72,
         signals: {
-          time: 20,
-          variance: 85,
-          aggression: 95,
-          resign_rate: 5,
-          game_length: 40,
-          opening_speed: 30,
+          avgTimeMsPerMove: 20,
+          timeVarianceMs: 85,
+          aggressionScore: 95,
+          resignRate: 5,
+          avgGameLength: 40,
+          openingSpeedRatio: 30,
+          gamesAnalyzed: 25,
         },
-        gamesAnalyzed: 25,
+        stats: [],
       };
 
       // Set badge with timestamp 2 hours ago
@@ -106,18 +108,19 @@ describe('useWalletBadge logic', () => {
     }
 
     it('should format timeAgo as "just now" for recent badges', () => {
-      const mockBadge: Badge = {
-        archetype: 'Équilibré',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Équilibré', tagline: "Test" },
         confidence: 0.78,
         signals: {
-          time: 50,
-          variance: 50,
-          aggression: 50,
-          resign_rate: 50,
-          game_length: 50,
-          opening_speed: 50,
+          avgTimeMsPerMove: 50,
+          timeVarianceMs: 50,
+          aggressionScore: 50,
+          resignRate: 50,
+          avgGameLength: 50,
+          openingSpeedRatio: 50,
+          gamesAnalyzed: 75,
         },
-        gamesAnalyzed: 75,
+        stats: [],
       };
 
       const now = Date.now();
@@ -130,18 +133,19 @@ describe('useWalletBadge logic', () => {
     });
 
     it('should format timeAgo in minutes', () => {
-      const mockBadge: Badge = {
-        archetype: 'Sniper',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Sniper', tagline: "Test" },
         confidence: 0.92,
         signals: {
-          time: 95,
-          variance: 20,
-          aggression: 30,
-          resign_rate: 10,
-          game_length: 85,
-          opening_speed: 98,
+          avgTimeMsPerMove: 95,
+          timeVarianceMs: 20,
+          aggressionScore: 30,
+          resignRate: 10,
+          avgGameLength: 85,
+          openingSpeedRatio: 98,
+          gamesAnalyzed: 100,
         },
-        gamesAnalyzed: 100,
+        stats: [],
       };
 
       // Set badge 30 minutes ago
@@ -155,18 +159,19 @@ describe('useWalletBadge logic', () => {
     });
 
     it('should format timeAgo in hours', () => {
-      const mockBadge: Badge = {
-        archetype: 'Chercheur',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Chercheur', tagline: "Test" },
         confidence: 0.81,
         signals: {
-          time: 65,
-          variance: 35,
-          aggression: 45,
-          resign_rate: 30,
-          game_length: 60,
-          opening_speed: 55,
+          avgTimeMsPerMove: 65,
+          timeVarianceMs: 35,
+          aggressionScore: 45,
+          resignRate: 30,
+          avgGameLength: 60,
+          openingSpeedRatio: 55,
+          gamesAnalyzed: 80,
         },
-        gamesAnalyzed: 80,
+        stats: [],
       };
 
       // Set badge 5 hours ago
@@ -180,18 +185,19 @@ describe('useWalletBadge logic', () => {
     });
 
     it('should format timeAgo in days', () => {
-      const mockBadge: Badge = {
-        archetype: 'Défenseur',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Défenseur', tagline: "Test" },
         confidence: 0.79,
         signals: {
-          time: 70,
-          variance: 30,
-          aggression: 20,
-          resign_rate: 60,
-          game_length: 75,
-          opening_speed: 40,
+          avgTimeMsPerMove: 70,
+          timeVarianceMs: 30,
+          aggressionScore: 20,
+          resignRate: 60,
+          avgGameLength: 75,
+          openingSpeedRatio: 40,
+          gamesAnalyzed: 90,
         },
-        gamesAnalyzed: 90,
+        stats: [],
       };
 
       // Set badge 3 days ago
@@ -254,18 +260,19 @@ describe('useWalletBadge logic', () => {
     });
 
     it('should update store state after successful refetch', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Attaquant',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Attaquant', tagline: "Test" },
         confidence: 0.88,
         signals: {
-          time: 40,
-          variance: 75,
-          aggression: 90,
-          resign_rate: 15,
-          game_length: 45,
-          opening_speed: 70,
+          avgTimeMsPerMove: 40,
+          timeVarianceMs: 75,
+          aggressionScore: 90,
+          resignRate: 15,
+          avgGameLength: 45,
+          openingSpeedRatio: 70,
+          gamesAnalyzed: 60,
         },
-        gamesAnalyzed: 60,
+        stats: [],
       };
 
       (global.fetch as any).mockResolvedValueOnce({
@@ -304,18 +311,19 @@ describe('useWalletBadge logic', () => {
 
   describe('store state persistence', () => {
     it('should persist badge in store state', () => {
-      const mockBadge: Badge = {
-        archetype: 'Calculateur',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Calculateur', tagline: "Test" },
         confidence: 0.76,
         signals: {
-          time: 85,
-          variance: 25,
-          aggression: 40,
-          resign_rate: 25,
-          game_length: 80,
-          opening_speed: 60,
+          avgTimeMsPerMove: 85,
+          timeVarianceMs: 25,
+          aggressionScore: 40,
+          resignRate: 25,
+          avgGameLength: 80,
+          openingSpeedRatio: 60,
+          gamesAnalyzed: 55,
         },
-        gamesAnalyzed: 55,
+        stats: [],
       };
 
       useWalletStore.getState().setAddress('wallet123');

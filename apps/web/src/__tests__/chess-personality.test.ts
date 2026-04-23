@@ -203,18 +203,19 @@ describe("classify", () => {
     expect(r.archetype.tagline).toBeTruthy();
     expect(r.signals).toBeDefined();
     expect(r.stats).toHaveLength(3);
-    expect(["low", "medium", "high"]).toContain(r.confidence);
+    expect(typeof r.confidence).toBe("number");
   });
 
   describe("confidence", () => {
-    it("low  — fewer than 3 games", () => {
-      expect(classify(anarchisteSignals({ gamesAnalyzed: 2 }))!.confidence).toBe("low");
+    it("scales linearly below 5 games", () => {
+      expect(classify(anarchisteSignals({ gamesAnalyzed: 1 }))!.confidence).toBe(0.12);
+      expect(classify(anarchisteSignals({ gamesAnalyzed: 4 }))!.confidence).toBe(0.48);
     });
-    it("medium — 3 to 9 games", () => {
-      expect(classify(anarchisteSignals({ gamesAnalyzed: 7 }))!.confidence).toBe("medium");
+    it("crosses the 0.618 threshold at exactly 5 games", () => {
+      expect(classify(anarchisteSignals({ gamesAnalyzed: 5 }))!.confidence).toBe(0.618);
     });
-    it("high  — 10 or more games", () => {
-      expect(classify(anarchisteSignals({ gamesAnalyzed: 10 }))!.confidence).toBe("high");
+    it("caps at 0.99 for many games", () => {
+      expect(classify(anarchisteSignals({ gamesAnalyzed: 100 }))!.confidence).toBe(0.99);
     });
   });
 

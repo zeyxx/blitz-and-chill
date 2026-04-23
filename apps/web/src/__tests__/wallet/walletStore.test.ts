@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useWalletStore } from '../../lib/wallet/walletStore';
-import type { Badge } from '../../lib/wallet/types';
+import type { PersonalityResult } from '@blitzchill/shared';
 
 describe('walletStore', () => {
   beforeEach(() => {
@@ -28,18 +28,19 @@ describe('walletStore', () => {
     });
 
     it('should have localStorage cache methods available', () => {
-      const mockBadge: Badge = {
-        archetype: 'Fantôme',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Fantôme', tagline: "Test" },
         confidence: 0.85,
         signals: {
-          time: 75,
-          variance: 60,
-          aggression: 50,
-          resign_rate: 20,
-          game_length: 70,
-          opening_speed: 80,
+          avgTimeMsPerMove: 75,
+          timeVarianceMs: 60,
+          aggressionScore: 50,
+          resignRate: 20,
+          avgGameLength: 70,
+          openingSpeedRatio: 80,
+          gamesAnalyzed: 50,
         },
-        gamesAnalyzed: 50,
+        stats: [],
       };
 
       const now = Date.now();
@@ -65,18 +66,19 @@ describe('walletStore', () => {
 
   describe('setBadge', () => {
     it('should setBadge and store in localStorage', () => {
-      const mockBadge: Badge = {
-        archetype: 'Fantôme',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Fantôme', tagline: "Test" },
         confidence: 0.85,
         signals: {
-          time: 75,
-          variance: 60,
-          aggression: 50,
-          resign_rate: 20,
-          game_length: 70,
-          opening_speed: 80,
+          avgTimeMsPerMove: 75,
+          timeVarianceMs: 60,
+          aggressionScore: 50,
+          resignRate: 20,
+          avgGameLength: 70,
+          openingSpeedRatio: 80,
+          gamesAnalyzed: 50,
         },
-        gamesAnalyzed: 50,
+        stats: [],
       };
 
       const now = Date.now();
@@ -97,18 +99,19 @@ describe('walletStore', () => {
     });
 
     it('should persist full state even when address is null', () => {
-      const mockBadge: Badge = {
-        archetype: 'Barbare',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Barbare', tagline: "Test" },
         confidence: 0.72,
         signals: {
-          time: 20,
-          variance: 85,
-          aggression: 95,
-          resign_rate: 5,
-          game_length: 40,
-          opening_speed: 30,
+          avgTimeMsPerMove: 20,
+          timeVarianceMs: 85,
+          aggressionScore: 95,
+          resignRate: 5,
+          avgGameLength: 40,
+          openingSpeedRatio: 30,
+          gamesAnalyzed: 25,
         },
-        gamesAnalyzed: 25,
+        stats: [],
       };
 
       const now = Date.now();
@@ -192,18 +195,19 @@ describe('walletStore', () => {
 
   describe('clearWallet', () => {
     it('should clearWallet and reset all state', () => {
-      const mockBadge: Badge = {
-        archetype: 'Sniper',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Sniper', tagline: "Test" },
         confidence: 0.92,
         signals: {
-          time: 95,
-          variance: 20,
-          aggression: 30,
-          resign_rate: 10,
-          game_length: 85,
-          opening_speed: 98,
+          avgTimeMsPerMove: 95,
+          timeVarianceMs: 20,
+          aggressionScore: 30,
+          resignRate: 10,
+          avgGameLength: 85,
+          openingSpeedRatio: 98,
+          gamesAnalyzed: 100,
         },
-        gamesAnalyzed: 100,
+        stats: [],
       };
 
       const now = Date.now();
@@ -244,18 +248,19 @@ describe('walletStore', () => {
     });
 
     it('should fetch badge and store in state', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Équilibré',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Équilibré', tagline: "Test" },
         confidence: 0.78,
         signals: {
-          time: 50,
-          variance: 50,
-          aggression: 50,
-          resign_rate: 50,
-          game_length: 50,
-          opening_speed: 50,
+          avgTimeMsPerMove: 50,
+          timeVarianceMs: 50,
+          aggressionScore: 50,
+          resignRate: 50,
+          avgGameLength: 50,
+          openingSpeedRatio: 50,
+          gamesAnalyzed: 75,
         },
-        gamesAnalyzed: 75,
+        stats: [],
       };
 
       (global.fetch as any).mockResolvedValueOnce({
@@ -359,18 +364,19 @@ describe('walletStore', () => {
     });
 
     it('should store fetched badge in localStorage', async () => {
-      const mockBadge: Badge = {
-        archetype: 'Attaquant',
+      const mockBadge: PersonalityResult = {
+        archetype: { id: "fantome", name: 'Attaquant', tagline: "Test" },
         confidence: 0.88,
         signals: {
-          time: 40,
-          variance: 75,
-          aggression: 90,
-          resign_rate: 15,
-          game_length: 45,
-          opening_speed: 70,
+          avgTimeMsPerMove: 40,
+          timeVarianceMs: 75,
+          aggressionScore: 90,
+          resignRate: 15,
+          avgGameLength: 45,
+          openingSpeedRatio: 70,
+          gamesAnalyzed: 60,
         },
-        gamesAnalyzed: 60,
+        stats: [],
       };
 
       (global.fetch as any).mockResolvedValueOnce({
