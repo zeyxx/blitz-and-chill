@@ -46,7 +46,7 @@ export const WalletBadgeDisplay = ({
   return (
     <div className="p-4 bg-card border border-card-border rounded">
       <div className="flex justify-between items-start">
-        <div>
+        <div className="flex-1">
           <h3 className="font-bold text-accent">{badge.archetype}</h3>
           <p className="text-xs text-foreground/70 mt-1">
             {t('confidence', { confidence: Math.round(badge.confidence * 100) })}
@@ -60,13 +60,15 @@ export const WalletBadgeDisplay = ({
             </p>
           )}
         </div>
-        <button
-          onClick={onRefresh}
-          disabled={isFetching || isFresh}
-          className="px-3 py-1 bg-accent text-accent-foreground text-xs rounded hover:opacity-90 disabled:opacity-50"
-        >
-          {isFetching ? t('refreshing') : t('refresh')}
-        </button>
+        <div className="flex gap-2 ml-4">
+          <button
+            onClick={onRefresh}
+            disabled={isFetching || isFresh}
+            className="px-3 py-1 bg-accent text-accent-foreground text-xs rounded hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+          >
+            {isFetching ? t('refreshing') : t('refresh')}
+          </button>
+        </div>
       </div>
     </div>
   );

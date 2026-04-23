@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useWallet } from '@solana/wallet-adapter-react';
+import { Link } from '@/i18n/navigation';
 import { useWalletStore } from '../../lib/wallet/walletStore';
 import { useSolanaWallet, useWalletBadge } from './hooks';
 import { WalletButton } from './WalletButton';
@@ -29,14 +30,24 @@ export const WalletSection = () => {
         </div>
       )}
       {publicKey && (
-        <WalletBadgeDisplay
-          badge={badge}
-          isFetching={isLoading}
-          isFresh={isFresh}
-          timeAgo={timeAgo}
-          error={error}
-          onRefresh={handleRefresh}
-        />
+        <div className="space-y-3">
+          <WalletBadgeDisplay
+            badge={badge}
+            isFetching={isLoading}
+            isFresh={isFresh}
+            timeAgo={timeAgo}
+            error={error}
+            onRefresh={handleRefresh}
+          />
+          {badge && (
+            <Link
+              href={`/personality/${publicKey.toString()}`}
+              className="text-xs text-accent hover:underline inline-block"
+            >
+              {t('solnaBadge')} →
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );
