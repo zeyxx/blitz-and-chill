@@ -21,7 +21,7 @@ export interface LocalCompletedGame {
   endReason: EndReason | null;
   /** Color played by the user: "w" for white or "b" for black */
   playerColor: PieceColor;
-  /** Stockfish difficulty level (1-10) */
+  /** Stockfish difficulty 1-20 */
   stockfishLevel: number;
 }
 
