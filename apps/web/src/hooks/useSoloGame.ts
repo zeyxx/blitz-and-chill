@@ -8,6 +8,8 @@ import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { useCoaching } from "@/hooks/useCoaching";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
+import { buildLocalCompletedGame } from "@/lib/chess-personality/local-games/record-on-transition";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export interface GameStartConfig {
@@ -36,6 +38,10 @@ export function useSoloGame() {
   const isGameOver = useGameStore((s) => s.isGameOver);
   const isThinking = useGameStore((s) => s.isThinking);
   const turn = useGameStore((s) => s.turn);
+  const moves = useGameStore((s) => s.moves);
+  const result = useGameStore((s) => s.result);
+  const endReason = useGameStore((s) => s.endReason);
+  const stockfishLevel = useGameStore((s) => s.stockfishLevel);
   const setPlayerColor = useGameStore((s) => s.setPlayerColor);
   const setShowGameOver = useGameStore((s) => s.setShowGameOver);
   const setMode = useGameStore((s) => s.setMode);
@@ -49,6 +55,12 @@ export function useSoloGame() {
   // Clock
   const clock = useClock(timeControl);
   const clockStartedRef = useRef(false);
+
+  // Persistence gate — tracks previous isGameOver value to detect false→true transition
+  const prevGameOverRef = useRef(false);
+
+  // Local games store
+  const recordGame = useLocalGamesStore((s) => s.recordGame);
 
   // Sound + Coaching
   useSoundEffects();
@@ -111,6 +123,19 @@ export function useSoloGame() {
     if (isGameOver) clock.pause();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isGameOver]);
+
+  // Persist completed game to local-games store on false→true transition only
+  useEffect(() => {
+    if (isGameOver && !prevGameOverRef.current) {
+      const game = buildLocalCompletedGame(
+        { isGameOver, moves, result, endReason, playerColor, stockfishLevel },
+        Date.now(),
+        crypto.randomUUID(),
+      );
+      recordGame(game);
+    }
+    prevGameOverRef.current = isGameOver;
+  }, [isGameOver, moves, result, endReason, playerColor, stockfishLevel, recordGame]);
 
   const isPlayerTurn = turn === playerColor;
   const boardDisabled = !isPlayerTurn || isThinking || pendingPromotion !== null;
