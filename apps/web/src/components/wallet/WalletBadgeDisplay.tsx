@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { Badge } from '../../lib/wallet/types';
 
 interface WalletBadgeDisplayProps {
@@ -14,17 +15,19 @@ interface WalletBadgeDisplayProps {
 export const WalletBadgeDisplay = ({
   badge, isFetching, isFresh, timeAgo, error, onRefresh,
 }: WalletBadgeDisplayProps) => {
+  const t = useTranslations('wallet');
+
   if (error) {
     return (
       <div className="p-4 bg-danger-muted border border-danger rounded">
-        <p className="text-danger text-sm font-medium">Error</p>
+        <p className="text-danger text-sm font-medium">{t('error')}</p>
         <p className="text-danger/80 text-sm mt-1">{error}</p>
         <button
           onClick={onRefresh}
           disabled={isFetching}
           className="mt-2 px-3 py-1 bg-danger text-white text-xs rounded hover:opacity-90 disabled:opacity-50"
         >
-          {isFetching ? 'Retrying...' : 'Retry'}
+          {isFetching ? t('retrying') : t('retry')}
         </button>
       </div>
     );
@@ -34,7 +37,7 @@ export const WalletBadgeDisplay = ({
     return (
       <div className="p-4 bg-card border border-card-border rounded">
         <p className="text-muted text-sm">
-          Play a game first to see your Chess Personality badge.
+          {t('noBadge')}
         </p>
       </div>
     );
@@ -46,17 +49,23 @@ export const WalletBadgeDisplay = ({
         <div>
           <h3 className="font-bold text-accent">{badge.archetype}</h3>
           <p className="text-xs text-foreground/70 mt-1">
-            Confidence: {(badge.confidence * 100).toFixed(0)}%
+            {t('confidence', { confidence: Math.round(badge.confidence * 100) })}
           </p>
-          <p className="text-xs text-foreground/60 mt-1">{badge.gamesAnalyzed} games analyzed</p>
-          {timeAgo && !isFresh && <p className="text-xs text-foreground/50 mt-2">⏱️ {timeAgo}</p>}
+          <p className="text-xs text-foreground/60 mt-1">
+            {t('gamesAnalyzed', { count: badge.gamesAnalyzed })}
+          </p>
+          {timeAgo && !isFresh && (
+            <p className="text-xs text-foreground/50 mt-2">
+              {t('staleData', { timeAgo })}
+            </p>
+          )}
         </div>
         <button
           onClick={onRefresh}
           disabled={isFetching || isFresh}
           className="px-3 py-1 bg-accent text-accent-foreground text-xs rounded hover:opacity-90 disabled:opacity-50"
         >
-          {isFetching ? 'Loading...' : 'Refresh'}
+          {isFetching ? t('refreshing') : t('refresh')}
         </button>
       </div>
     </div>

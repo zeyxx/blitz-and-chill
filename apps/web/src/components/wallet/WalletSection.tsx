@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useWalletStore } from '../../lib/wallet/walletStore';
 import { useSolanaWallet, useWalletBadge } from './hooks';
@@ -7,6 +8,7 @@ import { WalletButton } from './WalletButton';
 import { WalletBadgeDisplay } from './WalletBadgeDisplay';
 
 export const WalletSection = () => {
+  const t = useTranslations('wallet');
   const { publicKey } = useWallet();
   const { address, badge, isLoading, error } = useWalletStore();
   const { isFresh, timeAgo, handleRefresh } = useWalletBadge(address);
@@ -19,7 +21,7 @@ export const WalletSection = () => {
       {publicKey && (
         <div className="p-4 bg-card rounded border border-card-border text-sm">
           <p className="text-foreground">
-            Connected:{' '}
+            {t('connected')}{' '}
             <code className="bg-muted px-2 py-1 rounded">
               {address?.substring(0, 8)}...{address?.substring(address!.length - 8)}
             </code>

@@ -1,9 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useSolanaWallet } from './hooks';
 
 export const WalletButton = () => {
+  const t = useTranslations('wallet');
   const { publicKey, wallet, connect, disconnect, select, wallets } = useWallet();
   useSolanaWallet();
 
@@ -21,7 +23,9 @@ export const WalletButton = () => {
               }}
               className="px-4 py-2 bg-accent text-accent-foreground rounded hover:opacity-90 transition"
             >
-              {wallets.length > 0 && wallets[0] ? `Connect ${wallets[0].adapter.name}` : 'Connect Wallet'}
+              {wallets.length > 0 && wallets[0]
+                ? t('connectPhantom')
+                : 'Connect Wallet'}
             </button>
             {wallets.length > 1 && wallets[1] && (
               <button
@@ -33,7 +37,7 @@ export const WalletButton = () => {
                 }}
                 className="px-4 py-2 bg-muted text-foreground rounded hover:opacity-80 transition text-sm"
               >
-                More Wallets
+                {t('moreWallets')}
               </button>
             )}
           </>
@@ -48,7 +52,7 @@ export const WalletButton = () => {
         onClick={() => disconnect()}
         className="px-4 py-2 bg-danger text-white rounded hover:opacity-90 transition"
       >
-        Disconnect
+        {t('disconnect')}
       </button>
     </div>
   );
