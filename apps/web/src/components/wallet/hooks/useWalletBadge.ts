@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useWalletStore } from '../../../lib/wallet/walletStore';
 
 const CACHE_TTL = 3600000;
@@ -20,15 +20,17 @@ function formatTimeAgo(timestamp: number): string {
 
 export const useWalletBadge = (address: string | null) => {
   const { badge, badgeFetchedAt, isLoading, error, refetchBadge } = useWalletStore();
+  const [isFresh, setIsFresh] = useState(false);
+  const [timeAgo, setTimeAgo] = useState<string | null>(null);
 
-  const isFresh = useMemo(() => {
-    if (!badgeFetchedAt) return false;
-    return Date.now() - badgeFetchedAt < CACHE_TTL;
-  }, [badgeFetchedAt]);
-
-  const timeAgo = useMemo(() => {
-    if (!badgeFetchedAt) return null;
-    return formatTimeAgo(badgeFetchedAt);
+  useEffect(() => {
+    if (!badgeFetchedAt) {
+      setIsFresh(false);
+      setTimeAgo(null);
+      return;
+    }
+    setIsFresh(Date.now() - badgeFetchedAt < CACHE_TTL);
+    setTimeAgo(formatTimeAgo(badgeFetchedAt));
   }, [badgeFetchedAt]);
 
   const handleRefresh = useCallback(() => {
