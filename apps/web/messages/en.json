@@ -173,6 +173,9 @@
     "moveTip": "Click a piece, then click where to move. Or drag and drop.",
     "gotIt": "Got it"
   },
+  "personality": {
+    "noGamesYet": "Play a few games and your Chess Personality will appear here."
+  },
   "online": {
     "title": "Play Online",
     "createGame": "Create Game",

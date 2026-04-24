@@ -4,17 +4,36 @@ import { useTranslations } from 'next-intl';
 import type { PersonalityResult } from '@blitzchill/shared';
 import { WalletBadgeDisplay, useWalletBadge } from './wallet';
 import { useWalletStore } from '@/lib/wallet/walletStore';
+import { useLocalPersonality } from '@/hooks/useLocalPersonality';
 
 interface PersonalityCardProps {
-  result: PersonalityResult;
+  /** Pre-computed result (e.g. from server auth flow). Ignored when `source="local"`. */
+  result?: PersonalityResult;
+  /**
+   * "local" → read the result from useLocalPersonality (solo stateless path)
+   * "prop"  → use props.result directly (server-computed path)
+   * default: "prop" for backward compatibility with existing usage.
+   */
+  source?: 'local' | 'prop';
 }
 
-export const PersonalityCard = ({ result }: PersonalityCardProps) => {
+export const PersonalityCard = ({ result, source = 'prop' }: PersonalityCardProps) => {
   const t = useTranslations();
   const { address } = useWalletStore();
   const { badge, isLoading, error, isFresh, timeAgo, handleRefresh } = useWalletBadge(address);
+  const local = useLocalPersonality();
 
-  const { archetype, stats } = result;
+  const effective: PersonalityResult | null = source === 'local' ? local : (result ?? null);
+
+  if (!effective) {
+    return (
+      <div className="p-6 bg-white border border-gray-200 rounded-lg shadow-sm text-sm text-gray-500">
+        {t('personality.noGamesYet')}
+      </div>
+    );
+  }
+
+  const { archetype, stats } = effective;
 
   return (
     <div className="p-6 bg-white border border-gray-200 rounded-lg shadow-sm">

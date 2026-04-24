@@ -173,6 +173,9 @@
     "moveTip": "Clique une piece puis sa destination. Ou glisse-depose.",
     "gotIt": "Compris"
   },
+  "personality": {
+    "noGamesYet": "Jouez quelques parties et votre Personnalité Échecs apparaîtra ici."
+  },
   "online": {
     "title": "Jouer en Ligne",
     "createGame": "Creer une partie",
