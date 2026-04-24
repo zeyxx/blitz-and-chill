@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+              // 'unsafe-eval' CSP token added dev-only for React RSC callstack helpers.
+              // Production build strips it — strict script-src in prod.
+              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               `connect-src 'self' https://api.mainnet-beta.solana.com https://connect.solflare.com https://phantom.app https://*.phantom.app ${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"} ${process.env.NEXT_PUBLIC_SOCKET_URL?.replace("http", "ws") || "ws://localhost:3001"}`,
