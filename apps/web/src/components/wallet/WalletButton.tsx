@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useSolanaWallet } from './hooks';
@@ -8,6 +9,18 @@ export const WalletButton = () => {
   const t = useTranslations('wallet');
   const { publicKey, wallet, connect, disconnect, select, wallets } = useWallet();
   useSolanaWallet();
+
+  // Mount gate: Solana wallet adapter's `wallets` array is empty during SSR and
+  // populated only after client mount. Rendering the button list before mount
+  // causes a hydration mismatch (same pattern as useWalletBadge fix in 8f0743d).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <div className="flex gap-2 justify-center" aria-hidden="true" />;
+  }
 
   if (!publicKey) {
     return (
