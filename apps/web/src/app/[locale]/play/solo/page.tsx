@@ -9,6 +9,7 @@ import GameOverDialog from "@/components/chess/GameOverDialog";
 import GameSetup from "@/components/chess/GameSetup";
 import PromotionDialog from "@/components/chess/PromotionDialog";
 import { Modal, Button, ErrorBoundary } from "@/components/ui";
+import { PersonalityCard } from "@/components/PersonalityCard";
 import { reportError } from "@/lib/error-reporter";
 import MoveTip from "@/components/onboarding/MoveTip";
 import { useSoloGame } from "@/hooks/useSoloGame";
@@ -101,6 +102,8 @@ export default function SoloPage() {
           <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
           <MoveHistory classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined} />
         </div>
+
+        <PersonalityCard source="local" />
 
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" onClick={handleNewGame}>
