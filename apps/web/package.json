@@ -12,6 +12,8 @@
   "dependencies": {
     "@blitzchill/db": "*",
     "@blitzchill/shared": "*",
+    "@irys/upload": "^0.0.15",
+    "@irys/upload-solana": "^0.1.8",
     "@solana/wallet-adapter-base": "^0.9.23",
     "@solana/wallet-adapter-react": "^0.15.35",
     "@solana/wallet-adapter-wallets": "^0.19.32",
@@ -19,6 +21,7 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.37.0",
     "better-auth": "^1.5.5",
+    "bs58": "^6.0.0",
     "chess.js": "^1.4.0",
     "next": "^16.2.3",
     "next-intl": "^4.9.1",
@@ -29,6 +32,7 @@
     "react-dom": "19.2.3",
     "socket.io-client": "^4.8.3",
     "stockfish": "^18.0.5",
+    "tweetnacl": "^1.0.3",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
