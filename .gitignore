@@ -57,3 +57,7 @@ test-results/
 
 .vercel
 .env*.local
+
+# One-shot migration helpers (J1-2 taxonomy purge, etc.)
+scratch-replace.js
+scratch-*.js
