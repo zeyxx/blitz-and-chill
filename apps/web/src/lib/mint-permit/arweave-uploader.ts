@@ -24,9 +24,16 @@ class IrysArweaveUploader implements ArweaveUploader {
         "IrysArweaveUploader missing env: IRYS_NETWORK / SOLANA_RPC_URL / BLITZCHILL_PERMIT_SECRET_KEY",
       );
     }
+    if (network !== "devnet" && network !== "mainnet") {
+      throw new Error(`IRYS_NETWORK must be "devnet" or "mainnet", got: ${network}`);
+    }
     const { Uploader } = await import("@irys/upload");
     const { Solana } = await import("@irys/upload-solana");
-    const irys = await Uploader(Solana).withWallet(secret).withRpc(rpcUrl).build();
+    const irys = await Uploader(Solana)
+      .withWallet(secret)
+      .withRpc(rpcUrl)
+      .network(network)
+      .build();
     const buf = Buffer.from(JSON.stringify(payload));
     const tx = await irys.upload(buf, {
       tags: [{ name: "Content-Type", value: "application/json" }],
