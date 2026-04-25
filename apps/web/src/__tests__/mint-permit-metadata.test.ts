@@ -47,4 +47,20 @@ describe("buildMetadata", () => {
     });
     expect(md.properties?.wallet).toBe("11111111111111111111111111111111");
   });
+
+  it("strips trailing period from tagline so description has no '..' artefact", () => {
+    const personalityWithPeriod: PersonalityResult = {
+      ...personality,
+      archetype: { id: "intuitif", name: "L'Intuitif", tagline: "Tu n'analyses pas. Tu ressens." },
+    };
+    const md = buildMetadata({
+      wallet: "11111111111111111111111111111111",
+      personality: personalityWithPeriod,
+      imageUrl: "https://example.com/img.png",
+    });
+    expect(md.description).not.toContain("..");
+    expect(md.description).toBe(
+      "Tu n'analyses pas. Tu ressens. Cognitive attestation issued by Blitz & Chill.",
+    );
+  });
 });

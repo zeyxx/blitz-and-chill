@@ -13,6 +13,10 @@ export interface MetaplexMetadata {
   properties?: { wallet: string };
 }
 
+function stripTrailingPeriod(s: string): string {
+  return s.endsWith(".") ? s.slice(0, -1) : s;
+}
+
 export function buildMetadata(args: {
   wallet: string;
   personality: PersonalityResult;
@@ -21,7 +25,7 @@ export function buildMetadata(args: {
   const { archetype, signals, confidence } = args.personality;
   return {
     name: `Personality Card — ${archetype.name}`,
-    description: `${archetype.tagline}. Cognitive attestation issued by Blitz & Chill.`,
+    description: `${stripTrailingPeriod(archetype.tagline)}. Cognitive attestation issued by Blitz & Chill.`,
     image: args.imageUrl,
     attributes: [
       { trait_type: "Archetype", value: archetype.name },
