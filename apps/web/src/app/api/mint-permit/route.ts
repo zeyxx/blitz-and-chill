@@ -87,12 +87,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: gate.reason }, { status: 422 });
   }
 
+  const baseUrl = process.env.PUBLIC_BASE_URL ?? new URL(request.url).origin;
   let uri: string;
   try {
     const metadata = buildMetadata({
       wallet: claim.wallet,
       personality: gate.result,
-      imageUrl: `https://blitz-and-chill-web.vercel.app/api/og/personality?archetype=${gate.result.archetype.id}`,
+      imageUrl: `${baseUrl}/api/og/personality/archetype/${gate.result.archetype.id}`,
     });
     uri = await getArweaveUploader().uploadJson(metadata);
   } catch (err) {
