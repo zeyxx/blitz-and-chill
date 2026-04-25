@@ -3,6 +3,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
 import { getNonceStore } from "@/lib/mint-permit/nonce-store";
 
+export const runtime = "nodejs";
+
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
   const rl = await checkRateLimit(ip);

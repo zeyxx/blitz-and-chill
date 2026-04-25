@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+
 import { getClientIp } from "@/lib/request-ip";
 import { getNonceStore } from "@/lib/mint-permit/nonce-store";
 import { verifyWalletSignature } from "@/lib/mint-permit/signature-verifier";
