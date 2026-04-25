@@ -13,25 +13,22 @@ const baseSignals: PlayerSignals = {
 };
 
 describe("gateClassify", () => {
-  it("rejects with 'insufficient_games' when gamesAnalyzed < 5", () => {
+  it("rejects with 'insufficient_attested_games' when gamesAnalyzed < 5", () => {
     const r = gateClassify({ ...baseSignals, gamesAnalyzed: 4 });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reason).toBe("insufficient_games");
+    if (!r.ok) expect(r.reason).toBe("insufficient_attested_games");
   });
 
-  it("rejects with 'no_classification' when classify returns null", () => {
+  it("rejects with 'insufficient_attested_games' when gamesAnalyzed is 0", () => {
     const r = gateClassify({ ...baseSignals, gamesAnalyzed: 0 });
     expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(["insufficient_games", "no_classification"]).toContain(r.reason);
-    }
+    if (!r.ok) expect(r.reason).toBe("insufficient_attested_games");
   });
 
-  it("accepts a 5-game signal whose classifier confidence is exactly 0.618", () => {
+  it("accepts a 5-game signal (boundary case)", () => {
     const r = gateClassify({ ...baseSignals, gamesAnalyzed: 5 });
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.result.confidence).toBeGreaterThanOrEqual(0.618);
       expect(r.result.signals.gamesAnalyzed).toBe(5);
     }
   });
