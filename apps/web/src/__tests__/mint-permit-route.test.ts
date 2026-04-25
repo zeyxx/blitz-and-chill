@@ -16,6 +16,27 @@ vi.mock("@upstash/redis", () => ({
   Redis: { fromEnv: () => ({}) },
 }));
 
+const uploaderState = vi.hoisted(() => ({ shouldThrow: false }));
+vi.mock("@/lib/mint-permit/arweave-uploader", () => {
+  return {
+    getArweaveUploader: () => ({
+      uploadJson: async (payload: unknown) => {
+        if (uploaderState.shouldThrow) throw new Error("simulated upload failure");
+        const { createHash } = await import("node:crypto");
+        const sha = createHash("sha256")
+          .update(JSON.stringify(payload))
+          .digest("hex")
+          .slice(0, 16);
+        return `mock://${sha}`;
+      },
+    }),
+    __resetUploaderForTests: () => {
+      uploaderState.shouldThrow = false;
+    },
+    MockArweaveUploader: class {},
+  };
+});
+
 import { POST } from "@/app/api/mint-permit/route";
 import { __resetNonceStoreForTests, getNonceStore } from "@/lib/mint-permit/nonce-store";
 import { __resetWalletRateLimiterForTests } from "@/lib/mint-permit/wallet-rate-limiter";
@@ -45,10 +66,11 @@ const goodSignals: PlayerSignals = {
 function freshSignedClaim(
   signals: PlayerSignals = goodSignals,
   kp: nacl.SignKeyPair = nacl.sign.keyPair(),
+  expOverride?: number,
 ) {
   const wallet = bs58.encode(kp.publicKey);
   const { nonce, exp } = getNonceStore().issue();
-  const claim = buildClaim({ wallet, nonce, exp, signals });
+  const claim = buildClaim({ wallet, nonce, exp: expOverride ?? exp, signals });
   const sig = nacl.sign.detached(new TextEncoder().encode(canonicalize(claim)), kp.secretKey);
   return { claim, signatureBase58: bs58.encode(sig), wallet, kp };
 }
@@ -88,7 +110,7 @@ describe("POST /api/mint-permit", () => {
     expect(res.status).toBe(422);
   });
 
-  it("happy path: returns 200 with { permit, signedPermit, uri }", async () => {
+  it("happy path: returns 200 with { permit, signatureBase58, uri }", async () => {
     const signed = freshSignedClaim();
     const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
     expect(res.status).toBe(200);
@@ -108,5 +130,31 @@ describe("POST /api/mint-permit", () => {
     const second = freshSignedClaim(goodSignals, first.kp);
     const r2 = await POST(makePost({ claim: second.claim, signatureBase58: second.signatureBase58 }));
     expect(r2.status).toBe(429);
+  });
+
+  it("returns 400 when claim.exp is in the past", async () => {
+    const signed = freshSignedClaim(goodSignals, nacl.sign.keyPair(), Date.now() - 1);
+    const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBe("Claim expired");
+  });
+
+  it("returns 400 when signals contain NaN or Infinity", async () => {
+    const badSignals: PlayerSignals = { ...goodSignals, avgTimeMsPerMove: NaN };
+    const signed = freshSignedClaim(badSignals);
+    const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 502 when Arweave upload throws", async () => {
+    uploaderState.shouldThrow = true;
+    try {
+      const signed = freshSignedClaim();
+      const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
+      expect(res.status).toBe(502);
+    } finally {
+      uploaderState.shouldThrow = false;
+    }
   });
 });

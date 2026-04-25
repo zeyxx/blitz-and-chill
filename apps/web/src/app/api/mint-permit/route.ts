@@ -15,13 +15,13 @@ function isPlayerSignals(v: unknown): v is PlayerSignals {
   if (!v || typeof v !== "object") return false;
   const s = v as Record<string, unknown>;
   return (
-    typeof s.avgTimeMsPerMove === "number" &&
-    typeof s.timeVarianceMs === "number" &&
-    typeof s.aggressionScore === "number" &&
-    typeof s.resignRate === "number" &&
-    typeof s.avgGameLength === "number" &&
-    typeof s.openingSpeedRatio === "number" &&
-    typeof s.gamesAnalyzed === "number"
+    Number.isFinite(s.avgTimeMsPerMove) &&
+    Number.isFinite(s.timeVarianceMs) &&
+    Number.isFinite(s.aggressionScore) &&
+    Number.isFinite(s.resignRate) &&
+    Number.isFinite(s.avgGameLength) &&
+    Number.isFinite(s.openingSpeedRatio) &&
+    Number.isFinite(s.gamesAnalyzed)
   );
 }
 
@@ -32,7 +32,7 @@ function isMintPermitClaim(v: unknown): v is MintPermitClaim {
     c.purpose === "blitzchill-mint-permit" &&
     typeof c.wallet === "string" &&
     typeof c.nonce === "string" &&
-    typeof c.exp === "number" &&
+    Number.isFinite(c.exp) &&
     isPlayerSignals(c.signals)
   );
 }
@@ -61,6 +61,10 @@ export async function POST(request: NextRequest) {
 
   const claim = parsed.claim;
   const signatureBase58 = parsed.signatureBase58;
+
+  if (Date.now() > claim.exp) {
+    return NextResponse.json({ error: "Claim expired" }, { status: 400 });
+  }
 
   if (!getNonceStore().consume(claim.nonce)) {
     return NextResponse.json({ error: "Invalid or expired nonce" }, { status: 400 });
