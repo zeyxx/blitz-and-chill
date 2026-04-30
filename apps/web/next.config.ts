@@ -23,7 +23,14 @@ const nextConfig: NextConfig = {
               `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
-              `connect-src 'self' https://api.mainnet-beta.solana.com https://connect.solflare.com https://phantom.app https://*.phantom.app ${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"} ${process.env.NEXT_PUBLIC_SOCKET_URL?.replace("http", "ws") || "ws://localhost:3001"}`,
+              // Solana endpoints — official clusters for read/write + websocket
+              // subscriptions used by web3.js + umi. Devnet is the hackathon
+              // default, mainnet-beta the J11 bascule, testnet for completeness.
+              // *.helius-rpc.com / *.quicknode.com cover the typical premium
+              // RPC overrides via NEXT_PUBLIC_SOLANA_RPC.
+              // Arweave gateways (arweave.net, *.irys.xyz) are needed for the
+              // browser to read uploaded permit metadata after mint.
+              `connect-src 'self' https://api.mainnet-beta.solana.com https://api.devnet.solana.com https://api.testnet.solana.com wss://api.mainnet-beta.solana.com wss://api.devnet.solana.com wss://api.testnet.solana.com https://*.helius-rpc.com wss://*.helius-rpc.com https://*.quicknode.com wss://*.quicknode.com https://arweave.net https://*.arweave.net https://*.irys.xyz https://connect.solflare.com https://phantom.app https://*.phantom.app ${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"} ${process.env.NEXT_PUBLIC_SOCKET_URL?.replace("http", "ws") || "ws://localhost:3001"}`,
               "font-src 'self'",
               "frame-src 'self' https://connect.solflare.com https://phantom.app https://*.phantom.app",
               "frame-ancestors 'none'",
