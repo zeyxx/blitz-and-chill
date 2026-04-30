@@ -11,13 +11,19 @@ import { Logotype } from "@/components/brand";
  * just renders the snapshot.
  */
 export type CeremonyState =
+  // Phase 1 — permit ceremony
   | "idle"
   | "connecting"
   | "fetching"
   | "awaiting"
   | "submitting"
   | "success"
-  | "error";
+  | "error"
+  // Phase 2 — on-chain mint ceremony (after the permit is obtained)
+  | "chain-idle"
+  | "chain-submitting"
+  | "chain-confirmed"
+  | "chain-error";
 
 interface MintCeremonyProps {
   state: CeremonyState;
@@ -32,7 +38,10 @@ interface MintCeremonyProps {
   idleSubOverride?: string;
   /** Override the idle CTA label, e.g. "Apposer un sceau" once wallet ready. */
   idleCtaLabel?: string;
+  /** Solana explorer URL for the confirmed mint (chain-confirmed state). */
+  explorerUrl?: string;
   onConnect?: () => void;
+  onMintOnChain?: () => void;
   onViewCard?: () => void;
   onReset?: () => void;
 }
@@ -136,12 +145,15 @@ function StateIndicator({ state }: { state: CeremonyState }) {
     case "connecting":
     case "fetching":
     case "submitting":
+    case "chain-submitting":
       return <Spinner />;
     case "awaiting":
       return <Pulse />;
     case "success":
+    case "chain-confirmed":
       return <CheckMark />;
     case "error":
+    case "chain-error":
       return <CrossMark />;
     default:
       return (
@@ -167,7 +179,9 @@ export const MintCeremony = ({
   errorMessage,
   idleSubOverride,
   idleCtaLabel,
+  explorerUrl,
   onConnect,
+  onMintOnChain,
   onViewCard,
   onReset,
 }: MintCeremonyProps) => {
@@ -175,7 +189,9 @@ export const MintCeremony = ({
 
   const title = t(`states.${state}.title`);
   const sub = (() => {
-    if (state === "error" && errorMessage) return errorMessage;
+    if ((state === "error" || state === "chain-error") && errorMessage) {
+      return errorMessage;
+    }
     if (state === "idle" && idleSubOverride) return idleSubOverride;
     return t(`states.${state}.sub`);
   })();
@@ -190,6 +206,68 @@ export const MintCeremony = ({
             onClick={onConnect}
           >
             {idleCtaLabel ?? t("actions.connect")}
+          </button>
+        );
+      case "chain-idle":
+        return (
+          <button
+            type="button"
+            className="bc-btn-solid"
+            onClick={onMintOnChain}
+          >
+            {t("actions.mintOnChain")}
+          </button>
+        );
+      case "chain-submitting":
+        return (
+          <span
+            className="t-label"
+            style={{ color: "var(--bc-fg-whisper)" }}
+          >
+            {t("actions.noNeedToWatch")}
+          </span>
+        );
+      case "chain-confirmed":
+        return (
+          <div
+            style={{
+              display: "flex",
+              gap: 14,
+              alignItems: "center",
+              flexWrap: "wrap",
+              justifyContent: "center",
+            }}
+          >
+            {onViewCard && (
+              <button
+                type="button"
+                className="bc-btn-solid"
+                onClick={onViewCard}
+              >
+                {t("actions.viewCard")}
+              </button>
+            )}
+            {explorerUrl && (
+              <a
+                href={explorerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bc-btn-ghost"
+                style={{ textDecoration: "underline" }}
+              >
+                {t("actions.openExplorer")}
+              </a>
+            )}
+          </div>
+        );
+      case "chain-error":
+        return (
+          <button
+            type="button"
+            className="bc-btn-solid"
+            onClick={onReset}
+          >
+            {t("actions.retry")}
           </button>
         );
       case "awaiting":

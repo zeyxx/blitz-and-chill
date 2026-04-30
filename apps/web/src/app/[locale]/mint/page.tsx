@@ -6,15 +6,18 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useRouter } from "@/i18n/navigation";
 import { MintCeremony, type CeremonyState } from "@/components/MintCeremony";
 import { useMintPermit } from "@/hooks/useMintPermit";
+import { useMetaplexMint } from "@/hooks/useMetaplexMint";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
 import { computeLocalSignals } from "@/lib/chess-personality/client-signals";
+import type { MintTxErrorKind } from "@/lib/mint-permit/metaplex-mint";
 
 /**
- * Map the internal useMintPermit state to the visible ceremony state. The
- * ceremony has one fewer state than the hook (we collapse user-rejected and
- * sign-message-unsupported into `error` with custom copy).
+ * Map permit-hook state -> ceremony state for phase 1 (off-chain attestation).
+ * Phase 2 (on-chain mint) overrides this in mergeStates() below.
  */
-function mapHookToCeremony(kind: ReturnType<typeof useMintPermit>["state"]["kind"]): CeremonyState {
+function mapPermitHookToCeremony(
+  kind: ReturnType<typeof useMintPermit>["state"]["kind"],
+): CeremonyState {
   switch (kind) {
     case "idle":
     case "wallet-disconnected":
@@ -26,13 +29,34 @@ function mapHookToCeremony(kind: ReturnType<typeof useMintPermit>["state"]["kind
     case "submitting":
       return "submitting";
     case "success":
-      return "success";
+      return "success"; // intermediate; mergeStates will switch to chain-idle
     case "user-rejected":
     case "sign-message-unsupported":
     case "error":
       return "error";
     default:
       return "idle";
+  }
+}
+
+function mapChainErrorToMessage(
+  reason: MintTxErrorKind,
+  t: ReturnType<typeof useTranslations<"mint">>,
+): string {
+  switch (reason) {
+    case "wallet_disconnected":
+      return t("onchainErrors.walletDisconnected");
+    case "user_rejected":
+      return t("onchainErrors.userRejected");
+    case "insufficient_funds":
+      return t("onchainErrors.insufficientFunds");
+    case "rpc":
+      return t("onchainErrors.rpc");
+    case "timeout":
+      return t("onchainErrors.timeout");
+    case "unknown":
+    default:
+      return t("onchainErrors.unknown");
   }
 }
 
@@ -54,8 +78,8 @@ function buildClaimPreview(opts: {
         ? "révélé"
         : "affirmé"
     }`,
-    `nonce: …`,
-    `issued: …`,
+    "nonce: …",
+    "issued: …",
   ];
   return lines.join("\n");
 }
@@ -65,33 +89,27 @@ export default function MintPage() {
   const router = useRouter();
   const { publicKey, wallet, wallets, select, connect } = useWallet();
   const games = useLocalGamesStore((s) => s.games);
-  const { state, request, reset } = useMintPermit();
+  const permitHook = useMintPermit();
+  const chainHook = useMetaplexMint();
 
   const signals = useMemo(() => computeLocalSignals(games), [games]);
 
-  const ceremonyState = mapHookToCeremony(state.kind);
-
-  // The Solana wallet adapter does not synchronously update `wallet` after
-  // `select(...)` — calling `connect()` in the same tick raises
-  // WalletNotSelectedError. We mark the intent and let an effect fire connect
-  // once the adapter has actually transitioned.
+  // Wallet adapter does not synchronously update `wallet` after `select(...)`,
+  // so we defer connect() to a useEffect that fires once `wallet` lands.
   const pendingConnectRef = useRef(false);
-
   useEffect(() => {
     if (!pendingConnectRef.current) return;
     if (!wallet) return;
     pendingConnectRef.current = false;
     connect().catch(() => {
-      /* user rejection / extension absent — surfaced by useMintPermit when re-attempting */
+      /* user rejection / extension absent */
     });
   }, [wallet, connect]);
 
   const handleIdleAction = useCallback(() => {
     if (!publicKey) {
       if (wallet) {
-        connect().catch(() => {
-          /* see effect above */
-        });
+        connect().catch(() => {});
         return;
       }
       const first = wallets?.[0]?.adapter.name;
@@ -101,8 +119,18 @@ export default function MintPage() {
       }
       return;
     }
-    void request(signals);
-  }, [publicKey, wallet, request, signals, wallets, select, connect]);
+    void permitHook.request(signals);
+  }, [publicKey, wallet, permitHook, signals, wallets, select, connect]);
+
+  const handleMintOnChain = useCallback(() => {
+    if (permitHook.state.kind !== "success") return;
+    const { permit, signatureBase58, uri } = permitHook.state.result;
+    void chainHook.mint({
+      permit,
+      permitSignatureBase58: signatureBase58,
+      metadataUri: uri,
+    });
+  }, [permitHook.state, chainHook]);
 
   const handleViewCard = useCallback(() => {
     if (publicKey) {
@@ -110,23 +138,60 @@ export default function MintPage() {
     }
   }, [publicKey, router]);
 
-  const idleSubOverride = !publicKey
-    ? undefined
-    : signals.gamesAnalyzed < 5
-    ? t("guards.notEnoughGames", { count: signals.gamesAnalyzed })
-    : t("states.idle.readySub");
+  const handleReset = useCallback(() => {
+    chainHook.reset();
+    permitHook.reset();
+  }, [chainHook, permitHook]);
 
-  const idleCtaLabel = !publicKey
-    ? undefined
-    : signals.gamesAnalyzed < 5
-    ? t("actions.playMore")
-    : t("actions.affixSeal");
+  // -------- compose the unified ceremony state --------
+
+  const ceremonyState = ((): CeremonyState => {
+    // Phase 2 takes precedence once we have a permit success.
+    if (permitHook.state.kind === "success") {
+      switch (chainHook.state.kind) {
+        case "submitting":
+          return "chain-submitting";
+        case "confirmed":
+          return "chain-confirmed";
+        case "error":
+          return "chain-error";
+        case "idle":
+        default:
+          return "chain-idle";
+      }
+    }
+    return mapPermitHookToCeremony(permitHook.state.kind);
+  })();
+
+  // -------- contextual copy --------
+
+  const idleSubOverride =
+    ceremonyState !== "idle"
+      ? undefined
+      : !publicKey
+      ? undefined
+      : signals.gamesAnalyzed < 5
+      ? t("guards.notEnoughGames", { count: signals.gamesAnalyzed })
+      : t("states.idle.readySub");
+
+  const idleCtaLabel =
+    ceremonyState !== "idle"
+      ? undefined
+      : !publicKey
+      ? undefined
+      : signals.gamesAnalyzed < 5
+      ? t("actions.playMore")
+      : t("actions.affixSeal");
 
   const errorMessage = (() => {
-    if (state.kind === "user-rejected") return t("errors.userRejected");
-    if (state.kind === "sign-message-unsupported") return t("errors.signMessageUnsupported");
-    if (state.kind !== "error") return undefined;
-    switch (state.cause.kind) {
+    if (ceremonyState === "chain-error" && chainHook.state.kind === "error") {
+      return mapChainErrorToMessage(chainHook.state.reason, t);
+    }
+    if (permitHook.state.kind === "user-rejected") return t("errors.userRejected");
+    if (permitHook.state.kind === "sign-message-unsupported")
+      return t("errors.signMessageUnsupported");
+    if (permitHook.state.kind !== "error") return undefined;
+    switch (permitHook.state.cause.kind) {
       case "claim_expired":
         return t("errors.claimExpired");
       case "nonce_invalid":
@@ -134,7 +199,7 @@ export default function MintPage() {
       case "signature_invalid":
         return t("errors.signatureInvalid");
       case "gate_failed":
-        return state.cause.reason === "insufficient_attested_games"
+        return permitHook.state.cause.reason === "insufficient_attested_games"
           ? t("errors.notEnoughGames")
           : t("errors.noClassification");
       case "rate_limited_ip":
@@ -148,24 +213,27 @@ export default function MintPage() {
       case "malformed_body":
         return t("errors.malformedBody");
       case "server":
-        return t("errors.serverGeneric", { status: state.cause.status });
+        return t("errors.serverGeneric", {
+          status: permitHook.state.cause.status,
+        });
       default:
         return t("errors.unknown");
     }
   })();
 
-  const claimPreview = ceremonyState === "awaiting"
-    ? buildClaimPreview({
-        archetypeId: state.kind === "success" ? state.result.permit.archetype.id : undefined,
-        games: signals.gamesAnalyzed,
-        confidence: undefined,
-      })
-    : undefined;
+  const claimPreview =
+    ceremonyState === "awaiting"
+      ? buildClaimPreview({
+          archetypeId: undefined,
+          games: signals.gamesAnalyzed,
+          confidence: undefined,
+        })
+      : undefined;
 
-  // The action button is also the "retry" trigger on error.
-  const handleReset = () => {
-    reset();
-  };
+  const explorerUrl =
+    chainHook.state.kind === "confirmed"
+      ? chainHook.state.explorerUrl
+      : undefined;
 
   return (
     <MintCeremony
@@ -174,7 +242,9 @@ export default function MintPage() {
       errorMessage={errorMessage}
       idleSubOverride={idleSubOverride}
       idleCtaLabel={idleCtaLabel}
+      explorerUrl={explorerUrl}
       onConnect={handleIdleAction}
+      onMintOnChain={handleMintOnChain}
       onViewCard={handleViewCard}
       onReset={handleReset}
     />

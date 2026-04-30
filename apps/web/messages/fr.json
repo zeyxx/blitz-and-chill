@@ -229,6 +229,26 @@
         "label": "incident",
         "title": "La signature n'a pas abouti.",
         "sub": "Rien n'a été envoyé. Tu peux reprendre."
+      },
+      "chain-idle": {
+        "label": "prêt à déposer",
+        "title": "Sceau prêt. Reste à le déposer.",
+        "sub": "Une seule transaction sur la chaîne. Tu confirmes dans Phantom."
+      },
+      "chain-submitting": {
+        "label": "dépôt",
+        "title": "Dépôt sur la chaîne.",
+        "sub": "Phantom devrait s'ouvrir. La carte apparaît dans une à deux secondes."
+      },
+      "chain-confirmed": {
+        "label": "déposé",
+        "title": "Carte déposée.",
+        "sub": "Visible dans Phantom. Toujours à toi, jamais transférable."
+      },
+      "chain-error": {
+        "label": "incident",
+        "title": "Le dépôt n'a pas abouti.",
+        "sub": "Rien n'a été déposé. Tu peux reprendre."
       }
     },
     "actions": {
@@ -238,11 +258,21 @@
       "viewCard": "Voir ma carte",
       "restart": "Recommencer",
       "retry": "Reprendre",
+      "mintOnChain": "Déposer sur Solana",
+      "openExplorer": "Voir la transaction",
       "phantomWaiting": "Phantom attend ta confirmation.",
       "noNeedToWatch": "Pas besoin d'attendre devant l'écran."
     },
     "guards": {
       "notEnoughGames": "Il te faut au moins 5 parties terminées. Tu en as {count}."
+    },
+    "onchainErrors": {
+      "walletDisconnected": "Le portefeuille n'est plus connecté. Reconnecte-toi pour reprendre.",
+      "userRejected": "Transaction annulée. On reste là quand tu reviens.",
+      "insufficientFunds": "Pas assez de SOL pour payer les frais. Recharge ton portefeuille (devnet : faucet gratuit).",
+      "rpc": "Le réseau Solana est temporairement injoignable. Réessaie dans un instant.",
+      "timeout": "La transaction n'a pas confirmé à temps. Tu peux reprendre.",
+      "unknown": "Quelque chose a échoué pendant le dépôt. Tu peux reprendre."
     },
     "errors": {
       "userRejected": "Signature annulée. On reste là quand tu reviens.",

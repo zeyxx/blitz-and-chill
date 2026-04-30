@@ -229,6 +229,26 @@
         "label": "interrupted",
         "title": "The signature didn't go through.",
         "sub": "Nothing was sent. You can resume."
+      },
+      "chain-idle": {
+        "label": "ready to settle",
+        "title": "Seal ready. Time to settle it on-chain.",
+        "sub": "A single transaction on Solana. You confirm in Phantom."
+      },
+      "chain-submitting": {
+        "label": "settling",
+        "title": "Settling on-chain.",
+        "sub": "Phantom should open. The card lands in a second or two."
+      },
+      "chain-confirmed": {
+        "label": "settled",
+        "title": "Card settled.",
+        "sub": "Visible in Phantom. Yours forever, never transferable."
+      },
+      "chain-error": {
+        "label": "interrupted",
+        "title": "The settlement didn't go through.",
+        "sub": "Nothing was sent. You can resume."
       }
     },
     "actions": {
@@ -238,11 +258,21 @@
       "viewCard": "See my card",
       "restart": "Start over",
       "retry": "Resume",
+      "mintOnChain": "Settle on Solana",
+      "openExplorer": "View transaction",
       "phantomWaiting": "Phantom is waiting for your confirmation.",
       "noNeedToWatch": "No need to watch the screen."
     },
     "guards": {
       "notEnoughGames": "At least 5 finished games are needed. You have {count}."
+    },
+    "onchainErrors": {
+      "walletDisconnected": "Wallet is no longer connected. Reconnect to resume.",
+      "userRejected": "Transaction cancelled. We'll be here when you come back.",
+      "insufficientFunds": "Not enough SOL to cover fees. Top up your wallet (devnet: free faucet).",
+      "rpc": "Solana network is temporarily unreachable. Try again in a moment.",
+      "timeout": "The transaction didn't confirm in time. You can resume.",
+      "unknown": "Something failed during settlement. You can resume."
     },
     "errors": {
       "userRejected": "Signature cancelled. We'll be here when you come back.",
