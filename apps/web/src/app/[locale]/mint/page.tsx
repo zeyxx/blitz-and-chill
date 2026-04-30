@@ -138,7 +138,15 @@ export default function MintPage() {
     }
   }, [publicKey, router]);
 
-  const handleReset = useCallback(() => {
+  // On chain-error, only reset the chain phase — the permit is still valid
+  // and re-running Phase 1 would burn a fresh nonce + hit the 1/h wallet
+  // rate-limiter unnecessarily. Phase 1 errors do reset both since the
+  // permit machinery itself failed.
+  const handleResetChain = useCallback(() => {
+    chainHook.reset();
+  }, [chainHook]);
+
+  const handleResetAll = useCallback(() => {
     chainHook.reset();
     permitHook.reset();
   }, [chainHook, permitHook]);
@@ -246,7 +254,9 @@ export default function MintPage() {
       onConnect={handleIdleAction}
       onMintOnChain={handleMintOnChain}
       onViewCard={handleViewCard}
-      onReset={handleReset}
+      onReset={
+        ceremonyState === "chain-error" ? handleResetChain : handleResetAll
+      }
     />
   );
 }
