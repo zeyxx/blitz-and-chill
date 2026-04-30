@@ -12,8 +12,8 @@ export default function PublicPersonalityPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="mb-8">
-        <Link href="/personality" className="text-accent hover:underline text-sm mb-4 inline-block">
-          ← {t("connected")}
+        <Link href="/" className="text-accent hover:underline text-sm mb-4 inline-block">
+          ← Blitz & Chill
         </Link>
         <h1 className="text-2xl font-bold mb-2">Soulbound Personality Card</h1>
         <p className="text-sm text-muted">
