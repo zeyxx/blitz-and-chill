@@ -179,7 +179,15 @@
     "confidenceRevealed": "Révélé sur {games} parties.",
     "confidenceAffirmed": "Affirmé sur {games} parties.",
     "footerCtaTitle": "Si tu veux garder une trace de cette carte, tu peux la signer.",
-    "footerCtaAction": "Apposer un sceau"
+    "footerCtaAction": "Apposer un sceau",
+    "address": {
+      "sealedTagline": "Cette carte porte une trace.",
+      "readAttestation": "Lire l'attestation",
+      "ownerNoLocalGames": "Aucune partie enregistrée dans ce navigateur. Joue quelques parties pour révéler ta carte.",
+      "playSomeGames": "Jouer une partie",
+      "visitorLabel": "lecture publique",
+      "visitorPlaceholder": "La lecture des cartes scellées par d'autres joueurs sera disponible avec le SDK Metaplex Core."
+    }
   },
   "mint": {
     "title": "Une trace, signée.",

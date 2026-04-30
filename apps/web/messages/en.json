@@ -179,7 +179,15 @@
     "confidenceRevealed": "Revealed over {games} games.",
     "confidenceAffirmed": "Affirmed over {games} games.",
     "footerCtaTitle": "If you want to keep a trace of this card, you can sign it.",
-    "footerCtaAction": "Affix a seal"
+    "footerCtaAction": "Affix a seal",
+    "address": {
+      "sealedTagline": "This card bears a trace.",
+      "readAttestation": "Read the attestation",
+      "ownerNoLocalGames": "No games recorded in this browser. Play a few to reveal your card.",
+      "playSomeGames": "Play a game",
+      "visitorLabel": "public reading",
+      "visitorPlaceholder": "Reading sealed cards from other players will be available via the Metaplex Core SDK."
+    }
   },
   "mint": {
     "title": "A trace, signed.",
