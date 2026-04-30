@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/layout/Navbar";
 import CookieBanner from "@/components/layout/CookieBanner";
@@ -12,6 +12,7 @@ import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
 import { SolanaProviders } from "@/components/layout/SolanaProviders";
 import { ThemeProvider } from "@/lib/themes/provider";
 import "../globals.css";
+import "../brand.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,6 +22,26 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Forest Evening brand fonts — next/font self-hosts these at build time.
+// No runtime CDN call to fonts.googleapis.com (axiom A7: zero tracking).
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -64,7 +85,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${interTight.variable} ${jetbrainsMono.variable} antialiased`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SolanaProviders>
             <ThemeProvider>

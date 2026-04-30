@@ -174,7 +174,84 @@
     "gotIt": "Compris"
   },
   "personality": {
-    "noGamesYet": "Jouez quelques parties et votre Personnalité Échecs apparaîtra ici."
+    "noGamesYet": "Joue quelques parties. Ta carte se révèle ensuite.",
+    "confidenceSketch": "Esquisse sur {games} parties.",
+    "confidenceRevealed": "Révélé sur {games} parties.",
+    "confidenceAffirmed": "Affirmé sur {games} parties.",
+    "footerCtaTitle": "Si tu veux garder une trace de cette carte, tu peux la signer.",
+    "footerCtaAction": "Apposer un sceau"
+  },
+  "mint": {
+    "title": "Une trace, signée.",
+    "tagline": "Sceau optionnel. Toujours révocable.",
+    "absences": "Pas de gas · Pas de mint forcé · Sceau révocable",
+    "states": {
+      "idle": {
+        "label": "prêt",
+        "title": "Une trace, signée.",
+        "sub": "Connecte ton portefeuille pour apposer ton sceau. Optionnel. Toujours révocable.",
+        "readySub": "Lis la déclaration que tu vas signer. Rien n'est envoyé tant que tu n'as pas confirmé."
+      },
+      "connecting": {
+        "label": "connexion",
+        "title": "Connexion en cours.",
+        "sub": "Phantom devrait s'ouvrir."
+      },
+      "fetching": {
+        "label": "préparation",
+        "title": "Préparation du parchemin.",
+        "sub": "On rédige la déclaration que tu vas signer."
+      },
+      "awaiting": {
+        "label": "à toi",
+        "title": "À toi de signer.",
+        "sub": "Lis la déclaration. Rien n'est envoyé tant que tu n'as pas confirmé."
+      },
+      "submitting": {
+        "label": "apposition",
+        "title": "Apposition du sceau.",
+        "sub": "On dépose ta signature dans le registre. Quelques secondes."
+      },
+      "success": {
+        "label": "scellé",
+        "title": "Sceau apposé.",
+        "sub": "Ta carte porte désormais une trace. Elle reste à toi."
+      },
+      "error": {
+        "label": "incident",
+        "title": "La signature n'a pas abouti.",
+        "sub": "Rien n'a été envoyé. Tu peux reprendre."
+      }
+    },
+    "actions": {
+      "connect": "Connecter Phantom",
+      "affixSeal": "Apposer un sceau",
+      "playMore": "Joue d'abord quelques parties",
+      "viewCard": "Voir ma carte",
+      "restart": "Recommencer",
+      "retry": "Reprendre",
+      "phantomWaiting": "Phantom attend ta confirmation.",
+      "noNeedToWatch": "Pas besoin d'attendre devant l'écran."
+    },
+    "guards": {
+      "notEnoughGames": "Il te faut au moins 5 parties terminées. Tu en as {count}."
+    },
+    "errors": {
+      "userRejected": "Signature annulée. On reste là quand tu reviens.",
+      "signMessageUnsupported": "Ton portefeuille ne sait pas signer de message. Essaie Phantom.",
+      "claimExpired": "La déclaration a expiré. Recommence depuis le début.",
+      "nonceInvalid": "Cette déclaration a déjà été utilisée ou n'est plus valide.",
+      "signatureInvalid": "La signature n'a pas pu être vérifiée.",
+      "notEnoughGames": "Il te faut au moins 5 parties terminées avant d'apposer un sceau.",
+      "noClassification": "Pas encore de portrait stable. Continue à jouer un peu.",
+      "rateLimitedIp": "Trop de tentatives depuis cette connexion. Reviens dans quelques minutes.",
+      "rateLimitedWallet": "Ce portefeuille a déjà apposé un sceau récemment. Une heure entre deux tentatives.",
+      "uploadFailed": "Le registre est temporairement indisponible. Tu peux reprendre dans un instant.",
+      "network": "Connexion interrompue. Vérifie ton réseau et reprends.",
+      "malformedBody": "Quelque chose est mal formé. Recommence depuis le début.",
+      "serverGeneric": "Le serveur a renvoyé une erreur ({status}). Tu peux reprendre.",
+      "unknown": "Quelque chose a échoué. Tu peux reprendre."
+    }
   },
   "online": {
     "title": "Jouer en Ligne",

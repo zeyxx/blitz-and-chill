@@ -174,7 +174,84 @@
     "gotIt": "Got it"
   },
   "personality": {
-    "noGamesYet": "Play a few games and your Chess Personality will appear here."
+    "noGamesYet": "Play a few games. Your card reveals itself afterward.",
+    "confidenceSketch": "Sketched over {games} games.",
+    "confidenceRevealed": "Revealed over {games} games.",
+    "confidenceAffirmed": "Affirmed over {games} games.",
+    "footerCtaTitle": "If you want to keep a trace of this card, you can sign it.",
+    "footerCtaAction": "Affix a seal"
+  },
+  "mint": {
+    "title": "A trace, signed.",
+    "tagline": "Optional seal. Always revocable.",
+    "absences": "No gas · No forced mint · Revocable seal",
+    "states": {
+      "idle": {
+        "label": "ready",
+        "title": "A trace, signed.",
+        "sub": "Connect your wallet to affix your seal. Optional. Always revocable.",
+        "readySub": "Read the declaration you're about to sign. Nothing is sent until you confirm."
+      },
+      "connecting": {
+        "label": "connecting",
+        "title": "Connecting.",
+        "sub": "Phantom should open."
+      },
+      "fetching": {
+        "label": "preparing",
+        "title": "Preparing the parchment.",
+        "sub": "We are drafting the declaration you'll sign."
+      },
+      "awaiting": {
+        "label": "your move",
+        "title": "Your turn to sign.",
+        "sub": "Read the declaration. Nothing is sent until you confirm."
+      },
+      "submitting": {
+        "label": "sealing",
+        "title": "Affixing the seal.",
+        "sub": "Your signature is being filed. Just a few seconds."
+      },
+      "success": {
+        "label": "sealed",
+        "title": "Seal affixed.",
+        "sub": "Your card now bears a trace. It remains yours."
+      },
+      "error": {
+        "label": "interrupted",
+        "title": "The signature didn't go through.",
+        "sub": "Nothing was sent. You can resume."
+      }
+    },
+    "actions": {
+      "connect": "Connect Phantom",
+      "affixSeal": "Affix a seal",
+      "playMore": "Play a few games first",
+      "viewCard": "See my card",
+      "restart": "Start over",
+      "retry": "Resume",
+      "phantomWaiting": "Phantom is waiting for your confirmation.",
+      "noNeedToWatch": "No need to watch the screen."
+    },
+    "guards": {
+      "notEnoughGames": "At least 5 finished games are needed. You have {count}."
+    },
+    "errors": {
+      "userRejected": "Signature cancelled. We'll be here when you come back.",
+      "signMessageUnsupported": "Your wallet can't sign a message. Try Phantom.",
+      "claimExpired": "The declaration has expired. Start over.",
+      "nonceInvalid": "That declaration has already been used or is no longer valid.",
+      "signatureInvalid": "The signature couldn't be verified.",
+      "notEnoughGames": "At least 5 finished games are needed before sealing.",
+      "noClassification": "No stable portrait yet. Keep playing a bit.",
+      "rateLimitedIp": "Too many attempts from this connection. Come back in a few minutes.",
+      "rateLimitedWallet": "This wallet already affixed a seal recently. One hour between attempts.",
+      "uploadFailed": "The registry is temporarily unavailable. Try again in a moment.",
+      "network": "Connection interrupted. Check your network and resume.",
+      "malformedBody": "Something is malformed. Start over.",
+      "serverGeneric": "The server returned an error ({status}). You can resume.",
+      "unknown": "Something failed. You can resume."
+    }
   },
   "online": {
     "title": "Play Online",

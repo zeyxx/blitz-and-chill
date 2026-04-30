@@ -1,0 +1,234 @@
+/* ============================================================
+   Blitz & Chill — Forest Evening brand layer
+   Scope: surfaces tagged with .bc-brand (typically /mint, the
+   premium PersonalityCard, and the OG render route).
+   The legacy theme system in globals.css keeps driving the rest
+   of the app — this file is additive, never touches :root.
+   ============================================================ */
+
+.bc-brand {
+  /* ---------- Forest Evening — 5 tokens, do not invent others ---------- */
+  --bc-forest-950: #0F1410;
+  --bc-forest-700: #2A3A30;
+  --bc-amber-500:  #C89B5E;
+  --bc-cream-50:   #F4EEE2;
+  --bc-charcoal-900: #1A1A1A;
+
+  /* ---------- Semantic surface tokens ---------- */
+  --bc-bg:             var(--bc-forest-950);
+  --bc-surface:        var(--bc-forest-700);
+  --bc-surface-raised: #324639;
+  --bc-fg:             var(--bc-cream-50);
+  --bc-fg-muted:       rgba(244, 238, 226, 0.80);
+  --bc-fg-quiet:       rgba(244, 238, 226, 0.60);
+  --bc-fg-whisper:     rgba(244, 238, 226, 0.45);
+  --bc-accent:         var(--bc-amber-500);
+  --bc-accent-muted:   rgba(200, 155, 94, 0.60);
+  --bc-hairline-color: var(--bc-amber-500);
+  --bc-rule:           rgba(244, 238, 226, 0.10);
+
+  /* ---------- Type families
+     These vars are populated by next/font/google in [locale]/layout.tsx
+     when the user's woff2 are dropped into public/fonts the @font-face
+     fallback below is used instead. Either way: zero CDN traffic. */
+  --bc-font-display: var(--font-fraunces, "Fraunces"), Georgia, "Times New Roman", serif;
+  --bc-font-ui:      var(--font-inter-tight, "Inter Tight"), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bc-font-mono:    var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ---------- Motion ---------- */
+  --bc-ease:         cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bc-t-micro:      200ms;
+  --bc-t-transition: 360ms;
+  --bc-t-revelation: 1600ms;
+
+  /* ---------- Hairline ---------- */
+  --bc-hairline-width: 64px;
+
+  background: var(--bc-bg);
+  color: var(--bc-fg);
+  font-family: var(--bc-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   Semantic type classes — drop a class, get the right type.
+   ============================================================ */
+
+.bc-brand .t-hero {
+  font-family: var(--bc-font-display);
+  font-size: clamp(72px, 9vw, 112px);
+  line-height: 1.0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bc-accent);
+}
+.bc-brand .t-display {
+  font-family: var(--bc-font-display);
+  font-size: clamp(48px, 6vw, 72px);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--bc-fg);
+}
+.bc-brand .t-h1 {
+  font-family: var(--bc-font-display);
+  font-size: clamp(36px, 5vw, 48px);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bc-fg);
+}
+.bc-brand .t-h2 {
+  font-family: var(--bc-font-display);
+  font-size: clamp(28px, 3.5vw, 36px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--bc-fg);
+}
+.bc-brand .t-tagline {
+  font-family: var(--bc-font-display);
+  font-style: italic;
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.3;
+  font-weight: 400;
+  color: var(--bc-fg-muted);
+}
+.bc-brand .t-confidence {
+  font-family: var(--bc-font-display);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--bc-fg-quiet);
+}
+.bc-brand .t-body {
+  font-family: var(--bc-font-ui);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--bc-fg);
+}
+.bc-brand .t-ui {
+  font-family: var(--bc-font-ui);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--bc-fg);
+}
+.bc-brand .t-label {
+  font-family: var(--bc-font-ui);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bc-fg-quiet);
+}
+.bc-brand .t-stat {
+  font-family: var(--bc-font-display);
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 400;
+  color: var(--bc-fg);
+}
+.bc-brand .t-mono {
+  font-family: var(--bc-font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bc-fg);
+}
+
+/* ---------- Logotype ---------- */
+.bc-brand .bc-logotype {
+  font-family: var(--bc-font-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--bc-accent);
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18em;
+}
+.bc-brand .bc-logotype__amp {
+  display: inline-block;
+  height: 0.95em;
+  width: auto;
+  transform: translateY(0.06em);
+}
+
+/* ---------- Hairline (the single craft mark per surface) ---------- */
+.bc-brand .bc-hairline {
+  display: block;
+  width: var(--bc-hairline-width);
+  height: 1px;
+  background: var(--bc-hairline-color);
+  border: 0;
+  margin: 0;
+}
+
+/* ---------- Paper grain texture (2% opacity SVG noise tile) ---------- */
+.bc-brand .bc-grain {
+  position: relative;
+  isolation: isolate;
+}
+.bc-brand .bc-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95  0 0 0 0 0.93  0 0 0 0 0.88  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+.bc-brand .bc-grain > * { position: relative; z-index: 1; }
+
+/* ---------- Buttons ---------- */
+.bc-brand .bc-btn-solid {
+  font-family: var(--bc-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 20px;
+  background: var(--bc-accent);
+  color: var(--bc-forest-950);
+  border: 1px solid var(--bc-accent);
+  border-radius: 0;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background var(--bc-t-micro) var(--bc-ease),
+              transform var(--bc-t-micro) var(--bc-ease);
+}
+.bc-brand .bc-btn-solid:hover { background: #d6aa6c; }
+.bc-brand .bc-btn-solid:active { transform: scale(0.98); }
+.bc-brand .bc-btn-solid:disabled { opacity: 0.4; cursor: default; }
+
+.bc-brand .bc-btn-ghost {
+  font-family: var(--bc-font-ui);
+  font-size: 13px;
+  padding: 12px 20px;
+  background: transparent;
+  color: var(--bc-fg-muted);
+  border: 1px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Focus ring (always visible — A7 accessibility) ---------- */
+.bc-brand :focus-visible {
+  outline: 1px solid var(--bc-amber-500);
+  outline-offset: 2px;
+}
+
+/* ---------- Spin / pulse keyframes for the ceremony ---------- */
+@keyframes bc-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes bc-pulse {
+  from { transform: scale(0.5); opacity: 1; }
+  to   { transform: scale(1.6); opacity: 0; }
+}
