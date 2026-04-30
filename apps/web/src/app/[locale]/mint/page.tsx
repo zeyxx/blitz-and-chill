@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useRouter } from "@/i18n/navigation";
@@ -63,7 +63,7 @@ function buildClaimPreview(opts: {
 export default function MintPage() {
   const t = useTranslations("mint");
   const router = useRouter();
-  const { publicKey, wallets, select, connect } = useWallet();
+  const { publicKey, wallet, wallets, select, connect } = useWallet();
   const games = useLocalGamesStore((s) => s.games);
   const { state, request, reset } = useMintPermit();
 
@@ -71,21 +71,38 @@ export default function MintPage() {
 
   const ceremonyState = mapHookToCeremony(state.kind);
 
+  // The Solana wallet adapter does not synchronously update `wallet` after
+  // `select(...)` — calling `connect()` in the same tick raises
+  // WalletNotSelectedError. We mark the intent and let an effect fire connect
+  // once the adapter has actually transitioned.
+  const pendingConnectRef = useRef(false);
+
+  useEffect(() => {
+    if (!pendingConnectRef.current) return;
+    if (!wallet) return;
+    pendingConnectRef.current = false;
+    connect().catch(() => {
+      /* user rejection / extension absent — surfaced by useMintPermit when re-attempting */
+    });
+  }, [wallet, connect]);
+
   const handleIdleAction = useCallback(() => {
     if (!publicKey) {
-      // Mirror the existing WalletButton pattern: pick the first available
-      // adapter (Phantom by SolanaProviders config) and try to connect.
+      if (wallet) {
+        connect().catch(() => {
+          /* see effect above */
+        });
+        return;
+      }
       const first = wallets?.[0]?.adapter.name;
       if (first) {
+        pendingConnectRef.current = true;
         select(first);
-        connect().catch(() => {
-          /* user rejection or extension absent — useMintPermit will not advance */
-        });
       }
       return;
     }
     void request(signals);
-  }, [publicKey, request, signals, wallets, select, connect]);
+  }, [publicKey, wallet, request, signals, wallets, select, connect]);
 
   const handleViewCard = useCallback(() => {
     if (publicKey) {
