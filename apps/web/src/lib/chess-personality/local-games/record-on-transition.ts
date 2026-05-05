@@ -17,7 +17,12 @@ export interface GameSnapshot {
   result: GameResult | null;
   endReason: EndReason | null;
   playerColor: PieceColor;
-  stockfishLevel: number;
+  /** Solo only — pass undefined for online games. */
+  stockfishLevel?: number;
+  /** Solo defaults to "solo" if omitted. */
+  mode?: "solo" | "online";
+  /** Optional — when mode === "online". */
+  onlineGameId?: string;
 }
 
 /**
@@ -37,6 +42,8 @@ export function buildLocalCompletedGame(
     result: snap.result,
     endReason: snap.endReason,
     playerColor: snap.playerColor,
+    mode: snap.mode ?? "solo",
     stockfishLevel: snap.stockfishLevel,
+    onlineGameId: snap.onlineGameId,
   };
 }

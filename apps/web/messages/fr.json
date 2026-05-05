@@ -322,7 +322,10 @@
     "tcChill": "Posée",
     "tcLong": "Longue",
     "tcCorrespondence": "Correspondance",
-    "tcSoon": "Bientôt"
+    "tcSoon": "Bientôt",
+    "mintReady": "Votre archétype est mûr.",
+    "mintCta": "Apposer votre sceau",
+    "mintProgress": "Parties : {count}/5 — continuez pour apposer votre sceau"
   },
   "privacy": {
     "title": "Politique de confidentialite",

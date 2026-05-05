@@ -322,7 +322,10 @@
     "tcChill": "Chill",
     "tcLong": "Long form",
     "tcCorrespondence": "Correspondence",
-    "tcSoon": "Soon"
+    "tcSoon": "Soon",
+    "mintReady": "Your archetype is ripe.",
+    "mintCta": "Affix your seal",
+    "mintProgress": "Played: {count}/5 — keep playing to mint your seal"
   },
   "privacy": {
     "title": "Privacy Policy",

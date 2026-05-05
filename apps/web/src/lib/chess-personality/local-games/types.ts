@@ -6,7 +6,9 @@ import type {
 } from "@blitzchill/shared";
 
 /**
- * Represents a completed local (solo or offline) game stored in browser storage.
+ * Represents a completed local game stored in browser storage. Covers both
+ * solo (vs Stockfish) and online (vs human) games — the latter contribute to
+ * the same cumulative counter so the personality classifier is fed honestly.
  */
 export interface LocalCompletedGame {
   /** Unique identifier for this game */
@@ -21,8 +23,12 @@ export interface LocalCompletedGame {
   endReason: EndReason | null;
   /** Color played by the user: "w" for white or "b" for black */
   playerColor: PieceColor;
-  /** Stockfish difficulty 1-20 */
-  stockfishLevel: number;
+  /** Game mode discriminator. Defaults to "solo" for backward compat. */
+  mode?: "solo" | "online";
+  /** Stockfish difficulty 1-20 (solo only — undefined for online games). */
+  stockfishLevel?: number;
+  /** Online game id (also doubles as challenge session anchor for QR flow). */
+  onlineGameId?: string;
 }
 
 /**

@@ -15,7 +15,11 @@ import ReviewBoard from "@/components/chess/ReviewBoard";
 import { Modal, Button, ErrorBoundary } from "@/components/ui";
 import { reportError } from "@/lib/error-reporter";
 import { useOnlineGameLogic } from "@/hooks/useOnlineGameLogic";
+import { useOnlineGameRecord } from "@/hooks/useOnlineGameRecord";
 import { useGameStore } from "@/stores/game-store";
+import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
+
+const N_THRESHOLD = 5;
 
 const PIECE_SYMBOLS: Record<string, string> = {
   p: "\u265F", n: "\u265E", b: "\u265D", r: "\u265C", q: "\u265B",
@@ -28,6 +32,20 @@ export default function OnlineGamePage() {
 
   const g = useOnlineGameLogic(gameId);
   const captured = useGameStore((s) => s.captured);
+
+  // Record completed online games into the cumulative local-games store, so
+  // the Personality Card and the Mint gate count this game alongside solo.
+  useOnlineGameRecord({
+    gameId,
+    isGameOver: g.isOver,
+    moves: g.game?.moves ?? [],
+    result: g.game?.result ?? null,
+    endReason: g.game?.endReason ?? null,
+    playerColor: g.playerColor,
+  });
+
+  const totalGamesPlayed = useLocalGamesStore((s) => s.games.length);
+  const mintReady = totalGamesPlayed >= N_THRESHOLD;
 
   // Copy-to-clipboard
   const [copied, setCopied] = useState(false);
@@ -258,6 +276,25 @@ export default function OnlineGamePage() {
                 {g.ratingChange !== null && (
                   <div className={`text-sm font-medium ${g.ratingChange >= 0 ? "text-success" : "text-danger"}`}>
                     {g.ratingChange >= 0 ? "+" : ""}{g.ratingChange} ELO
+                  </div>
+                )}
+                {!g.isSpectator && (
+                  <div className="mt-3 pt-3 border-t border-card-border space-y-2">
+                    {mintReady ? (
+                      <>
+                        <p className="text-sm text-muted italic">{t("online.mintReady")}</p>
+                        <Link
+                          href="/mint"
+                          className="inline-block px-5 py-2.5 bg-accent hover:opacity-90 text-accent-foreground rounded-lg font-medium text-sm transition-opacity"
+                        >
+                          {t("online.mintCta")}
+                        </Link>
+                      </>
+                    ) : (
+                      <p className="text-xs text-muted">
+                        {t("online.mintProgress", { count: totalGamesPlayed })}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
