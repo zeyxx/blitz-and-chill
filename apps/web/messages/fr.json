@@ -141,7 +141,13 @@
     "playOnline": "Jouer en Ligne",
     "playVsAi": "Jouer vs IA",
     "poweredBy": "Propulse par Stockfish 18 — 10 niveaux de difficulte",
-    "solanaIntegration": "Réputation On-chain"
+    "solanaIntegration": "Réputation On-chain",
+    "heroLineEmpty": "Jouez cinq parties. Votre archétype se révèle ensuite.",
+    "heroLineSketch": "Continuez à jouer. Votre archétype prend forme.",
+    "heroLineRevealed": "Votre identité d'échecs. Notariée sur Solana.",
+    "affixSeal": "Apposer votre sceau",
+    "playWithFriend": "Jouer avec un ami",
+    "principles": "Libre · Open-source · Sans tracking"
   },
   "leaderboard": {
     "title": "Classement",

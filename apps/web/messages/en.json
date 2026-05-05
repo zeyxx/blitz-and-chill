@@ -141,7 +141,13 @@
     "playOnline": "Play Online",
     "playVsAi": "Play vs AI",
     "poweredBy": "Powered by Stockfish 18 — 10 difficulty levels",
-    "solanaIntegration": "On-chain Reputation"
+    "solanaIntegration": "On-chain Reputation",
+    "heroLineEmpty": "Play five games. Your archetype reveals itself.",
+    "heroLineSketch": "Keep playing. Your archetype is taking shape.",
+    "heroLineRevealed": "Your chess identity. Notarized on Solana.",
+    "affixSeal": "Affix your seal",
+    "playWithFriend": "Play with a friend",
+    "principles": "Free · Open-source · Zero tracking"
   },
   "leaderboard": {
     "title": "Leaderboard",

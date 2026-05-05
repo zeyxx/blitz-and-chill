@@ -1,49 +1,100 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
+import { PersonalityCard } from "@/components/PersonalityCard";
 import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
-import { WalletSection } from "@/components/wallet";
+
+const N_THRESHOLD = 5;
+
+// Vertical budget reserved for tagline + CTA row + principles line + paddings.
+// Keeps the card height-capped so the page fits one viewport even on 720p.
+const RESERVED_VERTICAL_PX = 280;
 
 export default function Home() {
-  const t = useTranslations();
+  const t = useTranslations("home");
+  const games = useLocalGamesStore((s) => s.games);
+  const gameCount = games.length;
+
+  const heroLine =
+    gameCount === 0
+      ? t("heroLineEmpty")
+      : gameCount < N_THRESHOLD
+      ? t("heroLineSketch")
+      : t("heroLineRevealed");
+
+  const ready = gameCount >= N_THRESHOLD;
+  const primaryHref = ready ? "/mint" : "/play/solo";
+  const primaryLabel = ready ? t("affixSeal") : t("playVsAi");
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center px-4">
+    <>
       <WelcomeOverlay />
-      <div className="text-center space-y-6 max-w-lg">
-        <h1 className="text-5xl sm:text-6xl font-bold tracking-tight">
-          Blitz<span className="text-accent">&amp;</span>Chill
-        </h1>
-        <p className="text-lg text-muted">
-          {t("common.tagline")}
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-          <Link
-            href="/play/solo"
-            className="px-8 py-3 bg-accent hover:opacity-90 text-accent-foreground rounded-lg font-semibold text-lg transition-colors"
-          >
-            {t("home.playVsAi")}
-          </Link>
+      <div
+        className="bc-brand bc-grain"
+        style={{
+          position: "fixed",
+          top: "3.5rem",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "clamp(16px, 3vh, 32px) clamp(20px, 4vw, 48px)",
+          gap: "clamp(20px, 3vh, 36px)",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: `min(1100px, calc((100vh - ${RESERVED_VERTICAL_PX}px) * 40 / 21))`,
+          }}
+        >
+          <PersonalityCard variant="public" source="local" />
         </div>
 
-        <div className="pt-2">
-          <Link
-            href="/play/online"
-            className="text-sm text-foreground/50 hover:text-foreground/80 transition-colors"
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 18,
+            maxWidth: 720,
+            textAlign: "center",
+          }}
+        >
+          <p className="t-tagline" style={{ margin: 0 }}>
+            {heroLine}
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 14,
+              flexWrap: "wrap",
+              justifyContent: "center",
+            }}
           >
-            {t("home.playOnline")} (Beta)
-          </Link>
+            <Link href={primaryHref} className="bc-btn-solid">
+              {primaryLabel}
+            </Link>
+            <Link href="/play/online" className="bc-btn-ghost">
+              {t("playWithFriend")}
+            </Link>
+          </div>
+
+          <p
+            className="t-label"
+            style={{ margin: 0, color: "var(--bc-fg-whisper)" }}
+          >
+            {t("principles")}
+          </p>
         </div>
-
-        <section className="py-8 border-t border-gray-200 mt-8">
-          <h2 className="text-2xl font-bold mb-4">{t("home.solanaIntegration")}</h2>
-          <WalletSection />
-        </section>
-
-        <p className="text-xs text-muted pt-2">
-          {t("home.poweredBy")}
-        </p>
       </div>
-    </div>
+    </>
   );
 }
