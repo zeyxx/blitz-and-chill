@@ -81,22 +81,92 @@ export default function OnlineGamePage() {
   if (g.isWaiting) {
     const url = typeof window !== "undefined" ? window.location.href : "";
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-6 sm:p-8 border border-card-border text-center space-y-4 max-w-md w-full">
-          <h2 className="text-xl font-bold text-foreground">{t("online.waitingForOpponent")}</h2>
-          <p className="text-muted text-sm">{t("online.shareLink")}</p>
-          <div className="bg-background rounded-lg p-3 font-mono text-sm text-accent break-all select-all">{url}</div>
-          <button onClick={handleCopy} className="px-6 py-2.5 bg-accent text-accent-foreground rounded-lg font-medium transition-colors hover:opacity-90">
-            {copied ? t("online.copied") : t("online.copyLink")}
-          </button>
+      <div
+        className="bc-brand bc-grain"
+        style={{
+          position: "fixed",
+          top: "3.5rem",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          overflow: "auto",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "clamp(20px, 4vh, 48px) clamp(20px, 5vw, 56px)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "clamp(20px, 3vh, 32px)",
+            maxWidth: 480,
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          <div>
+            <h2 className="t-h2" style={{ margin: 0 }}>
+              {t("online.waitingForOpponent")}
+            </h2>
+            <p className="t-tagline" style={{ margin: 0, marginTop: 10 }}>
+              {t("online.shareLink")}
+            </p>
+          </div>
+
           {url && (
-            <div className="flex flex-col items-center gap-2 pt-2">
-              <QRCodeSVG value={url} size={160} fgColor="var(--accent)" bgColor="var(--card)" />
-              <p className="text-xs text-muted">{t("online.scanQR")}</p>
+            <div
+              style={{
+                background: "var(--bc-cream-50)",
+                padding: 18,
+                display: "inline-flex",
+              }}
+            >
+              <QRCodeSVG
+                value={url}
+                size={196}
+                fgColor="#0F1410"
+                bgColor="transparent"
+                level="M"
+              />
             </div>
           )}
+
+          <p className="t-label" style={{ margin: 0, color: "var(--bc-fg-whisper)" }}>
+            {t("online.scanQR")}
+          </p>
+
+          <hr
+            className="bc-hairline"
+            aria-hidden="true"
+            style={{ width: 48, opacity: 0.5 }}
+          />
+
+          <div
+            className="t-mono"
+            style={{
+              padding: "12px 16px",
+              border: "1px solid var(--bc-rule)",
+              color: "var(--bc-fg-muted)",
+              wordBreak: "break-all",
+              userSelect: "all",
+              fontSize: 12,
+              maxWidth: "100%",
+            }}
+          >
+            {url}
+          </div>
+
+          <button onClick={handleCopy} className="bc-btn-solid">
+            {copied ? t("online.copied") : t("online.copyLink")}
+          </button>
+
           {g.game?.config.timeControl && (
-            <p className="text-xs text-muted">{g.game.config.timeControl.label} — {g.game.config.timeControl.preset}</p>
+            <p className="t-label" style={{ margin: 0, color: "var(--bc-fg-whisper)" }}>
+              {g.game.config.timeControl.label}
+            </p>
           )}
         </div>
       </div>

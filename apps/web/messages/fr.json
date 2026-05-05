@@ -316,7 +316,13 @@
     "scanQR": "Scannez pour rejoindre",
     "challengeDescription": "Envoyez un lien a un ami pour jouer ensemble",
     "noOpponent": "Aucun adversaire pour l'instant. Jouer contre l'IA ?",
-    "playVsAI": "Jouer contre l'IA"
+    "playVsAI": "Jouer contre l'IA",
+    "tcQuick": "Rapide",
+    "tcStandard": "Standard",
+    "tcChill": "Posée",
+    "tcLong": "Longue",
+    "tcCorrespondence": "Correspondance",
+    "tcSoon": "Bientôt"
   },
   "privacy": {
     "title": "Politique de confidentialite",
