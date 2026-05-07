@@ -47,6 +47,18 @@ const PALETTE = {
 const SYSTEM_FONT =
   "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+/**
+ * Pre-baked wallet addresses with a known Personality Card on devnet.
+ * Lets judges and curious visitors run the full demo flow without
+ * installing Phantom or minting a card themselves.
+ */
+const EXAMPLE_WALLETS: ReadonlyArray<{ address: string; label: string }> = [
+  {
+    address: "9Fn6WdFfvDYAbDBjavkm57QCvtJcGWS5yYPMMM51ETqA",
+    label: "Founder · L'Intuitif",
+  },
+];
+
 function shorten(addr: string): string {
   return addr.length > 10 ? `${addr.slice(0, 4)}…${addr.slice(-4)}` : addr;
 }
@@ -55,10 +67,20 @@ export function DemoDappClient({ rpcUrl, issuer }: DemoDappClientProps) {
   const { publicKey, wallet, connect, disconnect, select, wallets } = useWallet();
   const [state, setState] = useState<FetchState>({ kind: "idle" });
   const [mounted, setMounted] = useState(false);
+  const [exampleAddress, setExampleAddress] = useState<string | null>(null);
+
+  // Resolve the address we're querying: real wallet wins, fallback to example.
+  const activeAddress = publicKey?.toBase58() ?? exampleAddress;
+  const isExample = !publicKey && exampleAddress !== null;
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Picking an example wallet should never fight a real connected wallet.
+  useEffect(() => {
+    if (publicKey && exampleAddress) setExampleAddress(null);
+  }, [publicKey, exampleAddress]);
 
   // Solana wallet adapter does not transition `wallet` synchronously after
   // select() — defer connect to the next render where wallet is populated.
@@ -82,15 +104,15 @@ export function DemoDappClient({ rpcUrl, issuer }: DemoDappClientProps) {
     [wallet, connect, select],
   );
 
-  // The actual SDK call — when wallet connects, fetch attestation.
+  // The actual SDK call — fires for real wallet OR picked example address.
   useEffect(() => {
-    if (!publicKey) {
+    if (!activeAddress) {
       setState({ kind: "idle" });
       return;
     }
     let cancelled = false;
     setState({ kind: "loading" });
-    readPersonalityByOwner(rpcUrl, publicKey.toBase58(), { issuer })
+    readPersonalityByOwner(rpcUrl, activeAddress, { issuer })
       .then((card) => {
         if (cancelled) return;
         setState(card ? { kind: "found", data: card } : { kind: "empty" });
@@ -103,7 +125,7 @@ export function DemoDappClient({ rpcUrl, issuer }: DemoDappClientProps) {
     return () => {
       cancelled = true;
     };
-  }, [publicKey, rpcUrl, issuer]);
+  }, [activeAddress, rpcUrl, issuer]);
 
   const wrapStyle: React.CSSProperties = {
     position: "fixed",
@@ -139,13 +161,21 @@ export function DemoDappClient({ rpcUrl, issuer }: DemoDappClientProps) {
       >
         {!mounted ? (
           <Card><p style={{ color: PALETTE.muted, margin: 0 }}>Loading…</p></Card>
-        ) : !publicKey ? (
-          <ConnectGate wallets={wallets} onConnect={connectAdapter} />
+        ) : !activeAddress ? (
+          <ConnectGate
+            wallets={wallets}
+            onConnect={connectAdapter}
+            onPickExample={(addr) => setExampleAddress(addr)}
+          />
         ) : (
           <ConnectedView
-            address={publicKey.toBase58()}
+            address={activeAddress}
+            isExample={isExample}
             state={state}
-            onDisconnect={() => disconnect().catch(() => {})}
+            onClear={() => {
+              if (isExample) setExampleAddress(null);
+              else disconnect().catch(() => {});
+            }}
           />
         )}
       </main>
@@ -194,9 +224,11 @@ function Card({ children, style }: { children: React.ReactNode; style?: React.CS
 function ConnectGate({
   wallets,
   onConnect,
+  onPickExample,
 }: {
   wallets: ReturnType<typeof useWallet>["wallets"];
   onConnect: (name: WalletName) => void;
+  onPickExample: (address: string) => void;
 }) {
   const primary = wallets?.[0];
   return (
@@ -210,9 +242,9 @@ function ConnectGate({
     >
       <Card>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Connect your wallet</h2>
-        <p style={{ margin: "10px 0 20px", color: PALETTE.muted, fontSize: 13, lineHeight: 1.5 }}>
-          We read your Personality Card directly on-chain — zero B&C API call. If you have no card yet, mint one at{" "}
-          <a href="/" style={{ color: PALETTE.accent }}>blitz-and-chill.com</a> first.
+        <p style={{ margin: "10px 0 16px", color: PALETTE.muted, fontSize: 13, lineHeight: 1.5 }}>
+          We read your Personality Card directly on-chain — zero B&C API call. No card yet? Mint one at{" "}
+          <a href="/" style={{ color: PALETTE.accent }}>blitz-and-chill.com</a>.
         </p>
         {primary && (
           <button
@@ -232,6 +264,53 @@ function ConnectGate({
             Connect {primary.adapter.name}
           </button>
         )}
+        {EXAMPLE_WALLETS.length > 0 && (
+          <div
+            style={{
+              marginTop: 18,
+              paddingTop: 16,
+              borderTop: `1px solid ${PALETTE.border}`,
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontSize: 10,
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+                color: PALETTE.whisper,
+              }}
+            >
+              No wallet? Try an example
+            </p>
+            <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+              {EXAMPLE_WALLETS.map((ex) => (
+                <button
+                  key={ex.address}
+                  onClick={() => onPickExample(ex.address)}
+                  style={{
+                    background: "transparent",
+                    color: PALETTE.text,
+                    border: `1px solid ${PALETTE.border}`,
+                    borderRadius: 6,
+                    padding: "8px 12px",
+                    fontSize: 12,
+                    cursor: "pointer",
+                    fontFamily: SYSTEM_FONT,
+                    textAlign: "left",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
+                  <span style={{ color: PALETTE.muted }}>{ex.label}</span>
+                  <code style={{ color: PALETTE.whisper, fontSize: 11 }}>{shorten(ex.address)}</code>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
       <SnippetCard />
     </div>
@@ -240,12 +319,14 @@ function ConnectGate({
 
 function ConnectedView({
   address,
+  isExample,
   state,
-  onDisconnect,
+  onClear,
 }: {
   address: string;
+  isExample: boolean;
   state: FetchState;
-  onDisconnect: () => void;
+  onClear: () => void;
 }) {
   return (
     <div
@@ -259,13 +340,13 @@ function ConnectedView({
       <Card>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <div>
-            <p style={{ margin: 0, fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: PALETTE.whisper }}>
-              Connected
+            <p style={{ margin: 0, fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: isExample ? PALETTE.accent : PALETTE.whisper }}>
+              {isExample ? "Example wallet" : "Connected"}
             </p>
             <code style={{ fontSize: 12, color: PALETTE.muted }}>{shorten(address)}</code>
           </div>
           <button
-            onClick={onDisconnect}
+            onClick={onClear}
             style={{
               background: "transparent",
               color: PALETTE.muted,
@@ -277,7 +358,7 @@ function ConnectedView({
               fontFamily: SYSTEM_FONT,
             }}
           >
-            Disconnect
+            {isExample ? "Clear" : "Disconnect"}
           </button>
         </div>
         <ResultView state={state} />
