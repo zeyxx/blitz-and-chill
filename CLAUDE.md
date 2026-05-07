@@ -54,9 +54,13 @@ Never mix these sides. Hot data stays in-memory. Cold data stays persistent.
 ## Security (INVIOLABLE)
 
 - No real IPs, tokens, passwords, API keys in commits
-- Use `<TAILSCALE_CORE>`, `<TAILSCALE_GPU>` for infrastructure refs
+- Use `<TAILSCALE_CORE>`, `<TAILSCALE_GPU>` for infrastructure refs (CYNIC scope only)
 - Use `S.`, `T.`, `Robin` for people — never full names
-- All secrets in `~/.cynic-env` only
+- **Separation of responsibilities** — secrets live where their app consumes them, never cross-scope :
+  - **CYNIC infra secrets** (Tailscale-bound services) → `~/.cynic-env` only, sourced in shell
+  - **B&C dev local secrets** (Next.js dev) → `apps/web/.env.local` (gitignored via `.env*.local` patterns) — **never** in `~/.cynic-env` or other CYNIC scope
+  - **B&C prod secrets** → Vercel encrypted env (Sensitive type, non-pullable in clear post-creation)
+  - **Socket-server prod secrets** → Fly.io encrypted env (`fly secrets set`, audited via `fly secrets list`)
 - Before commit: `git diff --staged | grep -iE "api.key|token|password"` must return empty
 
 ## Dog Identity
