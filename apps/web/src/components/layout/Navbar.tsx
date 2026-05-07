@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "@/components/auth/UserMenu";
+import NavbarPersonality from "./NavbarPersonality";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -83,6 +84,7 @@ export default function Navbar() {
           >
             {locale === "en" ? "FR" : "EN"}
           </button>
+          <NavbarPersonality />
           <ThemeToggle />
           <UserMenu />
         </div>

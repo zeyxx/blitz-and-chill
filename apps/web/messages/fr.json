@@ -149,6 +149,12 @@
     "playWithFriend": "Jouer avec un ami",
     "principles": "Libre · Open-source · Sans tracking"
   },
+  "discover": {
+    "kicker": "ON-CHAIN · LECTURE DIRECTE",
+    "heading": "L'identité d'échecs de ce wallet, attestée sur Solana",
+    "invalidAddress": "Cette adresse ne ressemble pas à une adresse Solana valide.",
+    "footnote": "Lecture directe via Umi · Aucun appel API B&C · SDK sous licence MIT"
+  },
   "leaderboard": {
     "title": "Classement",
     "player": "Joueur",

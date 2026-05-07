@@ -149,6 +149,12 @@
     "playWithFriend": "Play with a friend",
     "principles": "Free · Open-source · Zero tracking"
   },
+  "discover": {
+    "kicker": "ON-CHAIN · READ DIRECTLY",
+    "heading": "This wallet's chess identity, attested on Solana",
+    "invalidAddress": "This doesn't look like a valid Solana address.",
+    "footnote": "Read directly via Umi · No B&C API call · MIT licensed SDK"
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "player": "Player",
