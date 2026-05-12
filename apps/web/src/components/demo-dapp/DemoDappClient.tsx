@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { WalletName } from "@solana/wallet-adapter-base";
 import {
@@ -395,24 +396,7 @@ function ResultView({ state }: { state: FetchState }) {
   if (state.kind === "found") {
     const { data } = state;
     const confidencePct = Math.round(data.confidence * 100);
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <p style={{ margin: 0, fontSize: 11, color: PALETTE.whisper, letterSpacing: "0.12em", textTransform: "uppercase" }}>
-          Archetype
-        </p>
-        <p style={{ margin: 0, fontSize: "clamp(22px, 2.6vw, 28px)", fontWeight: 700, lineHeight: 1.15 }}>
-          {data.archetypeName ?? data.archetype}
-        </p>
-        {data.archetypeTagline && (
-          <p style={{ margin: "2px 0 0", fontStyle: "italic", color: PALETTE.muted, fontSize: 14, lineHeight: 1.4 }}>
-            {data.archetypeTagline}
-          </p>
-        )}
-        <p style={{ margin: "8px 0 0", color: PALETTE.muted, fontSize: 12 }}>
-          {confidencePct}% confidence · oracle <code>{shorten(data.issuer)}</code>
-        </p>
-      </div>
-    );
+    return <ResultViewFound data={data} confidencePct={confidencePct} />;
   }
   return null;
 }
@@ -478,6 +462,32 @@ if (card?.archetype === "intuitif")
         Pure Metaplex Core + Umi read. Zero B&C API. If B&C disappears, this still works.
       </p>
     </Card>
+  );
+}
+
+function ResultViewFound({
+  data,
+  confidencePct,
+}: {
+  data: PersonalityAttestation;
+  confidencePct: number;
+}) {
+  const tArchetype = useTranslations("archetype");
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <p style={{ margin: 0, fontSize: 11, color: PALETTE.whisper, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+        Archetype
+      </p>
+      <p style={{ margin: 0, fontSize: "clamp(22px, 2.6vw, 28px)", fontWeight: 700, lineHeight: 1.15 }}>
+        {data.archetypeName ?? data.archetype}
+      </p>
+      <p style={{ margin: "2px 0 0", fontStyle: "italic", color: PALETTE.muted, fontSize: 14, lineHeight: 1.4 }}>
+        {tArchetype(`${data.archetype}.tagline`)}
+      </p>
+      <p style={{ margin: "8px 0 0", color: PALETTE.muted, fontSize: 12 }}>
+        {confidencePct}% confidence · oracle <code>{shorten(data.issuer)}</code>
+      </p>
+    </div>
   );
 }
 
