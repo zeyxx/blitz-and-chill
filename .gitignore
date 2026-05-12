@@ -73,3 +73,7 @@ tribe-*.png
 settings-*.png
 learn-*.png
 phase1-*.png
+audit-*.png
+
+# Superpowers brainstorm sessions (transient state)
+.superpowers/
