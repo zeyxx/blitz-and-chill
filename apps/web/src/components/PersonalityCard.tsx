@@ -35,6 +35,7 @@ export const PersonalityCard = ({
   mintCount = 0,
 }: PersonalityCardProps) => {
   const t = useTranslations("personality");
+  const tArchetype = useTranslations("archetype");
   const local = useLocalPersonality();
   const effective: PersonalityResult | null =
     source === "local" ? local : (result ?? null);
@@ -106,7 +107,7 @@ export const PersonalityCard = ({
           maxWidth: "min(100%, 880px)",
         }}
       >
-        {archetype.tagline}
+        {tArchetype(`${archetype.id}.tagline`)}
       </p>
 
       <div
