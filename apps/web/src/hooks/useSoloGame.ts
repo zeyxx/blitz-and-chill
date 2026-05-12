@@ -51,6 +51,8 @@ export function useSoloGame() {
   // Preferences
   const autoQueen = usePreferencesStore((s) => s.autoQueen);
   const confirmResignPref = usePreferencesStore((s) => s.confirmResign);
+  const coachingMode = usePreferencesStore((s) => s.coachingMode);
+  const setCoachingMode = usePreferencesStore((s) => s.setCoachingMode);
 
   // Clock
   const clock = useClock(timeControl);
@@ -152,6 +154,17 @@ export function useSoloGame() {
     [setStockfishLevel, setPlayerColor, newGame],
   );
 
+  // Skip GameSetup: start directly vs bot L1, no clock, coaching ON
+  const autoStartOnboarding = useCallback(() => {
+    setTimeControl(null);
+    setStockfishLevel(1);
+    setPlayerColor("w");
+    if (coachingMode === "off") setCoachingMode("hints");
+    newGame();
+    clockStartedRef.current = false;
+    setGameStarted(true);
+  }, [setStockfishLevel, setPlayerColor, newGame, coachingMode, setCoachingMode]);
+
   const handleNewGame = useCallback(() => {
     setGameStarted(false);
     setShowGameOver(false);
@@ -198,6 +211,7 @@ export function useSoloGame() {
     handleMove,
     handlePromotionSelect,
     handleStart,
+    autoStartOnboarding,
     handleNewGame,
     handleResign,
     doResign,

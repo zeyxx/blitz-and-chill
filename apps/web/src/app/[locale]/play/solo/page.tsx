@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import ChessBoard from "@/components/chess/ChessBoard";
 import ChessClock from "@/components/chess/ChessClock";
@@ -30,6 +31,7 @@ export default function SoloPage() {
     handleMove,
     handlePromotionSelect,
     handleStart,
+    autoStartOnboarding,
     handleNewGame,
     handleResign,
     doResign,
@@ -39,6 +41,16 @@ export default function SoloPage() {
     setPendingPromotion,
     getLegalMovesForSquare,
   } = useSoloGame();
+
+  // First-ever visit: skip GameSetup, start immediately vs bot L1 no clock
+  const autoStartRef = useRef(autoStartOnboarding);
+  autoStartRef.current = autoStartOnboarding;
+  useEffect(() => {
+    if (typeof window !== "undefined" && !localStorage.getItem("bc_onboarding_done")) {
+      autoStartRef.current();
+      localStorage.setItem("bc_onboarding_done", "1");
+    }
+  }, []); // intentionally empty — first mount only
 
   // Pre-game setup screen
   if (!gameStarted) {
