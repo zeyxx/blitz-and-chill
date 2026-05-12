@@ -22,6 +22,17 @@
     "mistake": "Erreur",
     "blunder": "Gaffe"
   },
+  "archetype": {
+    "fantome":    { "tagline": "Tu ne sacrifies pas. Tu étrangles." },
+    "barbare":    { "tagline": "Ton roi ennemi tremble avant la partie." },
+    "sniper":     { "tagline": "Chaque coup est une promesse tenue." },
+    "anarchiste": { "tagline": "Ta stratégie c'est le chaos. Ça marche parfois." },
+    "philosophe": { "tagline": "Tu joues où les autres ne regardent pas encore." },
+    "intuitif":   { "tagline": "Tu n'analyses pas. Tu ressens." },
+    "theoricien": { "tagline": "Tu sors du livre et tu paniques." },
+    "combattant": { "tagline": "Tu ne résignes jamais. Jamais." },
+    "chirurgien": { "tagline": "Rapide sur l'évident. Chirurgical sur le crucial." }
+  },
   "auth": {
     "signIn": "Se connecter",
     "signOut": "Se deconnecter",
