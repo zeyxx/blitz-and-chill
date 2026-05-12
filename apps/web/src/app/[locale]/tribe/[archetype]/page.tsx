@@ -102,7 +102,7 @@ export default function TribePage({ params }: { params: Promise<{ archetype: str
                 fontStyle: "italic",
               }}
             >
-              {archetypeMeta.tagline}
+              {t(`archetype.${archetypeId}.tagline` as Parameters<typeof t>[0])}
             </p>
           </>
         ) : (
