@@ -194,7 +194,9 @@
     "onlineDescription": "Challenge a friend with a link, or find a match instantly.",
     "getStarted": "Let's play",
     "moveTip": "Click a piece, then click where to move. Or drag and drop.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "saveNudge": "Save your games and track your progress.",
+    "signIn": "Sign in"
   },
   "personality": {
     "noGamesYet": "Play a few games. Your card reveals itself afterward.",

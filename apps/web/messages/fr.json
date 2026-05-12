@@ -194,7 +194,9 @@
     "onlineDescription": "Defie un ami par lien, ou trouve un adversaire instantanement.",
     "getStarted": "C'est parti",
     "moveTip": "Clique une piece puis sa destination. Ou glisse-depose.",
-    "gotIt": "Compris"
+    "gotIt": "Compris",
+    "saveNudge": "Sauvegardez vos parties et suivez vos progrès.",
+    "signIn": "Se connecter"
   },
   "personality": {
     "noGamesYet": "Joue quelques parties. Ta carte se révèle ensuite.",

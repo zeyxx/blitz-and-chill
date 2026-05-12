@@ -193,6 +193,8 @@ export default function SettingsPage() {
           <button
             onClick={() => {
               useOnboardingStore.setState({ welcomeSeen: false, moveTipSeen: false });
+              localStorage.removeItem("bc_onboarding_done");
+              localStorage.removeItem("bc_save_nudge_dismissed");
             }}
             className="w-full flex items-center justify-between py-3 text-sm text-muted hover:text-foreground transition-colors"
           >

@@ -14,6 +14,8 @@ import { PersonalityCard } from "@/components/PersonalityCard";
 import { reportError } from "@/lib/error-reporter";
 import MoveTip from "@/components/onboarding/MoveTip";
 import { useSoloGame } from "@/hooks/useSoloGame";
+import { useSaveNudge } from "@/hooks/useSaveNudge";
+import { Link } from "@/i18n/navigation";
 
 export default function SoloPage() {
   const t = useTranslations();
@@ -41,6 +43,8 @@ export default function SoloPage() {
     setPendingPromotion,
     getLegalMovesForSquare,
   } = useSoloGame();
+
+  const { show: showSaveNudge, dismiss: dismissSaveNudge } = useSaveNudge();
 
   // First-ever visit: skip GameSetup, start immediately vs bot L1 no clock
   const autoStartRef = useRef(autoStartOnboarding);
@@ -164,6 +168,62 @@ export default function SoloPage() {
         onNewGame={handleNewGame}
         onClose={() => setShowGameOver(false)}
       />
+
+      {/* Save nudge — shown after game 3 for anonymous users */}
+      {showSaveNudge && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: "1.5rem",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            gap: "1rem",
+            padding: "0.75rem 1.25rem",
+            background: "var(--color-forest-900, #1a2e1a)",
+            border: "1px solid color-mix(in srgb, var(--color-cream-50, #f5f0e8) 20%, transparent)",
+            borderRadius: "8px",
+            boxShadow: "0 4px 24px rgba(0,0,0,0.4)",
+            maxWidth: "min(90vw, 420px)",
+          }}
+        >
+          <p style={{ color: "var(--color-cream-50, #f5f0e8)", fontSize: "0.875rem", margin: 0 }}>
+            {t("onboarding.saveNudge")}
+          </p>
+          <Link
+            href="/login"
+            style={{
+              whiteSpace: "nowrap",
+              padding: "0.35rem 0.9rem",
+              background: "var(--color-amber-500, #f59e0b)",
+              color: "var(--color-forest-950, #0a1a0a)",
+              borderRadius: "4px",
+              fontSize: "0.8rem",
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            {t("onboarding.signIn")}
+          </Link>
+          <button
+            onClick={dismissSaveNudge}
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--color-cream-50, #f5f0e8)",
+              opacity: 0.5,
+              cursor: "pointer",
+              fontSize: "1.1rem",
+              padding: "0 0.25rem",
+            }}
+            aria-label="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
     </ErrorBoundary>
   );
