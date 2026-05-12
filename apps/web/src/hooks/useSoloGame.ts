@@ -71,6 +71,16 @@ export function useSoloGame() {
   // Set mode on mount
   useEffect(() => { setMode("solo"); }, [setMode]);
 
+  type CoachingContext = "brilliant" | "blunder" | "time-trouble" | "missed-fork";
+  const coachingContext = (() => {
+    if (!isGameOver) return undefined;
+    if (endReason === "timeout") return "time-trouble" as CoachingContext;
+    const vals = [...coaching.classifications.values()];
+    if (vals.some((v) => v.classification === "brilliant")) return "brilliant" as CoachingContext;
+    if (vals.some((v) => v.classification === "blunder")) return "blunder" as CoachingContext;
+    return "missed-fork" as CoachingContext;
+  })();
+
   // Move with clock integration
   const makeMove = useCallback(
     (move: MoveData): boolean => {
@@ -206,6 +216,9 @@ export function useSoloGame() {
 
     // Coaching
     coaching,
+
+    // Coaching
+    coachingContext,
 
     // Actions
     handleMove,

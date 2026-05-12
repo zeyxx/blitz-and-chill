@@ -17,6 +17,13 @@ vi.mock("@blitzchill/db", () => ({
     },
     game: {
       count: (...args: unknown[]) => mockGameCount(...args),
+      findMany: () => Promise.resolve([]),
+    },
+    puzzleRating: {
+      findUnique: () => Promise.resolve(null),
+    },
+    puzzleAttempt: {
+      findMany: () => Promise.resolve([]),
     },
   },
 }));

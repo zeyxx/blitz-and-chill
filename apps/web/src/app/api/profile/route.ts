@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@blitzchill/db";
 import { headers } from "next/headers";
-import { computeStats } from "@/lib/profile-utils";
+import { computeStats, computeActivityStreak } from "@/lib/profile-utils";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
 
@@ -21,10 +21,11 @@ export async function GET(request: NextRequest) {
 
     const userId = session.user.id;
 
-    const [rating, stats, puzzleRating] = await Promise.all([
+    const [rating, stats, puzzleRating, activityStreak] = await Promise.all([
       prisma.rating.findUnique({ where: { userId } }),
       computeStats(userId),
       prisma.puzzleRating.findUnique({ where: { userId } }),
+      computeActivityStreak(userId),
     ]);
 
     return NextResponse.json({
@@ -40,6 +41,7 @@ export async function GET(request: NextRequest) {
         gamesPlayed: rating.gamesPlayed,
       } : null,
       stats,
+      activityStreak,
       puzzleRating: puzzleRating ? {
         rating: Math.round(puzzleRating.rating),
         rd: Math.round(puzzleRating.rd),

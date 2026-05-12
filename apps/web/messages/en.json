@@ -22,6 +22,62 @@
     "mistake": "Mistake",
     "blunder": "Blunder"
   },
+  "coachingPrescriptive": {
+    "fantome": {
+      "brilliant":    "Invisible and decisive. That's the Fantôme way.",
+      "blunder":      "Even fog can lift. The position was complex — you'll see it better next time.",
+      "missed-fork":  "A fork is noise. Your game is long silence and final pressure.",
+      "time-trouble": "Rushing disturbs the fog. The position needed stillness."
+    },
+    "barbare": {
+      "brilliant":    "King hunted. That's your language — and you spoke it perfectly.",
+      "blunder":      "The attack was right. The execution wasn't. Sharpen the blade.",
+      "missed-fork":  "A fork is a gift — take it. Your aggression deserves these moments.",
+      "time-trouble": "Barbares don't calculate — they commit. Trust the first instinct under the clock."
+    },
+    "sniper": {
+      "brilliant":    "Promise kept. That's what precision looks like.",
+      "blunder":      "One deviation. Not who you are. Reset the scope.",
+      "missed-fork":  "You had the shot. Take it next time — precision includes opportunism.",
+      "time-trouble": "Pressure breaks precision. Slow down — the target doesn't move."
+    },
+    "anarchiste": {
+      "brilliant":    "Chaos controlled. Or just chaos — either way, it worked.",
+      "blunder":      "Sometimes the chaos backfires. That's the risk. Stay anarchist.",
+      "missed-fork":  "The pattern was there — but you were busy creating something new.",
+      "time-trouble": "Your best moves are spontaneous. Trust that under the clock."
+    },
+    "philosophe": {
+      "brilliant":    "Where others hadn't looked yet. Exactly.",
+      "blunder":      "The position was rich and the choice was wrong. Philosophy is also learning what doesn't work.",
+      "missed-fork":  "You were playing the long game. There was a short win here too.",
+      "time-trouble": "Thought takes time. Sometimes too much. It's a balance worth mastering."
+    },
+    "intuitif": {
+      "brilliant":    "You felt it before you saw it. That's the gift.",
+      "blunder":      "Your instinct needs more data. Play more — it'll recalibrate.",
+      "missed-fork":  "The fork was there. Sometimes instinct skips the obvious — that's okay.",
+      "time-trouble": "Under pressure, feeling still works. Trust it."
+    },
+    "theoricien": {
+      "brilliant":    "Beyond the book — and it worked. Remember this feeling.",
+      "blunder":      "Off-book territory is uncomfortable. Keep exploring — it gets better.",
+      "missed-fork":  "Theory didn't cover this. Build the pattern from here.",
+      "time-trouble": "The clock doesn't care about theory. Improvise."
+    },
+    "combattant": {
+      "brilliant":    "Because you didn't give up, you found it. That's the Combattant equation.",
+      "blunder":      "A setback, not a defeat. You're still playing.",
+      "missed-fork":  "You were fighting on all fronts. Add this pattern to your arsenal.",
+      "time-trouble": "The Combattant fights every second. Use every one."
+    },
+    "chirurgien": {
+      "brilliant":    "Rapid and surgical. That's your tempo.",
+      "blunder":      "One moment of speed over precision. The distinction matters.",
+      "missed-fork":  "A fork is obvious. Obvious is Chirurgien territory — claim it.",
+      "time-trouble": "Speed is your ally. The clock works for you, not against you."
+    }
+  },
   "tribe": {
     "title": "{name} Tribe",
     "members": "{n} members",
@@ -418,6 +474,8 @@
     "viewGames": "View game history",
     "winRate": "Win Rate",
     "wins": "Wins",
+    "activityStreak": "Activity Streak",
+    "streakDesc": "Consecutive days with a game or puzzle",
     "puzzles": "Puzzle Training",
     "puzzleRating": "Puzzle Rating",
     "puzzlesSolved": "Solved",

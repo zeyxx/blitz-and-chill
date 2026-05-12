@@ -12,6 +12,7 @@ interface ProfileData {
   user: { id: string; name: string; email: string; image: string | null };
   rating: { rating: number; rd: number; gamesPlayed: number } | null;
   stats: { wins: number; losses: number; draws: number; total: number };
+  activityStreak: { currentStreak: number; bestStreak: number };
   puzzleRating: {
     rating: number;
     rd: number;
@@ -102,6 +103,20 @@ export default function ProfilePage() {
         <StatCard label={t("winRate")} value={`${winRate}%`} />
         <StatCard label={t("rd")} value={zenMode ? "—" : (profile.rating?.rd ?? 350)} />
       </div>
+
+      {/* Activity streak */}
+      {profile.activityStreak.currentStreak > 0 && (
+        <div className="bg-card border border-card-border rounded-xl p-4 mb-6 flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium">{t("activityStreak")}</p>
+            <p className="text-xs text-muted">{t("streakDesc")}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold text-accent">{profile.activityStreak.currentStreak}</p>
+            <p className="text-xs text-muted">{t("bestStreak")}: {profile.activityStreak.bestStreak}</p>
+          </div>
+        </div>
+      )}
 
       {/* W/L/D breakdown */}
       <div className="bg-card border border-card-border rounded-xl p-4 mb-6">

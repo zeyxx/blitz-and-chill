@@ -22,6 +22,62 @@
     "mistake": "Erreur",
     "blunder": "Gaffe"
   },
+  "coachingPrescriptive": {
+    "fantome": {
+      "brilliant":    "Invisible et décisif. C'est ça, le style Fantôme.",
+      "blunder":      "Même le brouillard se lève. La position était complexe — tu la verras mieux.",
+      "missed-fork":  "Une fourchette, c'est du bruit. Ton jeu parle de silence long et de pression finale.",
+      "time-trouble": "Se précipiter trouble le brouillard. La position avait besoin de calme."
+    },
+    "barbare": {
+      "brilliant":    "Roi traqué. C'est ton langage — et tu l'as parlé parfaitement.",
+      "blunder":      "L'attaque était juste. L'exécution non. Affûte la lame.",
+      "missed-fork":  "Une fourchette, c'est un cadeau — prends-le. Ton agressivité mérite ces moments.",
+      "time-trouble": "Le Barbare ne calcule pas — il s'engage. Fais confiance au premier instinct sous pendule."
+    },
+    "sniper": {
+      "brilliant":    "Promesse tenue. C'est ça, la précision.",
+      "blunder":      "Une déviation. Ce n'est pas toi. Recalibre la lunette.",
+      "missed-fork":  "Tu avais le tir. La prochaine fois, prends-le — la précision inclut l'opportunisme.",
+      "time-trouble": "La pression brise la précision. Ralentis — la cible ne bouge pas."
+    },
+    "anarchiste": {
+      "brilliant":    "Chaos contrôlé. Ou juste du chaos — dans les deux cas, ça a marché.",
+      "blunder":      "Parfois le chaos se retourne contre toi. C'est le risque. Reste anarchiste.",
+      "missed-fork":  "Le schéma était là — mais tu créais autre chose.",
+      "time-trouble": "Tes meilleurs coups sont spontanés. Fais confiance à ça sous la pendule."
+    },
+    "philosophe": {
+      "brilliant":    "Où les autres ne regardaient pas encore. Exactement.",
+      "blunder":      "La position était riche et le choix était mauvais. La philosophie, c'est aussi apprendre ce qui ne marche pas.",
+      "missed-fork":  "Tu jouais le long terme. Il y avait aussi un gain court ici.",
+      "time-trouble": "La pensée prend du temps. Parfois trop. C'est un équilibre à maîtriser."
+    },
+    "intuitif": {
+      "brilliant":    "Tu l'as ressenti avant de le voir. C'est le don.",
+      "blunder":      "Ton instinct a besoin de plus de données. Joue encore — il se recalibrera.",
+      "missed-fork":  "La fourchette était là. Parfois l'instinct saute l'évident — c'est normal.",
+      "time-trouble": "Sous pression, le ressenti fonctionne encore. Fais-lui confiance."
+    },
+    "theoricien": {
+      "brilliant":    "Hors du livre — et ça a marché. Souviens-toi de cette sensation.",
+      "blunder":      "Le terrain hors-livre est inconfortable. Continue à explorer — ça s'améliore.",
+      "missed-fork":  "La théorie ne couvrait pas ça. Construis le schéma à partir d'ici.",
+      "time-trouble": "La pendule ne connaît pas la théorie. Improvise."
+    },
+    "combattant": {
+      "brilliant":    "Parce que tu n'as pas abandonné, tu l'as trouvé. C'est l'équation du Combattant.",
+      "blunder":      "Un revers, pas une défaite. Tu joues encore.",
+      "missed-fork":  "Tu te battais sur tous les fronts. Ajoute ce schéma à ton arsenal.",
+      "time-trouble": "Le Combattant se bat chaque seconde. Utilise-les toutes."
+    },
+    "chirurgien": {
+      "brilliant":    "Rapide et chirurgical. C'est ton tempo.",
+      "blunder":      "Un instant de vitesse sur la précision. La distinction est importante.",
+      "missed-fork":  "Une fourchette, c'est évident. L'évident, c'est le territoire du Chirurgien — revendique-le.",
+      "time-trouble": "La vitesse est ton alliée. La pendule joue pour toi, pas contre toi."
+    }
+  },
   "tribe": {
     "title": "Tribu {name}",
     "members": "{n} membres",
@@ -418,6 +474,8 @@
     "viewGames": "Voir l'historique des parties",
     "winRate": "Victoires",
     "wins": "Victoires",
+    "activityStreak": "Série d'activité",
+    "streakDesc": "Jours consécutifs avec une partie ou un puzzle",
     "puzzles": "Entraînement puzzles",
     "puzzleRating": "Cote puzzle",
     "puzzlesSolved": "Résolus",
