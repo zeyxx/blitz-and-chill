@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { LearningDashboard } from "@/components/profile/LearningDashboard";
 import { useSession } from "@/hooks/useSession";
 import { authClient } from "@/lib/auth-client";
 import { usePreferencesStore } from "@/stores/preferences-store";
@@ -143,6 +144,12 @@ export default function ProfilePage() {
       >
         {t("viewGames")}
       </Link>
+
+      {/* Learning dashboard */}
+      <LearningDashboard
+        puzzleRating={profile.puzzleRating}
+        activityStreak={profile.activityStreak}
+      />
 
       {/* Puzzle stats */}
       {profile.puzzleRating && (
