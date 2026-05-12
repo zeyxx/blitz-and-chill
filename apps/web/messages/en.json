@@ -198,6 +198,21 @@
     "saveNudge": "Save your games and track your progress.",
     "signIn": "Sign in"
   },
+  "learn": {
+    "title": "Discover Chess",
+    "subtitle": "Learn how each piece moves. Click a piece on the board to see its moves.",
+    "prev": "Previous",
+    "next": "Next",
+    "tryIt": "Try moving the piece",
+    "pieces": {
+      "pawn":   { "name": "Pawn",   "desc": "Moves one square forward (or two from its starting rank). Captures diagonally. Promote to any piece when reaching the last rank." },
+      "rook":   { "name": "Rook",   "desc": "Moves any number of squares horizontally or vertically. Powerful in open files and ranks." },
+      "knight": { "name": "Knight", "desc": "Moves in an L-shape: two squares in one direction, then one square perpendicular. The only piece that can jump over others." },
+      "bishop": { "name": "Bishop", "desc": "Moves any number of squares diagonally. Each bishop stays on squares of one color throughout the game." },
+      "queen":  { "name": "Queen",  "desc": "The most powerful piece. Moves any number of squares in any direction — horizontally, vertically, or diagonally." },
+      "king":   { "name": "King",   "desc": "Moves one square in any direction. Protect your king — if it is checkmated, the game is over." }
+    }
+  },
   "personality": {
     "noGamesYet": "Play a few games. Your card reveals itself afterward.",
     "confidenceSketch": "Sketched over {games} games.",

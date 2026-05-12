@@ -198,6 +198,21 @@
     "saveNudge": "Sauvegardez vos parties et suivez vos progrès.",
     "signIn": "Se connecter"
   },
+  "learn": {
+    "title": "Découvrir les échecs",
+    "subtitle": "Apprenez comment chaque pièce se déplace. Cliquez une pièce pour voir ses coups.",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "tryIt": "Essayez de déplacer la pièce",
+    "pieces": {
+      "pawn":   { "name": "Pion",   "desc": "Avance d'une case (ou deux depuis sa rangée de départ). Capture en diagonale. Se transforme en n'importe quelle pièce en atteignant la dernière rangée." },
+      "rook":   { "name": "Tour",   "desc": "Se déplace en ligne droite horizontalement ou verticalement, d'autant de cases que souhaité. Puissante sur les colonnes et rangées ouvertes." },
+      "knight": { "name": "Cavalier", "desc": "Se déplace en L : deux cases dans une direction, puis une case perpendiculaire. Seule pièce pouvant sauter par-dessus les autres." },
+      "bishop": { "name": "Fou",    "desc": "Se déplace en diagonale d'autant de cases que souhaité. Chaque fou reste sur les cases d'une même couleur tout au long de la partie." },
+      "queen":  { "name": "Dame",   "desc": "La pièce la plus puissante. Se déplace dans n'importe quelle direction — horizontale, verticale ou diagonale — d'autant de cases que souhaité." },
+      "king":   { "name": "Roi",    "desc": "Se déplace d'une case dans n'importe quelle direction. Protégez votre roi — s'il est mis en échec et mat, la partie est perdue." }
+    }
+  },
   "personality": {
     "noGamesYet": "Joue quelques parties. Ta carte se révèle ensuite.",
     "confidenceSketch": "Esquisse sur {games} parties.",
