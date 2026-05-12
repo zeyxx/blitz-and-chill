@@ -8,6 +8,7 @@ import type { ThemeName } from "@/lib/themes/registry";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import type { CoachingMode } from "@/stores/preferences-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from "@/lib/analytics/track";
 import { Modal, Button, Toggle, Section } from "@/components/ui";
 
 function VolumeSlider({
@@ -37,6 +38,30 @@ function VolumeSlider({
         className="w-full h-1.5 rounded-full appearance-none bg-card-border accent-accent cursor-pointer"
       />
     </div>
+  );
+}
+
+function AnalyticsToggle({ label, description }: { label: string; description: string }) {
+  const [enabled, setEnabled] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setEnabled(!isAnalyticsOptedOut());
+    setHydrated(true);
+  }, []);
+
+  if (!hydrated) return null;
+
+  return (
+    <Toggle
+      label={label}
+      description={description}
+      checked={enabled}
+      onChange={(checked) => {
+        setAnalyticsOptOut(!checked);
+        setEnabled(checked);
+      }}
+    />
   );
 }
 
@@ -185,6 +210,12 @@ export default function SettingsPage() {
             })}
           </div>
         </div>
+      </Section>
+
+      {/* Anonymous Analytics */}
+      <Section title={t("analytics")}>
+        <p className="text-xs text-muted mb-3 px-1">{t("analyticsDesc")}</p>
+        <AnalyticsToggle label={t("analyticsEnabled")} description={t("analyticsToggleDesc")} />
       </Section>
 
       {/* Actions */}

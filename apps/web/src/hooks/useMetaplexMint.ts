@@ -13,6 +13,7 @@ import {
   type MintTxResult,
 } from "@/lib/mint-permit/metaplex-mint";
 import type { MintPermit } from "@/lib/mint-permit/permit-signer";
+import { trackEvent } from "@/lib/analytics/track";
 
 export type MetaplexMintState =
   | { kind: "idle" }
@@ -79,6 +80,7 @@ export function useMetaplexMint(): UseMetaplexMintResult {
           result,
           explorerUrl: explorerUrl(result.signature, network),
         });
+        trackEvent("mint_completed", { archetype: args.permit.archetype.id });
         // Fire-and-forget: index card in tribe DB (non-blocking, verified server-side)
         fetch("/api/tribe/register", {
           method: "POST",

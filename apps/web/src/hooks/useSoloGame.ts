@@ -10,6 +10,7 @@ import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
 import { buildLocalCompletedGame } from "@/lib/chess-personality/local-games/record-on-transition";
+import { trackEvent } from "@/lib/analytics/track";
 import type { TimeControl, PieceColor, MoveData } from "@blitzchill/shared";
 
 export interface GameStartConfig {
@@ -145,6 +146,11 @@ export function useSoloGame() {
         crypto.randomUUID(),
       );
       recordGame(game);
+      trackEvent("game_completed", {
+        endReason: endReason ?? "unknown",
+        moves: moves.length,
+        stockfishLevel,
+      });
     }
     prevGameOverRef.current = isGameOver;
   }, [isGameOver, moves, result, endReason, playerColor, stockfishLevel, recordGame]);

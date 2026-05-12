@@ -162,6 +162,21 @@ model PuzzleAttempt {
   @@index([userId, createdAt(sort: Desc)])
 }
 
+// Anonymous analytics events — sovereign telemetry.
+// No userId, no IP, no UA. SessionId = client-generated random ID, rotated every 30 days.
+// User can opt out via preferences. All data stays in our Neon DB; no third-party processors.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  sessionId String
+  device    String?  // "mobile" | "desktop" — coarse, not fingerprintable
+  payload   Json?    // small contextual blob (e.g. {"archetype": "intuitif"})
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt(sort: Desc)])
+  @@index([sessionId, createdAt(sort: Desc)])
+}
+
 // On-chain Personality Cards indexed post-mint.
 // Integrity: permit_sig is verified against the B&C oracle Ed25519 key at register time.
 model PersonalityCard {

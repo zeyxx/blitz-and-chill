@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Chess } from "chess.js";
+import { trackEvent } from "@/lib/analytics/track";
 
 interface PuzzleData {
   id: string;
@@ -122,6 +123,7 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
 
   async function submitAttempt(puzzleId: string, success: boolean) {
     const timeMs = Date.now() - startTimeRef.current;
+    trackEvent("puzzle_attempted", { success, timeMs });
     try {
       const res = await fetch("/api/puzzles/attempt", {
         method: "POST",

@@ -539,7 +539,11 @@
     "reset": "Reinitialiser",
     "cancel": "Annuler",
     "saved": "Parametres sauvegardes automatiquement",
-    "resetOnboarding": "Revoir le tutoriel de bienvenue"
+    "resetOnboarding": "Revoir le tutoriel de bienvenue",
+    "analytics": "Analytique anonyme",
+    "analyticsDesc": "Nous collectons des données d'usage minimales et anonymes pour améliorer le produit. Pas d'IP, pas de User-Agent, pas de lien avec ton compte. Tout reste dans notre base de données — pas de processeurs tiers.",
+    "analyticsEnabled": "Aider à améliorer B&C",
+    "analyticsToggleDesc": "Compte quelques événements (partie terminée, puzzle tenté). Désactivable à tout moment."
   },
   "setup": {
     "title": "Nouvelle partie",

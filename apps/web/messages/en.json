@@ -539,7 +539,11 @@
     "reset": "Reset",
     "cancel": "Cancel",
     "saved": "Settings saved automatically",
-    "resetOnboarding": "Show welcome tutorial again"
+    "resetOnboarding": "Show welcome tutorial again",
+    "analytics": "Anonymous Analytics",
+    "analyticsDesc": "We collect minimal, anonymous usage data to improve the product. No IP, no User-Agent, no account linkage. Data stays in our database — no third-party processors.",
+    "analyticsEnabled": "Help improve B&C",
+    "analyticsToggleDesc": "Counts a few events (game finished, puzzle attempted). Off any time."
   },
   "setup": {
     "title": "New Game",
