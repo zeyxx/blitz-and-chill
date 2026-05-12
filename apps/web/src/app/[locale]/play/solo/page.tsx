@@ -34,6 +34,7 @@ export default function SoloPage() {
     handlePromotionSelect,
     handleStart,
     autoStartOnboarding,
+    coachingContext,
     handleNewGame,
     handleResign,
     doResign,
@@ -167,6 +168,7 @@ export default function SoloPage() {
       <GameOverDialog
         onNewGame={handleNewGame}
         onClose={() => setShowGameOver(false)}
+        coachingContext={coachingContext}
       />
 
       {/* Save nudge — shown after game 3 for anonymous users */}

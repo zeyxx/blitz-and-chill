@@ -60,3 +60,16 @@ test-results/
 
 # Local scratch / one-shot helpers (migrations, smoke scripts, captures)
 scratch-*
+
+# Lichess puzzle CSV dumps (large, seeded once)
+lichess_db_puzzle.csv
+lichess_db_puzzle.csv.zst
+
+# Empirical smoke screenshots
+empirical-*.png
+smoke-*.png
+puzzle-*.png
+tribe-*.png
+settings-*.png
+learn-*.png
+phase1-*.png
