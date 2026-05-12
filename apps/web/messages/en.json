@@ -22,6 +22,17 @@
     "mistake": "Mistake",
     "blunder": "Blunder"
   },
+  "archetype": {
+    "fantome":    { "tagline": "You don't sacrifice. You strangle." },
+    "barbare":    { "tagline": "Their king trembles before the first move." },
+    "sniper":     { "tagline": "Every move is a promise kept." },
+    "anarchiste": { "tagline": "Your strategy is chaos. Sometimes it works." },
+    "philosophe": { "tagline": "You play where others haven't looked yet." },
+    "intuitif":   { "tagline": "You don't analyze. You feel." },
+    "theoricien": { "tagline": "You leave the book and you panic." },
+    "combattant": { "tagline": "You don't resign. Ever." },
+    "chirurgien": { "tagline": "Quick on the obvious. Surgical on the crucial." }
+  },
   "auth": {
     "signIn": "Sign in",
     "signOut": "Sign out",
