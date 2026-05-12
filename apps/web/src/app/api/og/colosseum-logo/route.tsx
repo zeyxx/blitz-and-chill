@@ -76,6 +76,9 @@ export async function GET() {
     {
       width: 1024,
       height: 1024,
+      headers: {
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
     },
   );
 }
