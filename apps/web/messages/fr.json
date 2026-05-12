@@ -490,5 +490,24 @@
     "moreWallets": "Plus de portefeuilles",
     "disconnect": "Se déconnecter",
     "connected": "Connecté:"
+  },
+  "puzzles": {
+    "daily": "Puzzle du jour",
+    "train": "Entraînement",
+    "loading": "Chargement du puzzle...",
+    "noData": "Aucun puzzle disponible aujourd'hui.",
+    "findBestMove": "Trouvez le meilleur coup",
+    "yourTurn": "À vous de jouer",
+    "correct": "Correct !",
+    "incorrect": "Pas tout à fait — réessayez",
+    "solved": "Puzzle résolu !",
+    "failed": "Bonne chance la prochaine fois",
+    "rating": "Cote puzzle",
+    "yourRating": "Votre cote",
+    "ratingChange": "{change} pts",
+    "streak": "Série : {n} jours",
+    "themes": "Thèmes",
+    "nextPuzzle": "Puzzle suivant",
+    "viewSolution": "Voir la solution"
   }
 }

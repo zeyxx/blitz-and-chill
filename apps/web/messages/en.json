@@ -490,5 +490,24 @@
     "moreWallets": "More Wallets",
     "disconnect": "Disconnect",
     "connected": "Connected:"
+  },
+  "puzzles": {
+    "daily": "Daily Puzzle",
+    "train": "Training",
+    "loading": "Loading puzzle...",
+    "noData": "No puzzle available today.",
+    "findBestMove": "Find the best move",
+    "yourTurn": "Your turn",
+    "correct": "Correct!",
+    "incorrect": "Not quite — try again",
+    "solved": "Puzzle solved!",
+    "failed": "Better luck next time",
+    "rating": "Puzzle rating",
+    "yourRating": "Your rating",
+    "ratingChange": "{change} pts",
+    "streak": "Streak: {n} days",
+    "themes": "Themes",
+    "nextPuzzle": "Next puzzle",
+    "viewSolution": "View solution"
   }
 }
