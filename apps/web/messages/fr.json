@@ -22,6 +22,15 @@
     "mistake": "Erreur",
     "blunder": "Gaffe"
   },
+  "tribe": {
+    "title": "Tribu {name}",
+    "members": "{n} membres",
+    "noMembers": "Aucun membre pour l'instant — soyez le premier à minter.",
+    "rank": "#{rank}",
+    "confidence": "Confiance",
+    "joinDiscord": "Rejoindre sur Discord",
+    "leaderboard": "Classement"
+  },
   "archetype": {
     "fantome":    { "tagline": "Tu ne sacrifies pas. Tu étrangles." },
     "barbare":    { "tagline": "Ton roi ennemi tremble avant la partie." },
@@ -218,6 +227,7 @@
     "confidenceSketch": "Esquisse sur {games} parties.",
     "confidenceRevealed": "Révélé sur {games} parties.",
     "confidenceAffirmed": "Affirmé sur {games} parties.",
+    "joinTribe": "Rejoindre {name} →",
     "footerCtaTitle": "Si tu veux garder une trace de cette carte, tu peux la signer.",
     "footerCtaAction": "Apposer un sceau",
     "address": {

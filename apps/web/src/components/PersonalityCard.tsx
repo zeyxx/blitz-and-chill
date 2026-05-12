@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { PersonalityResult } from "@blitzchill/shared";
 import { useLocalPersonality } from "@/hooks/useLocalPersonality";
 import { Logotype, BookplateSeal } from "@/components/brand";
+import { Link } from "@/i18n/navigation";
 
 type CardVariant = "public" | "owner";
 
@@ -151,6 +152,27 @@ export const PersonalityCard = ({
       >
         {confidencePhrase(t, confidence, signals.gamesAnalyzed)}
       </p>
+
+      {confidence >= 0.618 && (
+        <Link
+          href={`/tribe/${archetype.id}`}
+          style={{
+            position: "absolute",
+            left: "50%",
+            transform: "translateX(-50%)",
+            bottom: "clamp(40px, 8%, 80px)",
+            color: "var(--color-cream-50)",
+            opacity: 0.55,
+            fontSize: "clamp(0.6rem, 1.2vw, 0.75rem)",
+            textDecoration: "underline",
+            textUnderlineOffset: "3px",
+            textDecorationColor: "color-mix(in srgb, var(--color-cream-50) 35%, transparent)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {t("joinTribe", { name: archetype.name })}
+        </Link>
+      )}
 
       <div
         style={{

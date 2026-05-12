@@ -22,6 +22,15 @@
     "mistake": "Mistake",
     "blunder": "Blunder"
   },
+  "tribe": {
+    "title": "{name} Tribe",
+    "members": "{n} members",
+    "noMembers": "No members yet — be the first to mint.",
+    "rank": "#{rank}",
+    "confidence": "Confidence",
+    "joinDiscord": "Join on Discord",
+    "leaderboard": "Leaderboard"
+  },
   "archetype": {
     "fantome":    { "tagline": "You don't sacrifice. You strangle." },
     "barbare":    { "tagline": "Their king trembles before the first move." },
@@ -218,6 +227,7 @@
     "confidenceSketch": "Sketched over {games} games.",
     "confidenceRevealed": "Revealed over {games} games.",
     "confidenceAffirmed": "Affirmed over {games} games.",
+    "joinTribe": "Join the {name} →",
     "footerCtaTitle": "If you want to keep a trace of this card, you can sign it.",
     "footerCtaAction": "Affix a seal",
     "address": {
