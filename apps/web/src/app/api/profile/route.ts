@@ -21,9 +21,10 @@ export async function GET(request: NextRequest) {
 
     const userId = session.user.id;
 
-    const [rating, stats] = await Promise.all([
+    const [rating, stats, puzzleRating] = await Promise.all([
       prisma.rating.findUnique({ where: { userId } }),
       computeStats(userId),
+      prisma.puzzleRating.findUnique({ where: { userId } }),
     ]);
 
     return NextResponse.json({
@@ -39,6 +40,14 @@ export async function GET(request: NextRequest) {
         gamesPlayed: rating.gamesPlayed,
       } : null,
       stats,
+      puzzleRating: puzzleRating ? {
+        rating: Math.round(puzzleRating.rating),
+        rd: Math.round(puzzleRating.rd),
+        puzzlesSolved: puzzleRating.puzzlesSolved,
+        puzzlesFailed: puzzleRating.puzzlesFailed,
+        currentStreak: puzzleRating.currentStreak,
+        bestStreak: puzzleRating.bestStreak,
+      } : null,
     });
   } catch (error) {
     console.error("[API] GET /api/profile error:", error);

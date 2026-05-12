@@ -12,6 +12,14 @@ interface ProfileData {
   user: { id: string; name: string; email: string; image: string | null };
   rating: { rating: number; rd: number; gamesPlayed: number } | null;
   stats: { wins: number; losses: number; draws: number; total: number };
+  puzzleRating: {
+    rating: number;
+    rd: number;
+    puzzlesSolved: number;
+    puzzlesFailed: number;
+    currentStreak: number;
+    bestStreak: number;
+  } | null;
 }
 
 export default function ProfilePage() {
@@ -120,6 +128,19 @@ export default function ProfilePage() {
       >
         {t("viewGames")}
       </Link>
+
+      {/* Puzzle stats */}
+      {profile.puzzleRating && (
+        <div className="bg-card border border-card-border rounded-xl p-4 mt-6">
+          <h2 className="text-sm font-medium text-muted mb-3">{t("puzzles")}</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <StatCard label={t("puzzleRating")} value={zenMode ? "—" : profile.puzzleRating.rating} />
+            <StatCard label={t("puzzlesSolved")} value={profile.puzzleRating.puzzlesSolved} />
+            <StatCard label={t("currentStreak")} value={profile.puzzleRating.currentStreak} />
+            <StatCard label={t("bestStreak")} value={profile.puzzleRating.bestStreak} />
+          </div>
+        </div>
+      )}
 
       {/* Solana Wallet */}
       <div className="mt-8 pt-6 border-t border-card-border">

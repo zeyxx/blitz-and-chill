@@ -390,7 +390,12 @@
     "solanaWallet": "Portefeuille Solana",
     "viewGames": "Voir l'historique des parties",
     "winRate": "Victoires",
-    "wins": "Victoires"
+    "wins": "Victoires",
+    "puzzles": "Entraînement puzzles",
+    "puzzleRating": "Cote puzzle",
+    "puzzlesSolved": "Résolus",
+    "currentStreak": "Série",
+    "bestStreak": "Meilleure série"
   },
   "review": {
     "title": "Revoir la partie",

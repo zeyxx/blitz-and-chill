@@ -390,7 +390,12 @@
     "solanaWallet": "Solana Wallet",
     "viewGames": "View game history",
     "winRate": "Win Rate",
-    "wins": "Wins"
+    "wins": "Wins",
+    "puzzles": "Puzzle Training",
+    "puzzleRating": "Puzzle Rating",
+    "puzzlesSolved": "Solved",
+    "currentStreak": "Streak",
+    "bestStreak": "Best Streak"
   },
   "review": {
     "title": "Game Review",
