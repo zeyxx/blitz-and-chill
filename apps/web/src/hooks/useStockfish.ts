@@ -96,6 +96,19 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
 
     setThinking(true);
 
+    // Level 1 (onboarding bot): 40% random moves for a beatable first opponent
+    const useRandomMisplay = stockfishLevel === 1 && Math.random() < 0.4;
+
+    if (useRandomMisplay) {
+      setTimeout(() => {
+        if (cancelled) return;
+        const randomMove = getRandomMove(fen);
+        if (randomMove) makeMove(randomMove);
+        setThinking(false);
+      }, 300 + Math.random() * 400);
+      return () => { cancelled = true; };
+    }
+
     pool.getBestMove(fen)
       .then((bestMove) => {
         if (cancelled) return;
