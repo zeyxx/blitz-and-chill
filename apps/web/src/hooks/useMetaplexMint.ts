@@ -79,6 +79,16 @@ export function useMetaplexMint(): UseMetaplexMintResult {
           result,
           explorerUrl: explorerUrl(result.signature, network),
         });
+        // Fire-and-forget: index card in tribe DB (non-blocking, verified server-side)
+        fetch("/api/tribe/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            permit: args.permit,
+            permitSig: args.permitSignatureBase58,
+            assetAddress: result.assetAddress,
+          }),
+        }).catch(() => {}); // never surface registration errors in mint UX
       } catch (err) {
         if (err instanceof MetaplexMintError) {
           setState({ kind: "error", reason: err.kind });

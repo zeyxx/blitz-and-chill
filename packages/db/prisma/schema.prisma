@@ -161,3 +161,18 @@ model PuzzleAttempt {
   @@unique([userId, puzzleId])
   @@index([userId, createdAt(sort: Desc)])
 }
+
+// On-chain Personality Cards indexed post-mint.
+// Integrity: permit_sig is verified against the B&C oracle Ed25519 key at register time.
+model PersonalityCard {
+  id            String   @id @default(cuid())
+  walletAddress String
+  archetypeId   String
+  confidence    Float
+  assetAddress  String   @unique
+  issuedAt      DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([archetypeId, confidence(sort: Desc)])
+  @@index([walletAddress])
+}
