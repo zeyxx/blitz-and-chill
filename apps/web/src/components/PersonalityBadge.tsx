@@ -5,6 +5,7 @@ import {
   readPersonalityByOwner,
   type PersonalityAttestation,
 } from "@/lib/personality-sdk";
+import { useTranslations } from "next-intl";
 
 type FetchState =
   | { kind: "loading" }
@@ -150,6 +151,8 @@ function FullBadge({ address, state }: { address: string; state: FetchState }) {
     fontFamily: "var(--bc-font-ui, system-ui), system-ui",
   };
 
+  const tArchetype = useTranslations("archetype");
+
   if (state.kind === "loading") {
     return (
       <article className="bc-brand bc-grain" style={wrap}>
@@ -192,11 +195,9 @@ function FullBadge({ address, state }: { address: string; state: FetchState }) {
       <h2 className="t-hero" style={{ margin: 0, fontSize: "clamp(40px, 6vw, 72px)" }}>
         {data.archetypeName ?? data.archetype}
       </h2>
-      {data.archetypeTagline && (
-        <p className="t-tagline" style={{ margin: "16px 0 0 0" }}>
-          {data.archetypeTagline}
-        </p>
-      )}
+      <p className="t-tagline" style={{ margin: "16px 0 0 0" }}>
+        {tArchetype(`${data.archetype}.tagline`)}
+      </p>
 
       <hr
         className="bc-hairline"
