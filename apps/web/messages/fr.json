@@ -223,7 +223,11 @@
     "heroLineRevealed": "Votre identité d'échecs. Notariée sur Solana.",
     "affixSeal": "Apposer votre sceau",
     "playWithFriend": "Jouer avec un ami",
-    "principles": "Libre · Open-source · Sans tracking"
+    "principles": "Libre · Open-source · Sans tracking",
+    "discoverLearn": "Apprendre",
+    "discoverPuzzles": "Puzzles",
+    "discoverGames": "Mes parties",
+    "discoverTribe": "Ma tribu"
   },
   "discover": {
     "kicker": "ON-CHAIN · LECTURE DIRECTE",

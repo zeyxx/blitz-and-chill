@@ -223,7 +223,11 @@
     "heroLineRevealed": "Your chess identity. Notarized on Solana.",
     "affixSeal": "Affix your seal",
     "playWithFriend": "Play with a friend",
-    "principles": "Free · Open-source · Zero tracking"
+    "principles": "Free · Open-source · Zero tracking",
+    "discoverLearn": "Learn",
+    "discoverPuzzles": "Puzzles",
+    "discoverGames": "My games",
+    "discoverTribe": "My tribe"
   },
   "discover": {
     "kicker": "ON-CHAIN · READ DIRECTLY",

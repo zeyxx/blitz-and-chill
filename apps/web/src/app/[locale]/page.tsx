@@ -3,10 +3,12 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
+import { useLocalPersonality } from "@/hooks/useLocalPersonality";
 import { PersonalityCard } from "@/components/PersonalityCard";
 import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
 
 const N_THRESHOLD = 5;
+const TRIBE_CONFIDENCE_GATE = 0.618;
 
 // Vertical budget reserved for tagline + CTA row + principles line + paddings.
 // Keeps the card height-capped so the page fits one viewport even on 720p.
@@ -16,6 +18,7 @@ export default function Home() {
   const t = useTranslations("home");
   const games = useLocalGamesStore((s) => s.games);
   const gameCount = games.length;
+  const personality = useLocalPersonality();
 
   const heroLine =
     gameCount === 0
@@ -27,6 +30,22 @@ export default function Home() {
   const ready = gameCount >= N_THRESHOLD;
   const primaryHref = ready ? "/mint" : "/play/solo";
   const primaryLabel = ready ? t("affixSeal") : t("playVsAi");
+
+  // Discovery row — progressive disclosure: pre-threshold pushes skill
+  // building, post-threshold surfaces history + tribe (when confident).
+  const showTribe =
+    ready && personality !== null && personality.confidence >= TRIBE_CONFIDENCE_GATE;
+  const discoveryLinks: { href: string; label: string }[] = ready
+    ? [
+        { href: "/games", label: t("discoverGames") },
+        ...(showTribe && personality
+          ? [{ href: `/tribe/${personality.archetype.id}`, label: t("discoverTribe") }]
+          : []),
+      ]
+    : [
+        { href: "/learn", label: t("discoverLearn") },
+        { href: "/puzzles", label: t("discoverPuzzles") },
+      ];
 
   return (
     <>
@@ -86,6 +105,46 @@ export default function Home() {
               {t("playWithFriend")}
             </Link>
           </div>
+
+          <nav
+            aria-label="Discover"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.6rem 0.9rem",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {discoveryLinks.map((link, i) => (
+              <span
+                key={link.href}
+                style={{ display: "inline-flex", alignItems: "center", gap: "0.9rem" }}
+              >
+                <Link
+                  href={link.href}
+                  className="t-label"
+                  style={{
+                    color: "var(--bc-fg)",
+                    opacity: 0.7,
+                    textDecoration: "underline",
+                    textUnderlineOffset: "4px",
+                    textDecorationColor: "color-mix(in srgb, var(--bc-fg) 25%, transparent)",
+                  }}
+                >
+                  {link.label}
+                </Link>
+                {i < discoveryLinks.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    style={{ color: "var(--bc-fg-whisper)", fontSize: "0.7rem" }}
+                  >
+                    ·
+                  </span>
+                )}
+              </span>
+            ))}
+          </nav>
 
           <p
             className="t-label"
