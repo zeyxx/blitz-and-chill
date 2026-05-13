@@ -10,9 +10,12 @@ import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
 const N_THRESHOLD = 5;
 const TRIBE_CONFIDENCE_GATE = 0.618;
 
-// Vertical budget reserved for tagline + CTA row + principles line + paddings.
-// Keeps the card height-capped so the page fits one viewport even on 720p.
-const RESERVED_VERTICAL_PX = 280;
+// Approximate footprint, in px, of everything below the PersonalityCard
+// inside the hero: tagline (~3rem) + CTA row (~3rem) + discovery row
+// (~1.5rem) + principles line (~1rem) + 3 gaps (≈6rem) + outer paddings
+// (≈4rem) ≈ 18.5rem. Rounded up to give the card breathing room on 720p
+// laptops with chrome eating into the viewport.
+const HERO_BELOW_CARD_PX = 320;
 
 export default function Home() {
   const t = useTranslations("home");
@@ -70,7 +73,10 @@ export default function Home() {
         <div
           style={{
             width: "100%",
-            maxWidth: `min(1100px, calc((100vh - ${RESERVED_VERTICAL_PX}px) * 40 / 21))`,
+            // Three-way clamp: design cap, mobile-width safety, and a
+            // height-derived term that scales the 40:21 card to the room
+            // left under the hero footer. Whichever is smallest wins.
+            maxWidth: `min(1100px, 92vw, calc((100vh - ${HERO_BELOW_CARD_PX}px) * 40 / 21))`,
           }}
         >
           <PersonalityCard variant="public" source="local" />
