@@ -6,7 +6,7 @@ import { useLocalPersonality } from "@/hooks/useLocalPersonality";
 import { Logotype, BookplateSeal } from "@/components/brand";
 import { Link } from "@/i18n/navigation";
 
-type CardVariant = "public" | "owner";
+type CardVariant = "public" | "owner" | "compact";
 
 interface PersonalityCardProps {
   /** Pre-computed result (server-flow). Ignored when `source="local"`. */
@@ -42,6 +42,27 @@ export const PersonalityCard = ({
     source === "local" ? local : (result ?? null);
 
   if (!effective) {
+    if (variant === "compact") {
+      return (
+        <div
+          className="bc-brand"
+          style={{
+            width: "100%",
+            padding: "14px 16px",
+            border: "1px solid color-mix(in srgb, var(--color-cream-50) 8%, transparent)",
+            borderRadius: 8,
+            background: "var(--color-forest-900)",
+            fontSize: "0.78rem",
+            fontStyle: "italic",
+            color: "var(--color-cream-50)",
+            opacity: 0.6,
+            textAlign: "center",
+          }}
+        >
+          {t("noGamesYet")}
+        </div>
+      );
+    }
     return (
       <div
         className="bc-brand bc-grain"
@@ -64,6 +85,121 @@ export const PersonalityCard = ({
 
   const { archetype, stats, confidence, signals } = effective;
   const isOwner = variant === "owner";
+
+  if (variant === "compact") {
+    return (
+      <article
+        className="bc-brand"
+        style={{
+          width: "100%",
+          padding: "16px 18px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          border: "1px solid color-mix(in srgb, var(--color-cream-50) 8%, transparent)",
+          borderRadius: 8,
+          background: "var(--color-forest-900)",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <span
+            style={{
+              fontFamily: "var(--bc-font-display)",
+              fontSize: "1.1rem",
+              fontWeight: 500,
+              color: "var(--color-amber-500)",
+              letterSpacing: "-0.005em",
+              lineHeight: 1.15,
+            }}
+          >
+            {archetype.name}
+          </span>
+          <span
+            style={{
+              fontStyle: "italic",
+              fontSize: "0.78rem",
+              color: "var(--color-cream-50)",
+              opacity: 0.7,
+              lineHeight: 1.3,
+            }}
+          >
+            {tArchetype(`${archetype.id}.tagline`)}
+          </span>
+        </div>
+
+        <hr
+          className="bc-hairline"
+          aria-hidden="true"
+          style={{ width: "100%", opacity: 0.4, margin: 0 }}
+        />
+
+        <ul
+          style={{
+            listStyle: "none",
+            margin: 0,
+            padding: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+          }}
+        >
+          {stats.map((s) => (
+            <li
+              key={s.label}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: 8,
+                fontSize: "0.75rem",
+              }}
+            >
+              <span style={{ color: "var(--color-cream-50)", opacity: 0.55 }}>
+                {s.label}
+              </span>
+              <span
+                style={{
+                  color: "var(--color-cream-50)",
+                  fontFamily: "var(--font-mono, monospace)",
+                  fontWeight: 600,
+                }}
+              >
+                {s.value}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.7rem",
+            color: "var(--color-cream-50)",
+            opacity: 0.55,
+            lineHeight: 1.3,
+          }}
+        >
+          {confidencePhrase(t, confidence, signals.gamesAnalyzed)}
+        </p>
+
+        {confidence >= 0.618 && (
+          <Link
+            href={`/tribe/${archetype.id}`}
+            style={{
+              fontSize: "0.7rem",
+              color: "var(--color-amber-500)",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+              textDecorationColor: "color-mix(in srgb, var(--color-amber-500) 50%, transparent)",
+              alignSelf: "flex-start",
+            }}
+          >
+            {t("joinTribe", { name: archetype.name })}
+          </Link>
+        )}
+      </article>
+    );
+  }
 
   return (
     <article

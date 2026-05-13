@@ -120,7 +120,7 @@ export default function SoloPage() {
           <MoveHistory classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined} />
         </div>
 
-        <PersonalityCard source="local" />
+        <PersonalityCard source="local" variant="compact" />
 
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" onClick={handleNewGame}>
