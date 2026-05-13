@@ -62,7 +62,7 @@ export default function MoveHistory({ classifications }: MoveHistoryProps) {
   };
 
   return (
-    <div ref={scrollRef} className="overflow-y-auto max-h-64 scrollbar-thin">
+    <div ref={scrollRef} className="overflow-y-auto h-full max-h-64 lg:max-h-none scrollbar-thin">
       <div className="grid grid-cols-[2rem_1fr_1fr] gap-x-1 gap-y-0.5 text-sm font-mono p-2">
         {pairs.map((p) => (
           <div key={p.num} className="contents">

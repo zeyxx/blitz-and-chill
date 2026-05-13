@@ -328,9 +328,9 @@ export default function OnlineGamePage() {
           </div>
         )}
 
-        {/* Moves */}
-        <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
-          <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
+        {/* Moves — flex-1 min-h-0 lets the panel shrink so Chat below stays visible */}
+        <div className="bg-card rounded-xl p-4 border border-card-border flex-1 min-h-0 flex flex-col">
+          <h3 className="text-sm font-medium text-muted mb-2 shrink-0">{t("game.moves")}</h3>
           <MoveHistory />
         </div>
 

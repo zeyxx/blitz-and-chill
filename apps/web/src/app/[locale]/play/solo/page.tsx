@@ -115,8 +115,8 @@ export default function SoloPage() {
           <GameInfo />
         </div>
 
-        <div className="bg-card rounded-xl p-4 border border-card-border flex-1">
-          <h3 className="text-sm font-medium text-muted mb-2">{t("game.moves")}</h3>
+        <div className="bg-card rounded-xl p-4 border border-card-border flex-1 min-h-0 flex flex-col">
+          <h3 className="text-sm font-medium text-muted mb-2 shrink-0">{t("game.moves")}</h3>
           <MoveHistory classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined} />
         </div>
 
