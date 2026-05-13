@@ -57,10 +57,24 @@ export default function SoloPage() {
     }
   }, []); // intentionally empty — first mount only
 
-  // Pre-game setup screen
+  // Pre-game setup screen — Forest Evening backdrop (matches /play/online)
   if (!gameStarted) {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
+      <div
+        className="bc-brand bc-grain"
+        style={{
+          position: "fixed",
+          top: "3.5rem",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          overflow: "auto",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "clamp(20px, 4vh, 48px) clamp(20px, 5vw, 56px)",
+        }}
+      >
         <GameSetup onStart={handleStart} />
       </div>
     );
