@@ -34,21 +34,19 @@ export default function Home() {
   const primaryHref = ready ? "/mint" : "/play/solo";
   const primaryLabel = ready ? t("affixSeal") : t("playVsAi");
 
-  // Discovery row — progressive disclosure: pre-threshold pushes skill
-  // building, post-threshold surfaces history + tribe (when confident).
+  // Discovery row — progressive disclosure: Learn + Puzzles are always
+  // available (skill paths never go away); post-threshold the row also
+  // surfaces game history and, when confident, the user's tribe.
   const showTribe =
     ready && personality !== null && personality.confidence >= TRIBE_CONFIDENCE_GATE;
-  const discoveryLinks: { href: string; label: string }[] = ready
-    ? [
-        { href: "/games", label: t("discoverGames") },
-        ...(showTribe && personality
-          ? [{ href: `/tribe/${personality.archetype.id}`, label: t("discoverTribe") }]
-          : []),
-      ]
-    : [
-        { href: "/learn", label: t("discoverLearn") },
-        { href: "/puzzles", label: t("discoverPuzzles") },
-      ];
+  const discoveryLinks: { href: string; label: string }[] = [
+    { href: "/learn", label: t("discoverLearn") },
+    { href: "/puzzles", label: t("discoverPuzzles") },
+    ...(ready ? [{ href: "/games", label: t("discoverGames") }] : []),
+    ...(showTribe && personality
+      ? [{ href: `/tribe/${personality.archetype.id}`, label: t("discoverTribe") }]
+      : []),
+  ];
 
   return (
     <>
