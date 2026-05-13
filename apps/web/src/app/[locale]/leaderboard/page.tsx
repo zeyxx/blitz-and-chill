@@ -15,6 +15,8 @@ interface LeaderboardEntry {
   gamesPlayed: number;
 }
 
+const SUBTLE_BORDER = "1px solid color-mix(in srgb, var(--color-cream-50) 8%, transparent)";
+
 export default function LeaderboardPage() {
   const t = useTranslations("leaderboard");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
@@ -30,68 +32,181 @@ export default function LeaderboardPage() {
   }, []);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
+    <div
+      className="min-h-[calc(100vh-3.5rem)]"
+      style={{ background: "var(--color-forest-950)" }}
+    >
+      <div
+        style={{
+          padding: "3rem 1.5rem 2rem",
+          borderBottom: SUBTLE_BORDER,
+          textAlign: "center",
+        }}
+      >
+        <h1
+          className="t-heading"
+          style={{
+            color: "var(--color-amber-500)",
+            fontSize: "clamp(1.6rem, 4vw, 2.4rem)",
+            margin: 0,
+          }}
+        >
+          {t("title")}
+        </h1>
+      </div>
 
-      {loading && (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-        </div>
-      )}
+      <div style={{ maxWidth: "640px", margin: "0 auto", padding: "2rem 1.5rem" }}>
+        {loading && (
+          <div style={{ display: "flex", justifyContent: "center", padding: "3rem 0" }}>
+            <div className="w-6 h-6 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
+          </div>
+        )}
 
-      {!loading && entries.length === 0 && (
-        <p className="text-muted text-center py-12">{t("noPlayers")}</p>
-      )}
+        {!loading && entries.length === 0 && (
+          <p
+            style={{
+              color: "var(--color-cream-50)",
+              opacity: 0.45,
+              fontSize: "0.9rem",
+              textAlign: "center",
+              padding: "3rem 0",
+            }}
+          >
+            {t("noPlayers")}
+          </p>
+        )}
 
-      {!loading && entries.length > 0 && (
-        <div className="bg-card border border-card-border rounded-xl overflow-x-auto">
-          <table className="w-full text-sm min-w-[400px]">
-            <thead>
-              <tr className="border-b border-card-border text-muted text-left">
-                <th className="px-4 py-3 w-12">#</th>
-                <th className="px-4 py-3">{t("player")}</th>
-                <th className="px-4 py-3 text-right">{t("rating")}</th>
-                <th className="px-4 py-3 text-right">{t("games")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry) => (
-                <tr
-                  key={entry.userId}
-                  className="border-b border-card-border/50 last:border-0 hover:bg-card-border/20 transition-colors"
+        {!loading && entries.length > 0 && (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.5rem",
+            }}
+          >
+            {entries.map((entry, i) => (
+              <div
+                key={entry.userId}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "1rem",
+                  padding: "0.75rem 1rem",
+                  background:
+                    i === 0
+                      ? "color-mix(in srgb, var(--color-amber-500) 8%, transparent)"
+                      : "var(--color-forest-900)",
+                  borderRadius: "8px",
+                  border:
+                    i === 0
+                      ? "1px solid color-mix(in srgb, var(--color-amber-500) 30%, transparent)"
+                      : SUBTLE_BORDER,
+                }}
+              >
+                <span
+                  style={{
+                    color: i === 0 ? "var(--color-amber-500)" : "var(--color-cream-50)",
+                    opacity: i === 0 ? 1 : 0.35,
+                    fontSize: i === 0 ? "0.9rem" : "0.8rem",
+                    fontWeight: 600,
+                    minWidth: "28px",
+                    textAlign: "center",
+                    fontFamily: "var(--font-mono, monospace)",
+                  }}
                 >
-                  <td className="px-4 py-3 text-muted font-mono">{entry.rank}</td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/profile/${entry.userId}`}
-                      className="flex items-center gap-2 hover:text-accent transition-colors"
+                  {entry.rank}
+                </span>
+
+                <Link
+                  href={`/profile/${entry.userId}`}
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.6rem",
+                    color: "var(--color-cream-50)",
+                    opacity: 0.85,
+                    fontSize: "0.9rem",
+                    textDecoration: "none",
+                    minWidth: 0,
+                  }}
+                >
+                  {entry.image ? (
+                    <img
+                      src={entry.image}
+                      alt={entry.name}
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        flexShrink: 0,
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        background:
+                          "color-mix(in srgb, var(--color-amber-500) 18%, transparent)",
+                        color: "var(--color-amber-500)",
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
                     >
-                      {entry.image ? (
-                        <img
-                          src={entry.image}
-                          alt={entry.name}
-                          className="w-6 h-6 rounded-full"
-                        />
-                      ) : (
-                        <div className="w-6 h-6 rounded-full bg-accent/20 flex items-center justify-center text-xs font-bold text-accent">
-                          {entry.name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      {entry.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold">
+                      {entry.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {entry.name}
+                  </span>
+                </Link>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                    gap: 2,
+                    minWidth: 80,
+                  }}
+                >
+                  <span
+                    style={{
+                      color: "var(--color-cream-50)",
+                      fontFamily: "var(--font-mono, monospace)",
+                      fontWeight: 600,
+                      fontSize: "0.85rem",
+                    }}
+                  >
                     {zenMode ? "—" : entry.rating}
-                  </td>
-                  <td className="px-4 py-3 text-right text-muted">
-                    {entry.gamesPlayed}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  </span>
+                  <span
+                    style={{
+                      color: "var(--color-cream-50)",
+                      opacity: 0.4,
+                      fontSize: "0.7rem",
+                    }}
+                  >
+                    {t("games")}: {entry.gamesPlayed}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
