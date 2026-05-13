@@ -68,45 +68,138 @@ export function LearningDashboard({
 
   const maxActivity = Math.max(1, ...activity.map((d) => d.games + d.puzzles));
 
+  const sectionHeading: React.CSSProperties = {
+    color: "var(--color-cream-50)",
+    opacity: 0.5,
+    fontSize: "0.7rem",
+    fontWeight: 600,
+    letterSpacing: "0.12em",
+    textTransform: "uppercase",
+    margin: 0,
+  };
+
   return (
-    <div className="bg-card border border-card-border rounded-xl p-4 mt-6">
-      <h2 className="text-sm font-medium text-muted mb-4">{t("learning")}</h2>
+    <div
+      style={{
+        background: "var(--color-forest-900)",
+        border: "1px solid color-mix(in srgb, var(--color-cream-50) 8%, transparent)",
+        borderRadius: "8px",
+        padding: "1rem 1.1rem",
+        marginTop: "1rem",
+      }}
+    >
+      <p style={sectionHeading}>{t("learning")}</p>
 
       {/* RD Precision */}
       {puzzleRating && (
-        <div className="mb-4">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-xs text-muted">{t("precision")}</span>
-            <span className="text-xs font-semibold text-accent">{rdPrecision}%</span>
+        <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "0.35rem",
+            }}
+          >
+            <span style={{ color: "var(--color-cream-50)", opacity: 0.55, fontSize: "0.72rem" }}>
+              {t("precision")}
+            </span>
+            <span
+              style={{
+                color: "var(--color-amber-500)",
+                fontSize: "0.72rem",
+                fontWeight: 600,
+                fontFamily: "var(--font-mono, monospace)",
+              }}
+            >
+              {rdPrecision}%
+            </span>
           </div>
-          <div className="w-full h-2 bg-card-border rounded-full overflow-hidden">
+          <div
+            style={{
+              width: "100%",
+              height: "6px",
+              background: "color-mix(in srgb, var(--color-cream-50) 10%, transparent)",
+              borderRadius: "3px",
+              overflow: "hidden",
+            }}
+          >
             <div
-              className="h-full rounded-full bg-accent transition-all duration-500"
-              style={{ width: `${rdPrecision}%` }}
+              style={{
+                height: "100%",
+                width: `${rdPrecision}%`,
+                background: "var(--color-amber-500)",
+                borderRadius: "3px",
+                transition: "width 0.5s ease",
+              }}
             />
           </div>
-          <p className="text-xs text-muted mt-1 opacity-60">{t("precisionDesc")}</p>
+          <p
+            style={{
+              color: "var(--color-cream-50)",
+              opacity: 0.4,
+              fontSize: "0.7rem",
+              margin: "0.35rem 0 0",
+            }}
+          >
+            {t("precisionDesc")}
+          </p>
         </div>
       )}
 
       {/* Activity 7d */}
       {activity.length > 0 && (
-        <div className="mb-4">
-          <p className="text-xs text-muted mb-2">{t("activity7d")}</p>
-          <div className="flex items-end gap-1" style={{ height: "40px" }}>
+        <div style={{ marginBottom: "1rem" }}>
+          <p
+            style={{
+              color: "var(--color-cream-50)",
+              opacity: 0.55,
+              fontSize: "0.72rem",
+              margin: "0 0 0.5rem",
+            }}
+          >
+            {t("activity7d")}
+          </p>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: "40px" }}>
             {activity.map((day) => {
               const total = day.games + day.puzzles;
               const label = day.date.slice(5);
               return (
-                <div key={day.date} className="flex-1 flex flex-col items-center gap-0.5">
-                  <div className="w-full flex flex-col justify-end" style={{ height: "32px" }}>
+                <div
+                  key={day.date}
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 2,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-end",
+                      height: "32px",
+                    }}
+                  >
                     <ActivityBar
                       value={total}
                       max={maxActivity}
-                      color="var(--color-accent, #f59e0b)"
+                      color="var(--color-amber-500)"
                     />
                   </div>
-                  <span className="text-[9px] text-muted opacity-50">{label}</span>
+                  <span
+                    style={{
+                      color: "var(--color-cream-50)",
+                      opacity: 0.4,
+                      fontSize: "9px",
+                      fontFamily: "var(--font-mono, monospace)",
+                    }}
+                  >
+                    {label}
+                  </span>
                 </div>
               );
             })}
@@ -115,8 +208,22 @@ export function LearningDashboard({
       )}
 
       {/* Insight */}
-      <p className="text-xs italic text-muted border-l-2 border-accent/30 pl-3">
-        <span className="not-italic font-medium">{t("insightPrefix")} </span>
+      <p
+        style={{
+          color: "var(--color-cream-50)",
+          opacity: 0.7,
+          fontSize: "0.75rem",
+          fontStyle: "italic",
+          borderLeft: "2px solid color-mix(in srgb, var(--color-amber-500) 40%, transparent)",
+          paddingLeft: "0.75rem",
+          margin: 0,
+        }}
+      >
+        <span
+          style={{ fontStyle: "normal", fontWeight: 600, color: "var(--color-cream-50)", opacity: 0.85 }}
+        >
+          {t("insightPrefix")}{" "}
+        </span>
         {insight}
       </p>
     </div>
