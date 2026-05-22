@@ -21,7 +21,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci
+      - run: npm install
 
       - name: Audit production dependencies
         run: npm audit --omit=dev || true
@@ -59,7 +59,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci
+      - run: npm install
 
       - name: Generate Prisma client
         run: npx prisma generate
