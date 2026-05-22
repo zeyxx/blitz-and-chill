@@ -1,0 +1,2672 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@ethersproject/abstract-provider": {
+      "name": "@ethersproject/abstract-provider",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/transactions"
+      ],
+      "effects": [
+        "@ethersproject/abstract-signer"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@ethersproject/abstract-provider"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/abstract-signer": {
+      "name": "@ethersproject/abstract-signer",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-provider"
+      ],
+      "effects": [
+        "@ethersproject/hash"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@ethersproject/abstract-signer"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/hash": {
+      "name": "@ethersproject/hash",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-signer"
+      ],
+      "effects": [
+        "@ethersproject/providers",
+        "@ethersproject/wallet",
+        "@ethersproject/wordlists"
+      ],
+      "range": "5.0.6 - 5.8.0",
+      "nodes": [
+        "node_modules/@ethersproject/hash"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/hdnode": {
+      "name": "@ethersproject/hdnode",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-signer",
+        "@ethersproject/signing-key",
+        "@ethersproject/transactions",
+        "@ethersproject/wordlists"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@ethersproject/hdnode"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/json-wallets": {
+      "name": "@ethersproject/json-wallets",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-signer",
+        "@ethersproject/hdnode",
+        "@ethersproject/transactions"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@ethersproject/json-wallets"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/providers": {
+      "name": "@ethersproject/providers",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-provider",
+        "@ethersproject/abstract-signer",
+        "@ethersproject/hash",
+        "@ethersproject/transactions",
+        "ws"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@ethersproject/providers"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/signing-key": {
+      "name": "@ethersproject/signing-key",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "@ethersproject/hdnode",
+        "@ethersproject/transactions",
+        "@ethersproject/wallet"
+      ],
+      "range": "<=5.8.0",
+      "nodes": [
+        "node_modules/@ethersproject/signing-key"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/transactions": {
+      "name": "@ethersproject/transactions",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/signing-key"
+      ],
+      "effects": [
+        "@ethersproject/abstract-provider",
+        "@ethersproject/json-wallets",
+        "@ethersproject/providers"
+      ],
+      "range": "<=5.8.0",
+      "nodes": [
+        "node_modules/@ethersproject/transactions"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/wallet": {
+      "name": "@ethersproject/wallet",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/abstract-provider",
+        "@ethersproject/abstract-signer",
+        "@ethersproject/hash",
+        "@ethersproject/hdnode",
+        "@ethersproject/json-wallets",
+        "@ethersproject/signing-key",
+        "@ethersproject/transactions",
+        "@ethersproject/wordlists"
+      ],
+      "effects": [],
+      "range": "<=5.8.0",
+      "nodes": [
+        "node_modules/@ethersproject/wallet"
+      ],
+      "fixAvailable": true
+    },
+    "@ethersproject/wordlists": {
+      "name": "@ethersproject/wordlists",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/hash"
+      ],
+      "effects": [
+        "@ethersproject/hdnode"
+      ],
+      "range": "5.0.8 - 5.8.0",
+      "nodes": [
+        "node_modules/@ethersproject/wordlists"
+      ],
+      "fixAvailable": true
+    },
+    "@fractalwagmi/solana-wallet-adapter": {
+      "name": "@fractalwagmi/solana-wallet-adapter",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@fractalwagmi/solana-wallet-adapter"
+      ],
+      "fixAvailable": true
+    },
+    "@irys/bundles": {
+      "name": "@irys/bundles",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@ethersproject/hash",
+        "@ethersproject/signing-key",
+        "@ethersproject/transactions",
+        "@ethersproject/wallet",
+        "secp256k1"
+      ],
+      "effects": [
+        "@irys/upload",
+        "@irys/upload-core"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@irys/bundles"
+      ],
+      "fixAvailable": false
+    },
+    "@irys/upload": {
+      "name": "@irys/upload",
+      "severity": "low",
+      "isDirect": true,
+      "via": [
+        "@irys/bundles",
+        "@irys/upload-core"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@irys/upload"
+      ],
+      "fixAvailable": false
+    },
+    "@irys/upload-core": {
+      "name": "@irys/upload-core",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@irys/bundles"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@irys/upload-core"
+      ],
+      "fixAvailable": true
+    },
+    "@irys/upload-solana": {
+      "name": "@irys/upload-solana",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@irys/bundles",
+        "@irys/upload",
+        "@irys/upload-core",
+        "@solana/spl-token",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@irys/upload-solana"
+      ],
+      "fixAvailable": false
+    },
+    "@keystonehq/bc-ur-registry-sol": {
+      "name": "@keystonehq/bc-ur-registry-sol",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuid"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@keystonehq/bc-ur-registry-sol"
+      ],
+      "fixAvailable": true
+    },
+    "@keystonehq/sol-keyring": {
+      "name": "@keystonehq/sol-keyring",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@keystonehq/bc-ur-registry-sol",
+        "@solana/web3.js",
+        "uuid"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-keystone"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@keystonehq/sol-keyring"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@metaplex-foundation/umi-bundle-defaults": {
+      "name": "@metaplex-foundation/umi-bundle-defaults",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@metaplex-foundation/umi-eddsa-web3js",
+        "@metaplex-foundation/umi-rpc-web3js",
+        "@metaplex-foundation/umi-transaction-factory-web3js",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-bundle-defaults"
+      ],
+      "fixAvailable": false
+    },
+    "@metaplex-foundation/umi-eddsa-web3js": {
+      "name": "@metaplex-foundation/umi-eddsa-web3js",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@metaplex-foundation/umi-web3js-adapters",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-eddsa-web3js"
+      ],
+      "fixAvailable": true
+    },
+    "@metaplex-foundation/umi-rpc-web3js": {
+      "name": "@metaplex-foundation/umi-rpc-web3js",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@metaplex-foundation/umi-web3js-adapters",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-rpc-web3js"
+      ],
+      "fixAvailable": true
+    },
+    "@metaplex-foundation/umi-signer-wallet-adapters": {
+      "name": "@metaplex-foundation/umi-signer-wallet-adapters",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@metaplex-foundation/umi-web3js-adapters",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-signer-wallet-adapters"
+      ],
+      "fixAvailable": false
+    },
+    "@metaplex-foundation/umi-transaction-factory-web3js": {
+      "name": "@metaplex-foundation/umi-transaction-factory-web3js",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@metaplex-foundation/umi-web3js-adapters",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-transaction-factory-web3js"
+      ],
+      "fixAvailable": true
+    },
+    "@metaplex-foundation/umi-web3js-adapters": {
+      "name": "@metaplex-foundation/umi-web3js-adapters",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@metaplex-foundation/umi-web3js-adapters"
+      ],
+      "fixAvailable": true
+    },
+    "@particle-network/analytics": {
+      "name": "@particle-network/analytics",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuidv4"
+      ],
+      "effects": [
+        "@particle-network/auth"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@particle-network/analytics"
+      ],
+      "fixAvailable": true
+    },
+    "@particle-network/auth": {
+      "name": "@particle-network/auth",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@particle-network/analytics",
+        "@particle-network/crypto"
+      ],
+      "effects": [
+        "@particle-network/solana-wallet"
+      ],
+      "range": ">=0.6.3-alpha.0",
+      "nodes": [
+        "node_modules/@particle-network/auth"
+      ],
+      "fixAvailable": true
+    },
+    "@particle-network/crypto": {
+      "name": "@particle-network/crypto",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuidv4"
+      ],
+      "effects": [
+        "@particle-network/auth"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@particle-network/crypto"
+      ],
+      "fixAvailable": true
+    },
+    "@particle-network/solana-wallet": {
+      "name": "@particle-network/solana-wallet",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@particle-network/auth",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@particle-network/solana-wallet"
+      ],
+      "fixAvailable": true
+    },
+    "@project-serum/sol-wallet-adapter": {
+      "name": "@project-serum/sol-wallet-adapter",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@project-serum/sol-wallet-adapter"
+      ],
+      "fixAvailable": true
+    },
+    "@reown/appkit": {
+      "name": "@reown/appkit",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@reown/appkit-controllers",
+        "@reown/appkit-scaffold-ui",
+        "@reown/appkit-ui",
+        "@reown/appkit-utils",
+        "@walletconnect/universal-provider"
+      ],
+      "effects": [
+        "@walletconnect/solana-adapter"
+      ],
+      "range": "<=1.7.3-fd380eb099c043db8c203f943692af94e8b00f5b.0",
+      "nodes": [
+        "node_modules/@reown/appkit"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@reown/appkit-controllers": {
+      "name": "@reown/appkit-controllers",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@walletconnect/universal-provider"
+      ],
+      "effects": [
+        "@reown/appkit",
+        "@reown/appkit-scaffold-ui",
+        "@reown/appkit-ui",
+        "@reown/appkit-utils"
+      ],
+      "range": "<=1.7.3-fd380eb099c043db8c203f943692af94e8b00f5b.0",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@reown/appkit-scaffold-ui": {
+      "name": "@reown/appkit-scaffold-ui",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@reown/appkit-controllers",
+        "@reown/appkit-ui",
+        "@reown/appkit-utils"
+      ],
+      "effects": [],
+      "range": "<=1.7.3-fd380eb099c043db8c203f943692af94e8b00f5b.0",
+      "nodes": [
+        "node_modules/@reown/appkit-scaffold-ui"
+      ],
+      "fixAvailable": true
+    },
+    "@reown/appkit-ui": {
+      "name": "@reown/appkit-ui",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@reown/appkit-controllers"
+      ],
+      "effects": [
+        "@reown/appkit",
+        "@reown/appkit-scaffold-ui"
+      ],
+      "range": "1.7.1-449657bc8f95adcfd295a2e883c4bcd439045044.0 - 1.7.3-fd380eb099c043db8c203f943692af94e8b00f5b.0",
+      "nodes": [
+        "node_modules/@reown/appkit-ui"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@reown/appkit-utils": {
+      "name": "@reown/appkit-utils",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@reown/appkit-controllers",
+        "@walletconnect/universal-provider"
+      ],
+      "effects": [
+        "@reown/appkit-scaffold-ui"
+      ],
+      "range": "<=1.7.3-fd380eb099c043db8c203f943692af94e8b00f5b.0",
+      "nodes": [
+        "node_modules/@reown/appkit-utils"
+      ],
+      "fixAvailable": true
+    },
+    "@solana-mobile/mobile-wallet-adapter-protocol-web3js": {
+      "name": "@solana-mobile/mobile-wallet-adapter-protocol-web3js",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana-mobile/mobile-wallet-adapter-protocol-web3js"
+      ],
+      "fixAvailable": true
+    },
+    "@solana-mobile/wallet-adapter-mobile": {
+      "name": "@solana-mobile/wallet-adapter-mobile",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana-mobile/mobile-wallet-adapter-protocol-web3js",
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-react"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana-mobile/wallet-adapter-mobile"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/buffer-layout-utils": {
+      "name": "@solana/buffer-layout-utils",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js",
+        "bigint-buffer"
+      ],
+      "effects": [
+        "@solana/spl-token"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/buffer-layout-utils"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/spl-token": {
+      "name": "@solana/spl-token",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@solana/buffer-layout-utils",
+        "@solana/spl-token-group",
+        "@solana/spl-token-metadata",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@irys/upload-solana"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/spl-token"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/spl-token-group": {
+      "name": "@solana/spl-token-group",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/spl-token"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/spl-token-group"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/spl-token-metadata": {
+      "name": "@solana/spl-token-metadata",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/spl-token"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/spl-token-metadata"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/wallet-adapter-alpha": {
+      "name": "@solana/wallet-adapter-alpha",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-alpha"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-avana": {
+      "name": "@solana/wallet-adapter-avana",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-avana"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-base": {
+      "name": "@solana/wallet-adapter-base",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@fractalwagmi/solana-wallet-adapter",
+        "@solana/wallet-standard-wallet-adapter-react"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-base"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/wallet-adapter-bitkeep": {
+      "name": "@solana/wallet-adapter-bitkeep",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-bitkeep"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-bitpie": {
+      "name": "@solana/wallet-adapter-bitpie",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-bitpie"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-clover": {
+      "name": "@solana/wallet-adapter-clover",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-clover"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-coin98": {
+      "name": "@solana/wallet-adapter-coin98",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-coin98"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-coinbase": {
+      "name": "@solana/wallet-adapter-coinbase",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-coinbase"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-coinhub": {
+      "name": "@solana/wallet-adapter-coinhub",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-coinhub"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-fractal": {
+      "name": "@solana/wallet-adapter-fractal",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@fractalwagmi/solana-wallet-adapter",
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-fractal"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-huobi": {
+      "name": "@solana/wallet-adapter-huobi",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-huobi"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-hyperpay": {
+      "name": "@solana/wallet-adapter-hyperpay",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-hyperpay"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-keystone": {
+      "name": "@solana/wallet-adapter-keystone",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@keystonehq/sol-keyring",
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-keystone"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-krystal": {
+      "name": "@solana/wallet-adapter-krystal",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-krystal"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-ledger": {
+      "name": "@solana/wallet-adapter-ledger",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-ledger"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-mathwallet": {
+      "name": "@solana/wallet-adapter-mathwallet",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-mathwallet"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-neko": {
+      "name": "@solana/wallet-adapter-neko",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-neko"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-nightly": {
+      "name": "@solana/wallet-adapter-nightly",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-nightly"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-nufi": {
+      "name": "@solana/wallet-adapter-nufi",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-nufi"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-onto": {
+      "name": "@solana/wallet-adapter-onto",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-onto"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-particle": {
+      "name": "@solana/wallet-adapter-particle",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@particle-network/solana-wallet",
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-particle"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-phantom": {
+      "name": "@solana/wallet-adapter-phantom",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-phantom"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-react": {
+      "name": "@solana/wallet-adapter-react",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@solana-mobile/wallet-adapter-mobile",
+        "@solana/wallet-adapter-base",
+        "@solana/wallet-standard-wallet-adapter-react",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-react"
+      ],
+      "fixAvailable": false
+    },
+    "@solana/wallet-adapter-safepal": {
+      "name": "@solana/wallet-adapter-safepal",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-safepal"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-saifu": {
+      "name": "@solana/wallet-adapter-saifu",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-saifu"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-salmon": {
+      "name": "@solana/wallet-adapter-salmon",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "salmon-adapter-sdk"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-salmon"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-sky": {
+      "name": "@solana/wallet-adapter-sky",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-sky"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-solflare": {
+      "name": "@solana/wallet-adapter-solflare",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "@solflare-wallet/sdk"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-solflare"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-solong": {
+      "name": "@solana/wallet-adapter-solong",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-solong"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-spot": {
+      "name": "@solana/wallet-adapter-spot",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-spot"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-tokenary": {
+      "name": "@solana/wallet-adapter-tokenary",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-tokenary"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-tokenpocket": {
+      "name": "@solana/wallet-adapter-tokenpocket",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-tokenpocket"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-torus": {
+      "name": "@solana/wallet-adapter-torus",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "@toruslabs/solana-embed",
+        "crypto-browserify"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-torus"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-trezor": {
+      "name": "@solana/wallet-adapter-trezor",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "@trezor/connect-web"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-trezor"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-trust": {
+      "name": "@solana/wallet-adapter-trust",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-trust"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-adapter-unsafe-burner": {
+      "name": "@solana/wallet-adapter-unsafe-burner",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-unsafe-burner"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-walletconnect": {
+      "name": "@solana/wallet-adapter-walletconnect",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "@walletconnect/solana-adapter"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-walletconnect"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-wallets": {
+      "name": "@solana/wallet-adapter-wallets",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@solana/wallet-adapter-alpha",
+        "@solana/wallet-adapter-avana",
+        "@solana/wallet-adapter-bitkeep",
+        "@solana/wallet-adapter-bitpie",
+        "@solana/wallet-adapter-clover",
+        "@solana/wallet-adapter-coin98",
+        "@solana/wallet-adapter-coinbase",
+        "@solana/wallet-adapter-coinhub",
+        "@solana/wallet-adapter-fractal",
+        "@solana/wallet-adapter-huobi",
+        "@solana/wallet-adapter-hyperpay",
+        "@solana/wallet-adapter-keystone",
+        "@solana/wallet-adapter-krystal",
+        "@solana/wallet-adapter-ledger",
+        "@solana/wallet-adapter-mathwallet",
+        "@solana/wallet-adapter-neko",
+        "@solana/wallet-adapter-nightly",
+        "@solana/wallet-adapter-nufi",
+        "@solana/wallet-adapter-onto",
+        "@solana/wallet-adapter-particle",
+        "@solana/wallet-adapter-phantom",
+        "@solana/wallet-adapter-safepal",
+        "@solana/wallet-adapter-saifu",
+        "@solana/wallet-adapter-salmon",
+        "@solana/wallet-adapter-sky",
+        "@solana/wallet-adapter-solflare",
+        "@solana/wallet-adapter-solong",
+        "@solana/wallet-adapter-spot",
+        "@solana/wallet-adapter-tokenary",
+        "@solana/wallet-adapter-tokenpocket",
+        "@solana/wallet-adapter-torus",
+        "@solana/wallet-adapter-trezor",
+        "@solana/wallet-adapter-trust",
+        "@solana/wallet-adapter-unsafe-burner",
+        "@solana/wallet-adapter-walletconnect",
+        "@solana/wallet-adapter-xdefi",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-wallets"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-adapter-xdefi": {
+      "name": "@solana/wallet-adapter-xdefi",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-wallets"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-adapter-xdefi"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solana/wallet-standard-wallet-adapter-base": {
+      "name": "@solana/wallet-standard-wallet-adapter-base",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-standard-wallet-adapter-react/node_modules/@solana/wallet-standard-wallet-adapter-base"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/wallet-standard-wallet-adapter-react": {
+      "name": "@solana/wallet-standard-wallet-adapter-react",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/wallet-adapter-base",
+        "@solana/wallet-standard-wallet-adapter-base"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solana/wallet-standard-wallet-adapter-react"
+      ],
+      "fixAvailable": true
+    },
+    "@solana/web3.js": {
+      "name": "@solana/web3.js",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "jayson"
+      ],
+      "effects": [
+        "@irys/upload-solana",
+        "@metaplex-foundation/umi-bundle-defaults",
+        "@metaplex-foundation/umi-eddsa-web3js",
+        "@metaplex-foundation/umi-rpc-web3js",
+        "@metaplex-foundation/umi-signer-wallet-adapters",
+        "@metaplex-foundation/umi-transaction-factory-web3js",
+        "@metaplex-foundation/umi-web3js-adapters",
+        "@particle-network/solana-wallet",
+        "@project-serum/sol-wallet-adapter",
+        "@solana-mobile/mobile-wallet-adapter-protocol-web3js",
+        "@solana-mobile/wallet-adapter-mobile",
+        "@solana/spl-token",
+        "@solana/spl-token-group",
+        "@solana/spl-token-metadata",
+        "@solana/wallet-adapter-alpha",
+        "@solana/wallet-adapter-avana",
+        "@solana/wallet-adapter-base",
+        "@solana/wallet-adapter-bitkeep",
+        "@solana/wallet-adapter-bitpie",
+        "@solana/wallet-adapter-clover",
+        "@solana/wallet-adapter-coin98",
+        "@solana/wallet-adapter-coinbase",
+        "@solana/wallet-adapter-coinhub",
+        "@solana/wallet-adapter-fractal",
+        "@solana/wallet-adapter-huobi",
+        "@solana/wallet-adapter-hyperpay",
+        "@solana/wallet-adapter-krystal",
+        "@solana/wallet-adapter-ledger",
+        "@solana/wallet-adapter-mathwallet",
+        "@solana/wallet-adapter-neko",
+        "@solana/wallet-adapter-nightly",
+        "@solana/wallet-adapter-nufi",
+        "@solana/wallet-adapter-onto",
+        "@solana/wallet-adapter-particle",
+        "@solana/wallet-adapter-phantom",
+        "@solana/wallet-adapter-react",
+        "@solana/wallet-adapter-safepal",
+        "@solana/wallet-adapter-saifu",
+        "@solana/wallet-adapter-salmon",
+        "@solana/wallet-adapter-sky",
+        "@solana/wallet-adapter-solflare",
+        "@solana/wallet-adapter-solong",
+        "@solana/wallet-adapter-spot",
+        "@solana/wallet-adapter-tokenary",
+        "@solana/wallet-adapter-tokenpocket",
+        "@solana/wallet-adapter-torus",
+        "@solana/wallet-adapter-trezor",
+        "@solana/wallet-adapter-trust",
+        "@solana/wallet-adapter-unsafe-burner",
+        "@solana/wallet-adapter-walletconnect",
+        "@solana/wallet-adapter-wallets",
+        "@solana/wallet-adapter-xdefi",
+        "@solana/wallet-standard-wallet-adapter-base",
+        "@toruslabs/solana-embed",
+        "@walletconnect/solana-adapter",
+        "salmon-adapter-sdk"
+      ],
+      "range": "<=0.0.0-pr-29130 || 0.0.4 - 1.98.4",
+      "nodes": [
+        "node_modules/@solana/web3.js"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@solflare-wallet/sdk": {
+      "name": "@solflare-wallet/sdk",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuid"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-solflare"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@solflare-wallet/sdk"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@toruslabs/base-controllers": {
+      "name": "@toruslabs/base-controllers",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@toruslabs/broadcast-channel"
+      ],
+      "effects": [
+        "@toruslabs/solana-embed"
+      ],
+      "range": "1.6.16 - 8.17.0",
+      "nodes": [
+        "node_modules/@toruslabs/base-controllers"
+      ],
+      "fixAvailable": true
+    },
+    "@toruslabs/broadcast-channel": {
+      "name": "@toruslabs/broadcast-channel",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@toruslabs/eccrypto",
+        "@toruslabs/metadata-helpers"
+      ],
+      "effects": [
+        "@toruslabs/base-controllers"
+      ],
+      "range": "<=12.0.0",
+      "nodes": [
+        "node_modules/@toruslabs/broadcast-channel"
+      ],
+      "fixAvailable": true
+    },
+    "@toruslabs/eccrypto": {
+      "name": "@toruslabs/eccrypto",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "@toruslabs/broadcast-channel"
+      ],
+      "range": "<=6.2.0",
+      "nodes": [
+        "node_modules/@toruslabs/eccrypto"
+      ],
+      "fixAvailable": true
+    },
+    "@toruslabs/metadata-helpers": {
+      "name": "@toruslabs/metadata-helpers",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@toruslabs/eccrypto",
+        "elliptic"
+      ],
+      "effects": [],
+      "range": "<=7.0.2",
+      "nodes": [
+        "node_modules/@toruslabs/metadata-helpers"
+      ],
+      "fixAvailable": true
+    },
+    "@toruslabs/solana-embed": {
+      "name": "@toruslabs/solana-embed",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@solana/web3.js",
+        "@toruslabs/base-controllers"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-torus"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@toruslabs/solana-embed"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/blockchain-link": {
+      "name": "@trezor/blockchain-link",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/blockchain-link-types",
+        "@trezor/blockchain-link-utils",
+        "@trezor/utxo-lib",
+        "crypto-browserify"
+      ],
+      "effects": [
+        "@trezor/connect"
+      ],
+      "range": "2.1.0 - 2.6.2",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/blockchain-link-types": {
+      "name": "@trezor/blockchain-link-types",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@trezor/utxo-lib"
+      ],
+      "effects": [
+        "@trezor/blockchain-link",
+        "@trezor/connect"
+      ],
+      "range": "1.0.13 - 1.5.1",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link-types"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/blockchain-link-utils": {
+      "name": "@trezor/blockchain-link-utils",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/protobuf"
+      ],
+      "effects": [
+        "@trezor/blockchain-link",
+        "@trezor/connect"
+      ],
+      "range": "1.4.4-beta.1 - 1.5.2",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link-utils"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/connect": {
+      "name": "@trezor/connect",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/blockchain-link",
+        "@trezor/blockchain-link-types",
+        "@trezor/blockchain-link-utils",
+        "@trezor/device-authenticity",
+        "@trezor/protobuf",
+        "@trezor/transport",
+        "@trezor/utxo-lib"
+      ],
+      "effects": [
+        "@trezor/connect-web"
+      ],
+      "range": "<=9.7.3",
+      "nodes": [
+        "node_modules/@trezor/connect"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/connect-web": {
+      "name": "@trezor/connect-web",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/connect"
+      ],
+      "effects": [],
+      "range": "9.1.2 - 9.7.3",
+      "nodes": [
+        "node_modules/@trezor/connect-web"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/device-authenticity": {
+      "name": "@trezor/device-authenticity",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/protobuf"
+      ],
+      "effects": [
+        "@trezor/connect"
+      ],
+      "range": "<=1.1.2",
+      "nodes": [
+        "node_modules/@trezor/device-authenticity"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/protobuf": {
+      "name": "@trezor/protobuf",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "protobufjs"
+      ],
+      "effects": [
+        "@trezor/blockchain-link-utils",
+        "@trezor/connect",
+        "@trezor/device-authenticity",
+        "@trezor/transport"
+      ],
+      "range": "<=1.5.3",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link-utils/node_modules/@trezor/protobuf",
+        "node_modules/@trezor/device-authenticity/node_modules/@trezor/protobuf",
+        "node_modules/@trezor/protobuf"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/transport": {
+      "name": "@trezor/transport",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@trezor/protobuf"
+      ],
+      "effects": [],
+      "range": "1.1.15 - 1.6.3",
+      "nodes": [
+        "node_modules/@trezor/transport"
+      ],
+      "fixAvailable": true
+    },
+    "@trezor/utxo-lib": {
+      "name": "@trezor/utxo-lib",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "tiny-secp256k1"
+      ],
+      "effects": [
+        "@trezor/blockchain-link",
+        "@trezor/blockchain-link-types",
+        "@trezor/connect"
+      ],
+      "range": "1.0.0-beta.1 - 2.5.0",
+      "nodes": [
+        "node_modules/@trezor/utxo-lib"
+      ],
+      "fixAvailable": true
+    },
+    "@walletconnect/core": {
+      "name": "@walletconnect/core",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@walletconnect/utils"
+      ],
+      "effects": [],
+      "range": "2.15.0-canary-1b3068 - 2.19.1",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers/node_modules/@walletconnect/core",
+        "node_modules/@reown/appkit-utils/node_modules/@walletconnect/core",
+        "node_modules/@reown/appkit/node_modules/@walletconnect/core",
+        "node_modules/@walletconnect/core"
+      ],
+      "fixAvailable": true
+    },
+    "@walletconnect/sign-client": {
+      "name": "@walletconnect/sign-client",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "@walletconnect/core",
+        "@walletconnect/utils"
+      ],
+      "effects": [],
+      "range": "2.15.0-canary-1b3068 - 2.19.1",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers/node_modules/@walletconnect/sign-client",
+        "node_modules/@reown/appkit-utils/node_modules/@walletconnect/sign-client",
+        "node_modules/@reown/appkit/node_modules/@walletconnect/sign-client",
+        "node_modules/@walletconnect/sign-client"
+      ],
+      "fixAvailable": true
+    },
+    "@walletconnect/solana-adapter": {
+      "name": "@walletconnect/solana-adapter",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@reown/appkit",
+        "@solana/wallet-adapter-base",
+        "@solana/web3.js",
+        "@walletconnect/universal-provider",
+        "@walletconnect/utils"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-walletconnect"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/@walletconnect/solana-adapter"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@walletconnect/universal-provider": {
+      "name": "@walletconnect/universal-provider",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@walletconnect/sign-client",
+        "@walletconnect/utils",
+        "lodash"
+      ],
+      "effects": [
+        "@reown/appkit",
+        "@reown/appkit-controllers",
+        "@reown/appkit-utils",
+        "@walletconnect/solana-adapter"
+      ],
+      "range": "2.15.0-canary-1b3068 - 2.19.1",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers/node_modules/@walletconnect/universal-provider",
+        "node_modules/@reown/appkit-utils/node_modules/@walletconnect/universal-provider",
+        "node_modules/@reown/appkit/node_modules/@walletconnect/universal-provider",
+        "node_modules/@walletconnect/universal-provider"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "@walletconnect/utils": {
+      "name": "@walletconnect/utils",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "elliptic",
+        "viem"
+      ],
+      "effects": [
+        "@walletconnect/core",
+        "@walletconnect/sign-client",
+        "@walletconnect/solana-adapter",
+        "@walletconnect/universal-provider"
+      ],
+      "range": "2.15.0-canary.1 - 2.21.9",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers/node_modules/@walletconnect/utils",
+        "node_modules/@reown/appkit-utils/node_modules/@walletconnect/utils",
+        "node_modules/@reown/appkit/node_modules/@walletconnect/utils",
+        "node_modules/@walletconnect/utils"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "better-auth": {
+      "name": "better-auth",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1119052,
+          "name": "better-auth",
+          "dependency": "better-auth",
+          "title": "Better Auth: OAuth callback accepts mismatched `state` when cookie-backed state storage is used without PKCE",
+          "url": "https://github.com/advisories/GHSA-wxw3-q3m9-c3jr",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-287",
+            "CWE-345",
+            "CWE-352"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:H/A:N"
+          },
+          "range": "<1.6.2"
+        }
+      ],
+      "effects": [],
+      "range": "<1.6.2",
+      "nodes": [
+        "apps/web/node_modules/better-auth"
+      ],
+      "fixAvailable": true
+    },
+    "bigint-buffer": {
+      "name": "bigint-buffer",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1103747,
+          "name": "bigint-buffer",
+          "dependency": "bigint-buffer",
+          "title": "bigint-buffer Vulnerable to Buffer Overflow via toBigIntLE() Function",
+          "url": "https://github.com/advisories/GHSA-3gc7-fjrx-p6mg",
+          "severity": "high",
+          "cwe": [
+            "CWE-120"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<=1.1.5"
+        }
+      ],
+      "effects": [
+        "@solana/buffer-layout-utils"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/bigint-buffer"
+      ],
+      "fixAvailable": false
+    },
+    "brace-expansion": {
+      "name": "brace-expansion",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1119088,
+          "name": "brace-expansion",
+          "dependency": "brace-expansion",
+          "title": "brace-expansion: Large numeric range defeats documented `max` DoS protection",
+          "url": "https://github.com/advisories/GHSA-jxxr-4gwj-5jf2",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400"
+          ],
+          "cvss": {
+            "score": 6.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=5.0.0 <5.0.6"
+        }
+      ],
+      "effects": [],
+      "range": "5.0.2 - 5.0.5",
+      "nodes": [
+        "node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion"
+      ],
+      "fixAvailable": true
+    },
+    "browserify-sign": {
+      "name": "browserify-sign",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "crypto-browserify"
+      ],
+      "range": ">=2.4.0",
+      "nodes": [
+        "node_modules/browserify-sign"
+      ],
+      "fixAvailable": true
+    },
+    "create-ecdh": {
+      "name": "create-ecdh",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "crypto-browserify"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/create-ecdh"
+      ],
+      "fixAvailable": true
+    },
+    "crypto-browserify": {
+      "name": "crypto-browserify",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "browserify-sign",
+        "create-ecdh"
+      ],
+      "effects": [
+        "@solana/wallet-adapter-torus",
+        "@trezor/blockchain-link"
+      ],
+      "range": ">=3.4.0",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link/node_modules/crypto-browserify",
+        "node_modules/crypto-browserify"
+      ],
+      "fixAvailable": true
+    },
+    "elliptic": {
+      "name": "elliptic",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1112030,
+          "name": "elliptic",
+          "dependency": "elliptic",
+          "title": "Elliptic Uses a Cryptographic Primitive with a Risky Implementation",
+          "url": "https://github.com/advisories/GHSA-848j-6mx2-7j84",
+          "severity": "low",
+          "cwe": [
+            "CWE-1240"
+          ],
+          "cvss": {
+            "score": 5.6,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+          },
+          "range": "<=6.6.1"
+        }
+      ],
+      "effects": [
+        "@ethersproject/signing-key",
+        "@toruslabs/eccrypto",
+        "@toruslabs/metadata-helpers",
+        "@walletconnect/utils",
+        "browserify-sign",
+        "create-ecdh",
+        "secp256k1",
+        "tiny-secp256k1"
+      ],
+      "range": "*",
+      "nodes": [
+        "node_modules/elliptic"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "engine.io": {
+      "name": "engine.io",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "ws"
+      ],
+      "effects": [],
+      "range": "0.7.8 - 0.7.9 || 6.0.0 - 6.6.7",
+      "nodes": [
+        "node_modules/engine.io"
+      ],
+      "fixAvailable": true
+    },
+    "engine.io-client": {
+      "name": "engine.io-client",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "ws"
+      ],
+      "effects": [],
+      "range": "0.7.0 || 0.7.8 - 0.7.9 || 6.0.0 - 6.6.4",
+      "nodes": [
+        "node_modules/engine.io-client"
+      ],
+      "fixAvailable": true
+    },
+    "jayson": {
+      "name": "jayson",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuid"
+      ],
+      "effects": [
+        "@solana/web3.js"
+      ],
+      "range": ">=2.0.6",
+      "nodes": [
+        "node_modules/jayson"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "lodash": {
+      "name": "lodash",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1112455,
+          "name": "lodash",
+          "dependency": "lodash",
+          "title": "Lodash has Prototype Pollution Vulnerability in `_.unset` and `_.omit` functions",
+          "url": "https://github.com/advisories/GHSA-xxjr-mmjv-4gpg",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 6.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L"
+          },
+          "range": ">=4.0.0 <=4.17.22"
+        },
+        {
+          "source": 1115806,
+          "name": "lodash",
+          "dependency": "lodash",
+          "title": "lodash vulnerable to Code Injection via `_.template` imports key names",
+          "url": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+          "severity": "high",
+          "cwe": [
+            "CWE-94"
+          ],
+          "cvss": {
+            "score": 8.1,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          },
+          "range": ">=4.0.0 <=4.17.23"
+        },
+        {
+          "source": 1115810,
+          "name": "lodash",
+          "dependency": "lodash",
+          "title": "lodash vulnerable to Prototype Pollution via array path bypass in `_.unset` and `_.omit`",
+          "url": "https://github.com/advisories/GHSA-f23m-r3pf-42rh",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 6.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L"
+          },
+          "range": "<=4.17.23"
+        }
+      ],
+      "effects": [
+        "@walletconnect/universal-provider"
+      ],
+      "range": "<=4.17.23",
+      "nodes": [
+        "node_modules/lodash"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "next": {
+      "name": "next",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "postcss"
+      ],
+      "effects": [],
+      "range": "9.3.4-canary.0 - 16.3.0-canary.5",
+      "nodes": [
+        "node_modules/next"
+      ],
+      "fixAvailable": {
+        "name": "next",
+        "version": "9.3.3",
+        "isSemVerMajor": true
+      }
+    },
+    "postcss": {
+      "name": "postcss",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1117015,
+          "name": "postcss",
+          "dependency": "postcss",
+          "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+          "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-79"
+          ],
+          "cvss": {
+            "score": 6.1,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
+          },
+          "range": "<8.5.10"
+        }
+      ],
+      "effects": [
+        "next"
+      ],
+      "range": "<8.5.10",
+      "nodes": [
+        "node_modules/next/node_modules/postcss"
+      ],
+      "fixAvailable": {
+        "name": "next",
+        "version": "9.3.3",
+        "isSemVerMajor": true
+      }
+    },
+    "protobufjs": {
+      "name": "protobufjs",
+      "severity": "critical",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1117571,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "Arbitrary code execution in protobufjs",
+          "url": "https://github.com/advisories/GHSA-xq3m-2v4x-88gg",
+          "severity": "critical",
+          "cwe": [
+            "CWE-94"
+          ],
+          "cvss": {
+            "score": 9.8,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          },
+          "range": "<7.5.5"
+        },
+        {
+          "source": 1118641,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Code injection through bytes field defaults in generated toObject code",
+          "url": "https://github.com/advisories/GHSA-66ff-xgx4-vchm",
+          "severity": "high",
+          "cwe": [
+            "CWE-94"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118924,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Denial of service from crafted field names in generated code",
+          "url": "https://github.com/advisories/GHSA-2pr8-phx7-x9h3",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-20"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118926,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Prototype injection in generated message constructors",
+          "url": "https://github.com/advisories/GHSA-fx83-v9x8-x52w",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118928,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Code generation gadget after prototype pollution",
+          "url": "https://github.com/advisories/GHSA-75px-5xx7-5xc7",
+          "severity": "high",
+          "cwe": [
+            "CWE-94",
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 8.1,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118930,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Process-wide denial of service through unsafe option paths",
+          "url": "https://github.com/advisories/GHSA-jvwf-75h9-cwgg",
+          "severity": "high",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118932,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobuf.js: Denial of service through unbounded protobuf recursion",
+          "url": "https://github.com/advisories/GHSA-685m-2w69-288q",
+          "severity": "high",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1118935,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobufjs has overlong UTF-8 decoding",
+          "url": "https://github.com/advisories/GHSA-q6x5-8v7m-xcrf",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-176"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          },
+          "range": "<=7.5.5"
+        },
+        {
+          "source": 1119378,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobufjs: Denial of Service via unbounded recursive JSON descriptor expansion",
+          "url": "https://github.com/advisories/GHSA-jggg-4jg4-v7c6",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": "<=7.5.7"
+        }
+      ],
+      "effects": [
+        "@trezor/protobuf"
+      ],
+      "range": "<=7.5.7",
+      "nodes": [
+        "node_modules/@trezor/blockchain-link-utils/node_modules/protobufjs",
+        "node_modules/@trezor/device-authenticity/node_modules/protobufjs",
+        "node_modules/protobufjs"
+      ],
+      "fixAvailable": true
+    },
+    "salmon-adapter-sdk": {
+      "name": "salmon-adapter-sdk",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@project-serum/sol-wallet-adapter",
+        "@solana/web3.js"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/salmon-adapter-sdk"
+      ],
+      "fixAvailable": true
+    },
+    "secp256k1": {
+      "name": "secp256k1",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "@irys/bundles"
+      ],
+      "range": ">=2.0.0",
+      "nodes": [
+        "node_modules/secp256k1"
+      ],
+      "fixAvailable": false
+    },
+    "socket.io-adapter": {
+      "name": "socket.io-adapter",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "ws"
+      ],
+      "effects": [],
+      "range": "2.5.2 - 2.5.6",
+      "nodes": [
+        "node_modules/socket.io-adapter"
+      ],
+      "fixAvailable": true
+    },
+    "tiny-secp256k1": {
+      "name": "tiny-secp256k1",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        "elliptic"
+      ],
+      "effects": [
+        "@trezor/utxo-lib"
+      ],
+      "range": "0.0.0-rc-1560324438 || 0.2.0 - 1.1.7",
+      "nodes": [
+        "node_modules/tiny-secp256k1"
+      ],
+      "fixAvailable": true
+    },
+    "turbo": {
+      "name": "turbo",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1119386,
+          "name": "turbo",
+          "dependency": "turbo",
+          "title": "Trubo: Login callback CSRF/session fixation",
+          "url": "https://github.com/advisories/GHSA-hcf7-66rw-9f5r",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-352"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=2.9.13"
+        },
+        {
+          "source": 1119389,
+          "name": "turbo",
+          "dependency": "turbo",
+          "title": "Turbo: Unexpected local code execution during Yarn Berry detection",
+          "url": "https://github.com/advisories/GHSA-3qcw-2rhx-2726",
+          "severity": "low",
+          "cwe": [
+            "CWE-426"
+          ],
+          "cvss": {
+            "score": 9.8,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          },
+          "range": ">=1.1.0 <2.9.14"
+        }
+      ],
+      "effects": [],
+      "range": "<=2.9.13-canary.1",
+      "nodes": [
+        "node_modules/turbo"
+      ],
+      "fixAvailable": true
+    },
+    "uuid": {
+      "name": "uuid",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1119441,
+          "name": "uuid",
+          "dependency": "uuid",
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-787",
+            "CWE-1285"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          },
+          "range": "<11.1.1"
+        }
+      ],
+      "effects": [
+        "@keystonehq/bc-ur-registry-sol",
+        "@keystonehq/sol-keyring",
+        "@solflare-wallet/sdk",
+        "jayson",
+        "uuidv4"
+      ],
+      "range": "<11.1.1",
+      "nodes": [
+        "node_modules/@solflare-wallet/sdk/node_modules/uuid",
+        "node_modules/uuid"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "uuidv4": {
+      "name": "uuidv4",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "uuid"
+      ],
+      "effects": [
+        "@particle-network/analytics",
+        "@particle-network/crypto"
+      ],
+      "range": ">=1.0.1",
+      "nodes": [
+        "node_modules/uuidv4"
+      ],
+      "fixAvailable": true
+    },
+    "viem": {
+      "name": "viem",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "ws"
+      ],
+      "effects": [
+        "@walletconnect/utils"
+      ],
+      "range": "<=0.0.0-wagmiv2-20230628182101 || 0.2.2 - 2.49.3",
+      "nodes": [
+        "node_modules/@reown/appkit-controllers/node_modules/@walletconnect/utils/node_modules/viem",
+        "node_modules/@reown/appkit-utils/node_modules/@walletconnect/utils/node_modules/viem",
+        "node_modules/@reown/appkit/node_modules/@walletconnect/utils/node_modules/viem",
+        "node_modules/@walletconnect/utils/node_modules/viem",
+        "node_modules/viem"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    },
+    "ws": {
+      "name": "ws",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1119108,
+          "name": "ws",
+          "dependency": "ws",
+          "title": "ws: Uninitialized memory disclosure",
+          "url": "https://github.com/advisories/GHSA-58qx-3vcg-4xpx",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-908"
+          ],
+          "cvss": {
+            "score": 4.4,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:N/A:N"
+          },
+          "range": ">=8.0.0 <8.20.1"
+        }
+      ],
+      "effects": [
+        "@ethersproject/providers",
+        "engine.io",
+        "engine.io-client",
+        "socket.io-adapter",
+        "viem"
+      ],
+      "range": "8.0.0 - 8.20.0",
+      "nodes": [
+        "node_modules/@ethersproject/providers/node_modules/ws",
+        "node_modules/@reown/appkit-controllers/node_modules/ws",
+        "node_modules/@reown/appkit-utils/node_modules/ws",
+        "node_modules/@reown/appkit/node_modules/ws",
+        "node_modules/@walletconnect/utils/node_modules/ws",
+        "node_modules/ws"
+      ],
+      "fixAvailable": {
+        "name": "@solana/wallet-adapter-wallets",
+        "version": "0.18.2",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 31,
+      "moderate": 79,
+      "high": 13,
+      "critical": 1,
+      "total": 124
+    },
+    "dependencies": {
+      "prod": 1103,
+      "dev": 326,
+      "optional": 183,
+      "peer": 3,
+      "peerOptional": 0,
+      "total": 1573
+    }
+  }
+}
