@@ -38,7 +38,7 @@ prisma/generated/
 # Turbo
 .turbo/
 
-# Internal docs (roadmap, engineering, methodology)
+# Internal docs (roadmap, engineering, methodology, audit, operations)
 CRYSTAL-*.md
 ENGINEERING-*.md
 SKILL-*.md
@@ -46,6 +46,11 @@ ROADMAP.md
 DESIGN.md
 STRATEGY.md
 VISUAL_DIRECTION.md
+API.md
+STANISLAZ.md
+HACKATHON-RULES.md
+ARCHITECTURE_AUDIT_*.md
+SECURITY_AUDIT_*.md
 docs/superpowers/
 .claude/
 
