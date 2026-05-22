@@ -86,7 +86,7 @@
     "confidence": "Confidence",
     "joinDiscord": "Join on Discord",
     "leaderboard": "Leaderboard",
-    "honorsystemDisclosure": "Auto-attestation: each tribe member is a self-declaration by a wallet of its chess archetype. These seals are self-signed, not verified by B&C. V2 adds full cryptographic proof via zero-knowledge signatures."
+    "honorsystemDisclosure": "Archetype cards are based on your chess patterns, self-declared by your wallet. These are NOT verified proofs of humanity—only categorizations of your playing style. B&C does not validate signals. V2 will add stronger verification methods."
   },
   "archetype": {
     "fantome":    { "tagline": "You don't sacrifice. You strangle." },
@@ -291,7 +291,7 @@
     "joinTribe": "Join the {name} →",
     "footerCtaTitle": "If you want to keep a trace of this card, you can sign it.",
     "footerCtaAction": "Affix a seal",
-    "honorsystemDisclosure": "Auto-attestation: this card is a self-declaration by your wallet of your chess signals. The signals are not verified by B&C — they reflect what your wallet declares. Zero-knowledge proofs coming in V2 for full verification.",
+    "honorsystemDisclosure": "This card shows your chess archetype based on your game patterns. It is a self-declared classification, not a cryptographic proof. B&C does not independently verify these patterns—the archetype reflects what your gameplay suggests. V2 will add stronger verification methods.",
     "address": {
       "sealedTagline": "This card bears a trace.",
       "readAttestation": "Read the attestation",
