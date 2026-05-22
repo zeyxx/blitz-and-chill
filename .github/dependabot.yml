@@ -1,0 +1,48 @@
+version: 2
+
+# Watches the npm dep tree for upstream patches to the small set of
+# packages most likely to surface security advisories that matter to us
+# (Solana ecosystem, Metaplex, Irys, auth, framework). Everything else
+# falls under the weekly catch-all to keep noise low.
+#
+# See docs/audits/2026-05-22-supply-chain-analysis.md §7 (F) for context.
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      solana:
+        patterns:
+          - "@solana/*"
+          - "@solana-mobile/*"
+      metaplex:
+        patterns:
+          - "@metaplex-foundation/*"
+      irys:
+        patterns:
+          - "@irys/*"
+      auth:
+        patterns:
+          - "better-auth"
+          - "@better-auth/*"
+      framework:
+        patterns:
+          - "next"
+          - "@next/*"
+          - "turbo"
+    ignore:
+      # Major bumps on chess.js/react-chessboard reshape the chess
+      # state API; surface only patches/minors automatically.
+      - dependency-name: "chess.js"
+        update-types: [version-update:semver-major]
+      - dependency-name: "react-chessboard"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

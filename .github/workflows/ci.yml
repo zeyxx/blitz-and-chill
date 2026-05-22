@@ -25,8 +25,10 @@ jobs:
 
       - name: Audit production dependencies
         run: npm audit --omit=dev || true
-        # Note: Pre-existing upstream Solana ecosystem vulnerabilities (unfixable without breaking downgrades)
-        # Baseline: 45 vulns (14 low, 27 moderate, 4 high). Monitored for increases.
+        # Note: Pre-existing upstream Solana ecosystem vulnerabilities (unfixable without breaking downgrades).
+        # Baseline (2026-05-22): 43 vulns total (14 low, 25 moderate, 4 high, 0 critical).
+        # The 4 highs are all in the @irys/* chain, server-only and defended (see
+        # docs/audits/2026-05-22-supply-chain-analysis.md §3.2). Monitored for increases.
 
       - name: Type-check socket-server
         run: npx tsc --noEmit
