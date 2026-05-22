@@ -1,0 +1,46 @@
+TESTING BASELINE — 2026-05-22
+========================================
+
+FULL MONOREPO TEST SUITE RESULTS
+
+Workspace: @blitzchill/socket-server
+  Test Files: 16 passed (16)
+  Tests: 288 passed (288)
+  Duration: 743ms
+  Status: PASSING ✅
+
+Workspace: @blitzchill/web
+  Test Files: 70 passed (70)
+  Tests: 652 passed (652)
+  Duration: 7.65s
+  Status: PASSING ✅
+
+Workspace: @blitzchill/shared
+  Test Files: 3 passed (3)
+  Tests: 56 passed (56)
+  Duration: 213ms
+  Status: PASSING ✅
+
+Workspace: @blitzchill/db
+  Status: No test script (as expected for Prisma schema package)
+
+Workspace: @blitzchill/tsconfig
+  Status: No test script (as expected for TypeScript config package)
+
+========================================
+TOTALS
+========================================
+Total Test Files: 89 passed
+Total Tests: 996 passed
+Total Duration: ~8.6s
+Overall Status: ALL WORKSPACES PASSING ✅
+
+Notes:
+- apps/socket-server: 16 test files, 288 tests (includes E2E game lifecycle tests)
+- apps/web: 70 test files, 652 tests (includes hooks, routes, components, stores)
+- packages/shared: 3 test files, 56 tests (includes validation, Glicko-2, constants)
+- No test failures or blockers
+- stderr output from tests is expected (e.g., simulated DB errors, persistence failures during tests)
+- db and tsconfig packages have no test scripts (configuration packages only)
+
+Target: ~1000 tests → Achieved: 996 tests ✅

@@ -1,19 +1,22 @@
 # Blitz & Chill — Stanislas Backend Constitution
 
-> This file is the backend constitution.
+> This file is the project constitution, **derived from ECOSYSTEM-CONSTITUTION.md** (universal axioms, traditions, anti-heresy rules).
+> **Layer 1 of the B&C ↔ CYNIC ↔ CultScreener conviction stack.** See `ECOSYSTEM-CONSTITUTION.md` Part IX for integration architecture.
 > Read `/docs/identity/CYNIC-PERENNIAL-EPISTEMOLOGY.md` for philosophical foundations.
 > Read `STRATEGY.md` + `DESIGN.md` for product and architecture.
 
 ## The Six Axioms
 
-| Axiom | Judges |
+See **ECOSYSTEM-CONSTITUTION.md Part I** for full axiom definitions. ChessMate-specific judges:
+
+| Axiom | ChessMate Judge |
 |---|---|
-| **FIDELITY** | Faithful to truth? No lies about latency, data flow, or capability. |
-| **PHI** | Structurally harmonious? Boundaries are proportional. |
-| **VERIFY** | Testable? 792 tests passing. Behavioral, not stubs. |
-| **CULTURE** | Honors traditions and patterns? Chess logic untouched. |
-| **BURN** | Efficient? Unused schema = debt. One query, one index. |
-| **SOVEREIGNTY** | Preserves agency? User data, open-source, no dark patterns. |
+| **FIDELITY** | Accurate personality classification. Honest skill assessment (no fake rating). |
+| **PHI** | Clean module boundaries (game.repository, personality.service). Proportional archetype taxonomy (9 types, not 200). |
+| **VERIFY** | 795+ tests passing. Behavioral tests on personality logic. Streak/rating verifiable in prod. |
+| **CULTURE** | Chess rules untouched. Respect Lichess puzzle origins. Glicko-2 canonical. |
+| **BURN** | No dead migrations. No unused schema. One Glicko-2 query, not 10 approximations. |
+| **SOVEREIGNTY** | User data export works. No forced monetization. Open Solana integration (not custodial). |
 
 **φ⁻¹ = 0.618 = max confidence.** Label epistemic status: observed / deduced / inferred / conjecture.
 
@@ -73,11 +76,24 @@ _GROWL_ on boundaries crossed. _ears perk_ on rhythm respected.
 
 ## Checklist Every Session
 
-- [ ] Read #blitz-and-chill (context)
+- [ ] Read #blitz-and-chill Slack (recent context, distribution signals)
+- [ ] Read ECOSYSTEM-CONSTITUTION.md Part IX (B&C ↔ CYNIC ↔ CultScreener convergence)
 - [ ] `git status` — uncommitted work?
-- [ ] `npm test --workspace=*` — all 792 passing?
-- [ ] Railway health — socket-server up?
-- [ ] Colosseum deadline — **2026-05-04 confirmation required**
+- [ ] `npm test --workspace=*` — all 795 passing?
+- [ ] Socket-server health (`curl https://blitzchill-socket.fly.dev/health`)
+- [ ] Mom Test transcript status (`docs/mom-test/` gitignored; see ROADMAP.md for Sem 5-6 gates)
+
+## Current Phase: V1.1 Sem 5-6 (Post-Hackathon Distribution & Analytics)
+
+**Sem 5** (2026-05-22 onward): Accuracy slope 14j migration + analytics setup (Vercel native + daily Neon query)
+**Sem 6** (2026-06-05 target): Mom Test signal gate + circular loop validation with CYNIC ✓
+**Discord 3.4**: Titouan building MVP 2 channels (#general + #archetypes); S. wiring in `/tribe/[archetype]` CTA
+
+**Integration checkpoints:**
+- [ ] Mom Test transcripts captured (raw + synthesis in docs/mom-test/)
+- [ ] CYNIC kernel signals integrated into coaching context (post-Sem 5)
+- [ ] CultScreener integration point mapped (Layer 3 convergence)
+- [ ] Confidence ≥ φ⁻¹ on "archetype model is valid"
 
 ---
 

@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "patch-package",
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
@@ -13,12 +14,16 @@
     "dev:web": "turbo dev --filter=@blitzchill/web",
     "dev:socket": "turbo dev --filter=@blitzchill/socket-server",
     "dev:all": "turbo dev --filter=@blitzchill/web --filter=@blitzchill/socket-server",
-    "docs": "npx types-not-docs \"packages/shared/src/**/*.ts\" -o API-REFERENCE.md -t \"Blitz & Chill — Shared Types Reference\""
+    "docs": "npx types-not-docs \"packages/shared/src/**/*.ts\" -o API-REFERENCE.md -t \"Blitz & Chill — Shared Types Reference\"",
+    "metrics:daily": "node --import tsx scripts/metrics/daily-query.ts"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "devDependencies": {
+    "patch-package": "^8.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
     "turbo": "^2"
   },
   "packageManager": "npm@11.9.0"

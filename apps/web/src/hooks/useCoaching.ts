@@ -33,6 +33,14 @@ export function useCoaching() {
   const [hintMove, setHintMove] = useState<{ from: string; to: string } | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
 
+  // Reset classifications on new game
+  useEffect(() => {
+    if (moves.length === 0) {
+      setClassifications(new Map());
+      prevMoveCountRef.current = 0;
+    }
+  }, [moves.length]);
+
   // After each player move, evaluate the position using the shared pool
   useEffect(() => {
     if (coachingMode === "off") return;

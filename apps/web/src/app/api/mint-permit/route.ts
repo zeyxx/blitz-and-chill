@@ -14,6 +14,8 @@ import { buildMetadata } from "@/lib/mint-permit/metadata";
 import type { MintPermitClaim } from "@/lib/mint-permit/canonical-message";
 import type { PlayerSignals } from "@blitzchill/shared";
 
+const MAX_CLAIM_TTL_MS = 10 * 60_000;
+
 function isPlayerSignals(v: unknown): v is PlayerSignals {
   if (!v || typeof v !== "object") return false;
   const s = v as Record<string, unknown>;
@@ -69,7 +71,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Claim expired" }, { status: 400 });
   }
 
-  if (!getNonceStore().consume(claim.nonce)) {
+  if (claim.exp - Date.now() > MAX_CLAIM_TTL_MS) {
+    return NextResponse.json({ error: "Claim expiration too far in future" }, { status: 400 });
+  }
+
+  if (!(await getNonceStore().consume(claim.nonce))) {
     return NextResponse.json({ error: "Invalid or expired nonce" }, { status: 400 });
   }
 

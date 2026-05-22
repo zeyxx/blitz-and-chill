@@ -204,6 +204,29 @@ export default function TribePage({ params }: { params: Promise<{ archetype: str
             {t("tribe.joinDiscord")} — coming soon
           </p>
         </div>
+
+        {/* Disclosure */}
+        <div style={{ marginTop: "3rem", maxWidth: "560px", margin: "3rem auto 0" }}>
+          <div
+            style={{
+              height: "1px",
+              background: "color-mix(in srgb, var(--color-cream-50) 8%, transparent)",
+              marginBottom: "1.5rem",
+            }}
+          />
+          <p
+            style={{
+              color: "var(--color-cream-50)",
+              opacity: 0.55,
+              fontSize: "0.8rem",
+              textAlign: "center",
+              lineHeight: 1.6,
+              margin: 0,
+            }}
+          >
+            {t("tribe.honorsystemDisclosure")}
+          </p>
+        </div>
       </div>
     </div>
   );

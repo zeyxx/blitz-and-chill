@@ -32,9 +32,16 @@ function normalizeGameLength(moves: number): number {
 // --- Classification ---
 
 /**
- * Priority-based rule classifier.
+ * ARCHETYPE INFERENCE (NOT VERIFICATION)
+ *
+ * This classifier assigns one of 9 archetypes based on chess behavior patterns.
+ * It is a HEURISTIC pattern-matching system, not a proof of human authenticity.
+ *
  * Rules are ordered by signal strength — first match wins.
  * Thresholds are in archetypes.ts and can be tuned without touching this logic.
+ *
+ * IMPORTANT: This does NOT distinguish human from bot. It categorizes playing style.
+ * V1 (current) = heuristic rules only. V2 will add statistical validation.
  */
 function classifyArchetype(signals: PlayerSignals): ArchetypeId {
   const t = normalizeTime(signals.avgTimeMsPerMove);
@@ -77,9 +84,14 @@ function classifyArchetype(signals: PlayerSignals): ArchetypeId {
 
 function computeConfidence(gamesAnalyzed: number): PersonalityConfidence {
   if (gamesAnalyzed === 0) return 0;
-  // Seuil anti-Sybil au 5ème jeu -> φ⁻¹ = 0.618
+
+  // CONFIDENCE = SAMPLE SIZE ADEQUACY, NOT VERIFICATION STRENGTH
+  // 5 games = threshold where signal stability is assumed sufficient for archetype assignment.
+  // NOT "0.618 = 61.8% human probability" or "verified identity"
+  // Confidence is purely a function of gamesAnalyzed. More games = higher confidence in pattern stability.
+  // This is heuristic, not statistical (V2 will add true ROC curve validation).
   if (gamesAnalyzed >= 5) {
-    return Math.min(0.99, 0.618 + (gamesAnalyzed - 5) * 0.05); 
+    return Math.min(0.99, 0.618 + (gamesAnalyzed - 5) * 0.05);
   }
   return 0.12 * gamesAnalyzed;
 }

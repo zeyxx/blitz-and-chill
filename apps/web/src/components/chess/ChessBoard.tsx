@@ -164,7 +164,7 @@ export default function ChessBoard({
       setLegalTargets([]);
       return success;
     },
-    [onMove, disabled, isGameOver, setSelectedSquare]
+    [onMove, disabled, isGameOver, setSelectedSquare, setLegalTargets]
   );
 
   const handlePieceDrag = useCallback(
@@ -174,7 +174,7 @@ export default function ChessBoard({
       setSelectedSquare(square);
       setLegalTargets(moves);
     },
-    [getLegalMoves, setSelectedSquare]
+    [getLegalMoves, setSelectedSquare, setLegalTargets]
   );
 
   return (
