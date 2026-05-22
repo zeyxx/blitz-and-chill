@@ -86,7 +86,7 @@
     "confidence": "Confiance",
     "joinDiscord": "Rejoindre sur Discord",
     "leaderboard": "Classement",
-    "honorsystemDisclosure": "Auto-attestation : chaque tribu est auto-déclarée par une wallet de son archétype d'échecs. Ces sceaux sont auto-signés, jamais vérifiés par B&C. V2 apporte la preuve cryptographique complète avec des signatures à zéro-connaissance."
+    "honorsystemDisclosure": "Ces cartes d'archétype sont basées sur tes patterns d'échecs, auto-déclarées par ta wallet. Ce ne sont PAS des preuves d'humanité — seulement des catégorisations de ton style de jeu. B&C ne valide pas les signaux. V2 ajoutera des méthodes de vérification plus fortes."
   },
   "archetype": {
     "fantome":    { "tagline": "Tu ne sacrifies pas. Tu étrangles." },
@@ -291,7 +291,7 @@
     "joinTribe": "Rejoindre {name} →",
     "footerCtaTitle": "Si tu veux garder une trace de cette carte, tu peux la signer.",
     "footerCtaAction": "Apposer un sceau",
-    "honorsystemDisclosure": "Auto-attestation : cette carte est auto-déclarée par ta wallet de tes signaux aux échecs. Les signaux ne sont jamais vérifiés par B&C — ils reflètent ce que ta wallet déclare. Preuves à zéro-connaissance en V2 pour vérification complète.",
+    "honorsystemDisclosure": "Cette carte montre ton archétype d'échecs basé sur tes patterns de jeu. C'est une classification auto-déclarée, pas une preuve cryptographique. B&C ne valide pas indépendamment ces patterns — l'archétype reflète ce que ton style de jeu suggère. V2 ajoutera des méthodes de vérification plus fortes.",
     "address": {
       "sealedTagline": "Cette carte porte une trace.",
       "readAttestation": "Lire l'attestation",
