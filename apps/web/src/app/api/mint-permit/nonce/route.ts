@@ -15,6 +15,6 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { nonce, exp } = getNonceStore().issue();
+  const { nonce, exp } = await getNonceStore().issue();
   return NextResponse.json({ nonce, exp });
 }

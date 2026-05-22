@@ -70,4 +70,17 @@ describe("permit-signer", () => {
     __resetSignerForTests();
     expect(getBackendPublicKeyBase58()).toBe(bs58.encode(kp.publicKey));
   });
+
+  it("H-5: throws on load if BLITZCHILL_PERMIT_SECRET_KEY missing in production", () => {
+    const originalEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = "production";
+      __resetSignerForTests();
+      expect(() => getBackendPublicKeyBase58()).toThrow(
+        "BLITZCHILL_PERMIT_SECRET_KEY required in production"
+      );
+    } finally {
+      process.env.NODE_ENV = originalEnv;
+    }
+  });
 });

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { getRedisClient } from "./redis-store";
 
 export interface NonceStore {
-  issue(): { nonce: string; exp: number };
-  consume(nonce: string): boolean;
+  issue(): Promise<{ nonce: string; exp: number }>;
+  consume(nonce: string): Promise<boolean>;
 }
 
 interface Entry {
@@ -13,6 +14,27 @@ export function createNonceStore(opts: {
   ttlMs: number;
   capacity: number;
 }): NonceStore {
+  const redis = getRedisClient();
+
+  if (redis) {
+    return {
+      async issue() {
+        const nonce = randomUUID();
+        const exp = Date.now() + opts.ttlMs;
+        const expirySeconds = Math.ceil(opts.ttlMs / 1000);
+        await redis.setex(`nonce:${nonce}`, expirySeconds, JSON.stringify({ exp }));
+        return { nonce, exp };
+      },
+      async consume(nonce: string) {
+        const val = await redis.getdel(`nonce:${nonce}`);
+        if (!val) return false;
+        const entry = JSON.parse(val as string) as Entry;
+        if (Date.now() > entry.exp) return false;
+        return true;
+      },
+    };
+  }
+
   const map = new Map<string, Entry>();
 
   function evictIfFull() {
@@ -24,14 +46,14 @@ export function createNonceStore(opts: {
   }
 
   return {
-    issue() {
+    async issue() {
       evictIfFull();
       const nonce = randomUUID();
       const exp = Date.now() + opts.ttlMs;
       map.set(nonce, { exp });
       return { nonce, exp };
     },
-    consume(nonce: string) {
+    async consume(nonce: string) {
       const entry = map.get(nonce);
       if (!entry) return false;
       map.delete(nonce);

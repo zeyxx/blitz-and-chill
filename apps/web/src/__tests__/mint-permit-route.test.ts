@@ -63,13 +63,13 @@ const goodSignals: PlayerSignals = {
   gamesAnalyzed: 7,
 };
 
-function freshSignedClaim(
+async function freshSignedClaim(
   signals: PlayerSignals = goodSignals,
   kp: nacl.SignKeyPair = nacl.sign.keyPair(),
   expOverride?: number,
 ) {
   const wallet = bs58.encode(kp.publicKey);
-  const { nonce, exp } = getNonceStore().issue();
+  const { nonce, exp } = await getNonceStore().issue();
   const claim = buildClaim({ wallet, nonce, exp: expOverride ?? exp, signals });
   const sig = nacl.sign.detached(new TextEncoder().encode(canonicalize(claim)), kp.secretKey);
   return { claim, signatureBase58: bs58.encode(sig), wallet, kp };
@@ -92,26 +92,26 @@ describe("POST /api/mint-permit", () => {
   });
 
   it("returns 400 when nonce is unknown / already consumed", async () => {
-    const { claim, signatureBase58 } = freshSignedClaim();
+    const { claim, signatureBase58 } = await freshSignedClaim();
     const tampered = { ...claim, nonce: "00000000-0000-0000-0000-000000000000" };
     const res = await POST(makePost({ claim: tampered, signatureBase58 }));
     expect(res.status).toBe(400);
   });
 
   it("returns 401 when wallet signature does not verify", async () => {
-    const { claim } = freshSignedClaim();
+    const { claim } = await freshSignedClaim();
     const res = await POST(makePost({ claim, signatureBase58: bs58.encode(new Uint8Array(64)) }));
     expect(res.status).toBe(401);
   });
 
   it("returns 422 when gameAnalyzed < 5", async () => {
-    const signed = freshSignedClaim({ ...goodSignals, gamesAnalyzed: 3 });
+    const signed = await freshSignedClaim({ ...goodSignals, gamesAnalyzed: 3 });
     const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
     expect(res.status).toBe(422);
   });
 
   it("happy path: returns 200 with { permit, signatureBase58, uri }", async () => {
-    const signed = freshSignedClaim();
+    const signed = await freshSignedClaim();
     const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -123,17 +123,17 @@ describe("POST /api/mint-permit", () => {
   });
 
   it("returns 429 on second mint within an hour for same wallet", async () => {
-    const first = freshSignedClaim();
+    const first = await freshSignedClaim();
     const r1 = await POST(makePost({ claim: first.claim, signatureBase58: first.signatureBase58 }));
     expect(r1.status).toBe(200);
 
-    const second = freshSignedClaim(goodSignals, first.kp);
+    const second = await freshSignedClaim(goodSignals, first.kp);
     const r2 = await POST(makePost({ claim: second.claim, signatureBase58: second.signatureBase58 }));
     expect(r2.status).toBe(429);
   });
 
   it("returns 400 when claim.exp is in the past", async () => {
-    const signed = freshSignedClaim(goodSignals, nacl.sign.keyPair(), Date.now() - 1);
+    const signed = await freshSignedClaim(goodSignals, nacl.sign.keyPair(), Date.now() - 1);
     const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
     expect(res.status).toBe(400);
     const body = await res.json();
@@ -142,7 +142,7 @@ describe("POST /api/mint-permit", () => {
 
   it("returns 400 when signals contain NaN or Infinity", async () => {
     const badSignals: PlayerSignals = { ...goodSignals, avgTimeMsPerMove: NaN };
-    const signed = freshSignedClaim(badSignals);
+    const signed = await freshSignedClaim(badSignals);
     const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
     expect(res.status).toBe(400);
   });
@@ -150,11 +150,20 @@ describe("POST /api/mint-permit", () => {
   it("returns 502 when Arweave upload throws", async () => {
     uploaderState.shouldThrow = true;
     try {
-      const signed = freshSignedClaim();
+      const signed = await freshSignedClaim();
       const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
       expect(res.status).toBe(502);
     } finally {
       uploaderState.shouldThrow = false;
     }
+  });
+
+  it("H-1: returns 400 when claim.exp is more than 10 minutes in the future", async () => {
+    const farExpiry = Date.now() + 11 * 60_000;
+    const signed = await freshSignedClaim(goodSignals, nacl.sign.keyPair(), farExpiry);
+    const res = await POST(makePost({ claim: signed.claim, signatureBase58: signed.signatureBase58 }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBe("Claim expiration too far in future");
   });
 });

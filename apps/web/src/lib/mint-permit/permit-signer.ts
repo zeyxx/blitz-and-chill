@@ -29,6 +29,11 @@ function loadKeypair(): nacl.SignKeyPair {
     }
     _kp = nacl.sign.keyPair.fromSecretKey(secret);
   } else {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "BLITZCHILL_PERMIT_SECRET_KEY required in production — oracle cannot operate with ephemeral keys"
+      );
+    }
     _kp = nacl.sign.keyPair();
   }
   return _kp;
