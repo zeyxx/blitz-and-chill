@@ -272,6 +272,7 @@ export function useGameState(gameId: string | null): GameStateResult {
     return () => {
       activeRef.current = false;
       joinedRef.current = false;
+      socket.off("connect", joinGame);
       socket.off("connect", onConnect);
       socket.off("game:state", onState);
       socket.off("game:moved", onMoved);

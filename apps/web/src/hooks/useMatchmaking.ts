@@ -38,6 +38,7 @@ export function useMatchmaking(
   const startTimeRef = useRef<number>(0);
   const onMatchFoundRef = useRef(onMatchFound);
   onMatchFoundRef.current = onMatchFound;
+  const doJoinRef = useRef<(() => void) | null>(null);
 
   // Cleanup search timer
   const stopTimer = useCallback(() => {
@@ -101,6 +102,8 @@ export function useMatchmaking(
         }, AI_FALLBACK_TIMEOUT_MS);
       };
 
+      doJoinRef.current = doJoin;
+
       if (socket.connected) {
         doJoin();
       } else {
@@ -159,6 +162,9 @@ export function useMatchmaking(
     socket.on("matchmaking:cancelled", handleCancelled);
 
     return () => {
+      if (doJoinRef.current) {
+        socket.off("connect", doJoinRef.current);
+      }
       socket.off("matchmaking:queued", handleQueued);
       socket.off("matchmaking:found", handleFound);
       socket.off("matchmaking:cancelled", handleCancelled);

@@ -30,6 +30,18 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
   const [boardOrientation, setBoardOrientation] = useState<"white" | "black">("white");
   const [attemptResult, setAttemptResult] = useState<AttemptResult | null>(null);
   const startTimeRef = useRef<number>(Date.now());
+  const mountedRef = useRef(true);
+  const timeoutIdsRef = useRef<NodeJS.Timeout[]>([]);
+
+  // Initialize mounted state and cleanup timeouts
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      timeoutIdsRef.current.forEach(id => clearTimeout(id));
+      timeoutIdsRef.current = [];
+    };
+  }, []);
 
   useEffect(() => {
     if (!puzzleData) return;
@@ -91,7 +103,8 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
       // Apply opponent's response
       const opponentMove = solutionMoves[nextIndex];
       if (opponentMove) {
-        setTimeout(() => {
+        const timeoutId = setTimeout(() => {
+          if (!mountedRef.current) return;
           chess.move({
             from: opponentMove.slice(0, 2),
             to: opponentMove.slice(2, 4),
@@ -100,8 +113,12 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
           setFen(chess.fen());
           setMoveIndex(nextIndex + 1);
           setStatus("correct");
-          setTimeout(() => setStatus("playing"), 600);
+          const statusTimeoutId = setTimeout(() => {
+            if (mountedRef.current) setStatus("playing");
+          }, 600);
+          timeoutIdsRef.current.push(statusTimeoutId);
         }, 400);
+        timeoutIdsRef.current.push(timeoutId);
       }
 
       setFen(chess.fen());
@@ -132,7 +149,7 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
       });
       if (res.ok) {
         const data = await res.json() as AttemptResult;
-        setAttemptResult(data);
+        if (mountedRef.current) setAttemptResult(data);
       }
     } catch {
       // non-blocking: unauthenticated users can still play

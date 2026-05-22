@@ -62,7 +62,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       isInitialized.current = false;
       initFailed.current = false;
     };
-  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, stockfishLevel]);
 
   // Update level when it changes
   useEffect(() => {
