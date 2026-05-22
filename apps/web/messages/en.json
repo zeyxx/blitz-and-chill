@@ -85,7 +85,8 @@
     "rank": "#{rank}",
     "confidence": "Confidence",
     "joinDiscord": "Join on Discord",
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "honorsystemDisclosure": "Auto-attestation: each tribe member is a self-declaration by a wallet of its chess archetype. These seals are self-signed, not verified by B&C. V2 adds full cryptographic proof via zero-knowledge signatures."
   },
   "archetype": {
     "fantome":    { "tagline": "You don't sacrifice. You strangle." },
@@ -290,6 +291,7 @@
     "joinTribe": "Join the {name} →",
     "footerCtaTitle": "If you want to keep a trace of this card, you can sign it.",
     "footerCtaAction": "Affix a seal",
+    "honorsystemDisclosure": "Auto-attestation: this card is a self-declaration by your wallet of your chess signals. The signals are not verified by B&C — they reflect what your wallet declares. Zero-knowledge proofs coming in V2 for full verification.",
     "address": {
       "sealedTagline": "This card bears a trace.",
       "readAttestation": "Read the attestation",

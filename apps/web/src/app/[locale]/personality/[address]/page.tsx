@@ -114,6 +114,29 @@ export default function PersonalityAddressPage() {
                 </a>
               </div>
             )}
+
+            <div
+              style={{
+                marginTop: 48,
+                maxWidth: 560,
+                margin: "48px auto 0",
+                padding: "0 24px",
+              }}
+            >
+              <Hairline />
+              <p
+                className="t-ui"
+                style={{
+                  marginTop: 16,
+                  fontSize: "0.85rem",
+                  color: "var(--bc-fg-quiet)",
+                  textAlign: "center",
+                  lineHeight: 1.5,
+                }}
+              >
+                {t("personality.honorsystemDisclosure")}
+              </p>
+            </div>
           </section>
         ) : isOwner && !ownerResult ? (
           <section
