@@ -77,3 +77,6 @@ audit-*.png
 
 # Superpowers brainstorm sessions (transient state)
 .superpowers/
+docs/mom-test/
+docs/metrics/
+docs/audits/
