@@ -1,11 +1,2 @@
-node_modules
 .next
-.turbo
-dist
-build
-out
-coverage
-.env*.local
-.git
-scratch-*
-docs/superpowers
+node_modules
