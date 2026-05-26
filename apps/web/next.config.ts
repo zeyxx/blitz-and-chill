@@ -4,13 +4,6 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  // Disable Turbopack on CI/build environments (Vercel) to avoid native binary issues
-  // Use standard SWC bundler instead
-  experimental:
-    process.env.VERCEL === "1"
-      ? { turbopack: false }
-      : {},
-
   // Allow importing from monorepo packages
   transpilePackages: ["@blitzchill/shared", "@blitzchill/db"],
 
