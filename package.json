@@ -26,5 +26,8 @@
     "react-dom": "19.2.3",
     "turbo": "^2"
   },
-  "packageManager": "npm@11.9.0"
+  "packageManager": "npm@11.9.0",
+  "dependencies": {
+    "@parcel/watcher": "^2.5.6"
+  }
 }
