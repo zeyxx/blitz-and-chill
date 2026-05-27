@@ -18,7 +18,7 @@ export default function PuzzlesPage() {
   const [puzzleData, setPuzzleData] = useState<PuzzleData | null>(null);
   const [fetchError, setFetchError] = useState(false);
 
-  const { fen, status, boardOrientation, handleMove, getLegalMoves, attemptResult } =
+  const { fen, status, boardOrientation, handleMove, getLegalMoves, attemptResult, moveIndex, solutionMoves } =
     usePuzzle(puzzleData);
 
   useEffect(() => {
@@ -55,6 +55,15 @@ export default function PuzzlesPage() {
     status === "error" || fetchError ? t("noData") :
     t("findBestMove");
 
+  const getHintText = () => {
+    if (moveIndex >= solutionMoves.length) return null;
+    const hint = solutionMoves[moveIndex];
+    if (!hint) return null;
+    const from = hint.slice(0, 2);
+    const to = hint.slice(2, 4);
+    return `Hint: ${from}${to}`;
+  };
+
   return (
     <div
       className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center p-4 gap-6"
@@ -66,6 +75,13 @@ export default function PuzzlesPage() {
       >
         {t("daily")}
       </h1>
+
+      {/* Board perspective indicator */}
+      {fen && (
+        <p style={{ margin: 0, fontSize: "14px", color: "var(--color-cream-50)", opacity: 0.6 }}>
+          {boardOrientation === "white" ? "♙ Playing White" : "♟ Playing Black"}
+        </p>
+      )}
 
       {/* Board */}
       <div style={{ width: "min(90vw, 520px)", aspectRatio: "1" }}>
@@ -102,6 +118,17 @@ export default function PuzzlesPage() {
       >
         {statusLabel}
       </p>
+
+      {/* Hint button */}
+      {status === "playing" && (
+        <button
+          onClick={() => alert(getHintText())}
+          className="bc-btn-ghost"
+          style={{ fontSize: "14px", padding: "8px 16px" }}
+        >
+          💡 {t("hint")}
+        </button>
+      )}
 
       {/* Puzzle info */}
       {puzzleData && (

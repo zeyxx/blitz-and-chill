@@ -156,5 +156,5 @@ export function usePuzzle(puzzleData: PuzzleData | null) {
     }
   }
 
-  return { fen, status, boardOrientation, handleMove, getLegalMoves, attemptResult };
+  return { fen, status, boardOrientation, handleMove, getLegalMoves, attemptResult, moveIndex, solutionMoves };
 }
