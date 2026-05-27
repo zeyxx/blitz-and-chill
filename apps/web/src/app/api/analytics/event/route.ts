@@ -22,6 +22,8 @@ const ALLOWED_EVENTS = new Set([
   "mint_completed",
   "tribe_visited",
   "learn_started",
+  "invite_link_opened",
+  "invite_link_converted",
 ]);
 
 const MAX_PAYLOAD_BYTES = 512;
