@@ -2,8 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useCallback, useRef, useEffect, useState } from "react";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
 import { useLocalPersonality } from "@/hooks/useLocalPersonality";
+import { useSession } from "@/hooks/useSession";
 import { PersonalityCard } from "@/components/PersonalityCard";
 import WelcomeOverlay from "@/components/onboarding/WelcomeOverlay";
 
@@ -19,9 +21,35 @@ const HERO_BELOW_CARD_PX = 320;
 
 export default function Home() {
   const t = useTranslations("home");
+  const tInvite = useTranslations("invite");
+  const session = useSession();
   const games = useLocalGamesStore((s) => s.games);
   const gameCount = games.length;
   const personality = useLocalPersonality();
+
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
+
+  const handleCopyInvite = useCallback(async () => {
+    if (!session.data?.user?.id) return;
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const inviteUrl = `${origin}/invite/${session.data.user.id}`;
+
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopied(true);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setInviteCopied(false), 2000);
+    } catch (error) {
+      console.error("[home] copy invite link error:", error);
+    }
+  }, [session.data?.user?.id]);
 
   const heroLine =
     gameCount === 0
@@ -149,6 +177,18 @@ export default function Home() {
               </span>
             ))}
           </nav>
+
+          {session.data?.user?.id && (
+            <button
+              onClick={handleCopyInvite}
+              className="bc-btn-ghost t-label"
+              style={{
+                margin: 0,
+              }}
+            >
+              {inviteCopied ? tInvite("copiedInviteLink") : tInvite("copyInviteLink")}
+            </button>
+          )}
 
           <p
             className="t-label"
