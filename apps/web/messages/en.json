@@ -626,5 +626,84 @@
     "copyInviteLink": "Copy invite link",
     "copiedInviteLink": "Invite link copied!",
     "timeControl": "5 min · Standard"
+  },
+  "arenaMockups": {
+    "title": "Arena System vs. Other Scoring Methods — Mom Test Week 2",
+    "option": {
+      "arena": "Arena System",
+      "mastery": "Archetype Mastery",
+      "stats": "Behavioral Stats"
+    },
+    "arena": {
+      "profileTitle": "🎯 You Are A Sniper",
+      "currentArena": "Current Arena",
+      "sniperArena3": "Sniper Arena 3 (Advanced)",
+      "progressToArena4": "Progress to Arena 4 (Expert)",
+      "games": "games",
+      "gamesCheck": "Games: 78/600",
+      "accuracyCheck": "Accuracy: 76%",
+      "arenaMemberStats": "This Arena (Sniper 3)",
+      "members": "Members: ~250 players",
+      "medianAccuracy": "Median Accuracy: 71%",
+      "yourWinRate": "Your Win Rate: 64% (top 18%)",
+      "leaderboard": "Arena Leaderboard",
+      "postGameTitle": "✓ You Won!",
+      "youWon": "Victory",
+      "inArena": "In Sniper Arena 3",
+      "win": "Win",
+      "accuracy": "Your Accuracy",
+      "progressToNextArena": "Progress to Arena 4"
+    },
+    "mastery": {
+      "profileTitle": "🎯 Your Sniper Precision",
+      "precisionRate": "Precision Rate",
+      "exceptional": "Exceptional — top 12% of snipers",
+      "seasonStats": "Season Stats",
+      "tacticsFound": "Tactics Found: 127/180",
+      "puzzleAccuracy": "Puzzle Accuracy: 82%",
+      "comebackWins": "Comeback Wins: 8",
+      "streak": "Streak: 5 wins (Sniper identity)",
+      "lastWeek": "Last 7 days: +4% precision"
+    },
+    "stats": {
+      "profileTitle": "📊 Your Sniper By The Numbers",
+      "thisSeason": "This Season",
+      "games": "Games: 47",
+      "wins": "Wins: 28 (59%)",
+      "tacticsFound": "Tactics Found: 180",
+      "puzzleAccuracy": "Puzzle Accuracy: 82%",
+      "avgGameLength": "Avg Game Length: 35 moves",
+      "vsYourArchetype": "You vs. Your Archetype Mates",
+      "medianWinRate": "Snipers who played 47+ games have median win rate: 51%",
+      "yourWinRate": "Your win rate: 59% (+8)",
+      "yourTactics": "Your tactics found: 3.8/game",
+      "medianTactics": "Median: 2.9/game",
+      "trend": "Trend: Tactics up 12% since last week. Accuracy steady."
+    },
+    "interview": {
+      "title": "Interview Questions (1-5 scale)",
+      "q1": {
+        "arena": "Does this feel less stressful than seeing a global rating?",
+        "mastery": "Does this feel less stressful than seeing a global rating?",
+        "stats": "Does this feel less stressful than seeing a global rating?",
+        "hint": "1 = Very stressful, 5 = No stress at all"
+      },
+      "q2": {
+        "arena": "Would advancing from Arena 3 → 4 motivate you to play more?",
+        "mastery": "Does increasing your Precision Rate motivate you to improve?",
+        "stats": "Does knowing your percentile rank (top 18%) motivate you to improve?",
+        "hint": "1 = Not at all, 5 = Definitely"
+      },
+      "q3": {
+        "arena": "Could you explain 'Sniper Arena 3' to a friend? How would they understand it?",
+        "mastery": "Could you explain 'Your Sniper Precision: 73%' to a friend? How would they understand it?",
+        "stats": "Could you explain 'You're in top 18% of Snipers' to a friend? How would they understand it?",
+        "hint": "Open-ended. Clarity = how easily they grasp the concept."
+      }
+    },
+    "methodology": {
+      "title": "Methodology:",
+      "description": "Three scoring systems tested with Mom Test Week 2 contacts. Scoring on stress level, retention motivation, and communication clarity. Arena System emphasizes progression ladder + community (non-zero-sum). Archetype Mastery emphasizes personal improvement tracking. Behavioral Stats emphasizes transparent data. Goal: identify which system best reduces anxiety and increases retention intent."
+    }
   }
 }

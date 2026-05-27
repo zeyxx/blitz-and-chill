@@ -626,5 +626,84 @@
     "copyInviteLink": "Copier le lien d'invitation",
     "copiedInviteLink": "Lien copié !",
     "timeControl": "5 min · Standard"
+  },
+  "arenaMockups": {
+    "title": "Système d'Arènes vs. Autres Méthodes de Notation — Mom Test Semaine 2",
+    "option": {
+      "arena": "Système d'Arènes",
+      "mastery": "Maîtrise d'Archétype",
+      "stats": "Statistiques Comportementales"
+    },
+    "arena": {
+      "profileTitle": "🎯 Tu Es Un Sniper",
+      "currentArena": "Arène Actuelle",
+      "sniperArena3": "Arène Sniper 3 (Avancé)",
+      "progressToArena4": "Progression vers l'Arène 4 (Expert)",
+      "games": "parties",
+      "gamesCheck": "Parties : 78/600",
+      "accuracyCheck": "Précision : 76%",
+      "arenaMemberStats": "Cette Arène (Sniper 3)",
+      "members": "Membres : ~250 joueurs",
+      "medianAccuracy": "Précision Médiane : 71%",
+      "yourWinRate": "Ton Taux de Victoire : 64% (top 18%)",
+      "leaderboard": "Classement de l'Arène",
+      "postGameTitle": "✓ Tu As Gagné !",
+      "youWon": "Victoire",
+      "inArena": "Dans l'Arène Sniper 3",
+      "win": "Victoire",
+      "accuracy": "Ta Précision",
+      "progressToNextArena": "Progression vers l'Arène 4"
+    },
+    "mastery": {
+      "profileTitle": "🎯 Ta Précision de Sniper",
+      "precisionRate": "Taux de Précision",
+      "exceptional": "Exceptionnel — top 12% des snipers",
+      "seasonStats": "Statistiques de la Saison",
+      "tacticsFound": "Tactiques Trouvées : 127/180",
+      "puzzleAccuracy": "Précision Puzzle : 82%",
+      "comebackWins": "Victoires de Retour : 8",
+      "streak": "Série : 5 victoires (identité Sniper)",
+      "lastWeek": "7 derniers jours : +4% précision"
+    },
+    "stats": {
+      "profileTitle": "📊 Ton Sniper Par les Chiffres",
+      "thisSeason": "Cette Saison",
+      "games": "Parties : 47",
+      "wins": "Victoires : 28 (59%)",
+      "tacticsFound": "Tactiques Trouvées : 180",
+      "puzzleAccuracy": "Précision Puzzle : 82%",
+      "avgGameLength": "Longueur Moyenne : 35 coups",
+      "vsYourArchetype": "Toi vs. Tes Camarades d'Archétype",
+      "medianWinRate": "Les snipers qui ont joué 47+ parties ont un taux de victoire médian : 51%",
+      "yourWinRate": "Ton taux de victoire : 59% (+8)",
+      "yourTactics": "Tes tactiques trouvées : 3.8/partie",
+      "medianTactics": "Médiane : 2.9/partie",
+      "trend": "Tendance : Tactiques en hausse de 12% depuis la semaine dernière. Précision stable."
+    },
+    "interview": {
+      "title": "Questions d'Entretien (Échelle 1-5)",
+      "q1": {
+        "arena": "Est-ce que ça te semble moins stressant qu'une notation globale ?",
+        "mastery": "Est-ce que ça te semble moins stressant qu'une notation globale ?",
+        "stats": "Est-ce que ça te semble moins stressant qu'une notation globale ?",
+        "hint": "1 = Très stressant, 5 = Pas du stress du tout"
+      },
+      "q2": {
+        "arena": "Est-ce que passer de l'Arène 3 → 4 t'encouragerait à jouer davantage ?",
+        "mastery": "Est-ce que d'augmenter ta Précision de Sniper t'encourage à t'améliorer ?",
+        "stats": "Est-ce que de savoir que tu es dans le top 18% des snipers t'encourage à t'améliorer ?",
+        "hint": "1 = Pas du tout, 5 = Définitivement"
+      },
+      "q3": {
+        "arena": "Pourrais-tu expliquer 'Arène Sniper 3' à un ami ? Comment le comprendrait-il ?",
+        "mastery": "Pourrais-tu expliquer 'Ta Précision de Sniper : 73%' à un ami ? Comment le comprendrait-il ?",
+        "stats": "Pourrais-tu expliquer 'Tu es dans le top 18% des snipers' à un ami ? Comment le comprendrait-il ?",
+        "hint": "Question ouverte. La clarté = à quel point il comprend facilement le concept."
+      }
+    },
+    "methodology": {
+      "title": "Méthodologie :",
+      "description": "Trois systèmes de notation testés avec les contacts de Mom Test Semaine 2. Notation sur le niveau de stress, la motivation de retention, et la clarté de communication. Le Système d'Arènes met l'accent sur l'échelle de progression + la communauté (non-zéro-somme). La Maîtrise d'Archétype met l'accent sur le suivi de l'amélioration personnelle. Les Statistiques Comportementales mettent l'accent sur la transparence des données. Objectif : identifier quel système réduit le mieux l'anxiété et augmente l'intention de retention."
+    }
   }
 }
