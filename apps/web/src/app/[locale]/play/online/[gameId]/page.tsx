@@ -47,6 +47,27 @@ export default function OnlineGamePage() {
   const totalGamesPlayed = useLocalGamesStore((s) => s.games.length);
   const mintReady = totalGamesPlayed >= N_THRESHOLD;
 
+  // Analytics: track invite link conversion when game becomes active
+  const inviteConvertedRef = useRef(false);
+  useEffect(() => {
+    if (g.isActive && !inviteConvertedRef.current) {
+      const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
+      if (searchParams.get("ref") === "invite") {
+        inviteConvertedRef.current = true;
+        fetch("/api/analytics/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "invite_link_converted",
+            sessionId: "invite-conversion",
+            device: typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop",
+            payload: { ref: "invite" },
+          }),
+        }).catch((e) => console.error("[online] analytics error:", e));
+      }
+    }
+  }, [g.isActive]);
+
   // Copy-to-clipboard
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,6 +119,10 @@ export default function OnlineGamePage() {
   // --- Waiting for opponent ---
   if (g.isWaiting) {
     const url = typeof window !== "undefined" ? window.location.href : "";
+    const inviterName = typeof window !== "undefined"
+      ? sessionStorage.getItem(`invitername:${gameId}`) ?? null
+      : null;
+
     return (
       <div
         className="bc-brand bc-grain"
@@ -127,7 +152,9 @@ export default function OnlineGamePage() {
         >
           <div>
             <h2 className="t-h2" style={{ margin: 0 }}>
-              {t("online.waitingForOpponent")}
+              {inviterName
+                ? t("invite.waitingForInviter", { name: inviterName })
+                : t("online.waitingForOpponent")}
             </h2>
             <p className="t-tagline" style={{ margin: 0, marginTop: 10 }}>
               {t("online.shareLink")}
