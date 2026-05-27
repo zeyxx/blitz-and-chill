@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
@@ -137,7 +139,12 @@ function PieceLesson({ lessonKey, initialFen, square }: { lessonKey: PieceKey; i
 
 export default function LearnPage() {
   const t = useTranslations("learn");
+  const searchParams = useSearchParams();
   const [active, setActive] = useState(0);
+
+  // Get the ?next param (validated to prevent open redirects)
+  const nextParam = searchParams.get("next");
+  const safeNext = nextParam?.startsWith("/invite/") ? nextParam : null;
 
   const lesson = LESSONS[active]!;
 
@@ -266,6 +273,30 @@ export default function LearnPage() {
           />
         ))}
       </div>
+
+      {/* Invite CTA — show when on last lesson and ?next param is present */}
+      {safeNext && active === LESSONS.length - 1 && (
+        <div style={{ marginTop: "1rem" }}>
+          <Link
+            href={safeNext}
+            style={{
+              display: "inline-block",
+              padding: "0.5rem 1.2rem",
+              borderRadius: "6px",
+              border: "1px solid color-mix(in srgb, var(--color-amber-500) 40%, transparent)",
+              background: "color-mix(in srgb, var(--color-amber-500) 10%, transparent)",
+              color: "var(--color-amber-500)",
+              textDecoration: "none",
+              fontSize: "0.875rem",
+              fontWeight: 600,
+              cursor: "pointer",
+              transition: "all 0.15s",
+            }}
+          >
+            {t("invite.learnCta")}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
