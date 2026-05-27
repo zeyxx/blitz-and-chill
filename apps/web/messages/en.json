@@ -613,5 +613,18 @@
     "themes": "Themes",
     "nextPuzzle": "Next puzzle",
     "viewSolution": "View solution"
+  },
+  "invite": {
+    "title": "Play chess with {name}",
+    "subtitle": "Click below to start a game directly.",
+    "unknownInviter": "A friend",
+    "playNow": "Play now",
+    "learnFirst": "Learn to play first (5 min)",
+    "learnCta": "Ready — play now",
+    "waitingForInviter": "Waiting for {name} to join…",
+    "waitingFallback": "Waiting for your friend to join…",
+    "copyInviteLink": "Copy invite link",
+    "copiedInviteLink": "Invite link copied!",
+    "timeControl": "5 min · Standard"
   }
 }

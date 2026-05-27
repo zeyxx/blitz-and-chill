@@ -613,5 +613,18 @@
     "themes": "Thèmes",
     "nextPuzzle": "Puzzle suivant",
     "viewSolution": "Voir la solution"
+  },
+  "invite": {
+    "title": "Joue aux échecs avec {name}",
+    "subtitle": "Clique ci-dessous pour démarrer une partie.",
+    "unknownInviter": "Un ami",
+    "playNow": "Jouer maintenant",
+    "learnFirst": "Apprendre à jouer d'abord (5 min)",
+    "learnCta": "Prêt — jouer maintenant",
+    "waitingForInviter": "En attente de {name}…",
+    "waitingFallback": "En attente de ton ami…",
+    "copyInviteLink": "Copier le lien d'invitation",
+    "copiedInviteLink": "Lien copié !",
+    "timeControl": "5 min · Standard"
   }
 }
