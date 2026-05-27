@@ -240,7 +240,7 @@ export default function OnlineGamePage() {
             {t("game.backToHome")}
           </Button>
         </div>
-        <ReviewBoard moves={g.game.moves} orientation={g.playerColor === "b" ? "black" : "white"} analysisEnabled />
+        <ReviewBoard moves={g.game.moves} orientation={g.playerColor === "b" ? "black" : "white"} analysisEnabled={false} />
       </div>
     );
   }
