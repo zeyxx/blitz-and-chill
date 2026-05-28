@@ -583,7 +583,15 @@
     "blackAi": "Black (AI)",
     "flip": "Flip",
     "switchSides": "Switch sides",
-    "hint": "Hint"
+    "hint": "Hint",
+    "illegalMove": {
+      "empty_square": "No piece on this square",
+      "capture_own_piece": "You can't capture your own piece",
+      "pawn_backward": "Pawns can only move forward",
+      "pawn_illegal_move": "That's not a valid pawn move",
+      "king_in_check": "Your king would be in check",
+      "illegal_move": "That move is not allowed"
+    }
   },
   "theme": {
     "switchTo": "Switch to {theme}",

@@ -12,6 +12,8 @@ interface ChessBoardProps {
   getLegalMoves: (square: string) => string[];
   disabled?: boolean;
   hintArrow?: { from: string; to: string } | null;
+  onIllegalMove?: (reason: string) => void;
+  getIllegalMoveReason?: (move: MoveData) => string;
 }
 
 export default function ChessBoard({
@@ -19,6 +21,8 @@ export default function ChessBoard({
   getLegalMoves,
   disabled = false,
   hintArrow = null,
+  onIllegalMove,
+  getIllegalMoveReason,
 }: ChessBoardProps) {
   const fen = useGameStore((s) => s.fen);
   const boardOrientation = useGameStore((s) => s.boardOrientation);
@@ -120,7 +124,8 @@ export default function ChessBoard({
 
       if (selectedSquare) {
         // Try to move to clicked square
-        const success = onMove({ from: selectedSquare, to: square });
+        const moveAttempt = { from: selectedSquare, to: square };
+        const success = onMove(moveAttempt);
         if (!success) {
           // If clicked on own piece, select that instead
           const moves = getLegalMoves(square);
@@ -132,6 +137,10 @@ export default function ChessBoard({
           // Illegal move — shake
           if (legalTargets.includes(square)) {
             triggerShake();
+            if (getIllegalMoveReason) {
+              const reason = getIllegalMoveReason(moveAttempt);
+              onIllegalMove?.(reason);
+            }
           }
         }
         setSelectedSquare(null);

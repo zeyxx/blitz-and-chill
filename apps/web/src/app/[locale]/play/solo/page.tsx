@@ -30,6 +30,7 @@ export default function SoloPage() {
     boardDisabled,
     clock,
     coaching,
+    illegalMoveError,
     handleMove,
     handlePromotionSelect,
     handleStart,
@@ -39,10 +40,12 @@ export default function SoloPage() {
     handleResign,
     doResign,
     handleFlipBoard,
+    handleIllegalMove,
     setConfirmingResign,
     setShowGameOver,
     setPendingPromotion,
     getLegalMovesForSquare,
+    getIllegalMoveReason,
   } = useSoloGame();
 
   const { show: showSaveNudge, dismiss: dismissSaveNudge } = useSaveNudge();
@@ -88,6 +91,16 @@ export default function SoloPage() {
     <div className="min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-4 p-4 max-w-6xl mx-auto lg:overflow-hidden">
       {/* Board column with clocks */}
       <div className="flex-1 flex flex-col items-center justify-center gap-2 relative">
+        {/* Illegal move error toast */}
+        {illegalMoveError && (
+          <div
+            className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 px-4 py-2 rounded-lg bg-red-500/20 border border-red-500/50 text-red-300 text-sm animate-pulse"
+            style={{ pointerEvents: "none" }}
+          >
+            {t(`solo.illegalMove.${illegalMoveError}`)}
+          </div>
+        )}
+
         {timeControl && (
           <div className="w-full max-w-[min(100vw,80vh)]">
             <ChessClock
@@ -107,6 +120,8 @@ export default function SoloPage() {
           getLegalMoves={getLegalMovesForSquare}
           disabled={boardDisabled}
           hintArrow={coaching.hintMove}
+          onIllegalMove={handleIllegalMove}
+          getIllegalMoveReason={getIllegalMoveReason}
         />
 
         {timeControl && (

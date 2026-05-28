@@ -583,7 +583,15 @@
     "blackAi": "Noirs (IA)",
     "flip": "Inverser",
     "switchSides": "Changer de camp",
-    "hint": "Indice"
+    "hint": "Indice",
+    "illegalMove": {
+      "empty_square": "Aucune piece sur cette case",
+      "capture_own_piece": "Tu ne peux pas manger ta propre piece",
+      "pawn_backward": "Un pion ne peut avancer que vers l'avant",
+      "pawn_illegal_move": "Ce n'est pas un mouvement de pion valide",
+      "king_in_check": "Ton roi serait en echec",
+      "illegal_move": "Ce coup n'est pas autorise"
+    }
   },
   "theme": {
     "switchTo": "Passer au theme {theme}",

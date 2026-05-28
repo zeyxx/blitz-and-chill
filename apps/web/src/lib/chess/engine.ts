@@ -87,6 +87,68 @@ export class ChessEngine {
     }
   }
 
+  /** Get a reason why a move is illegal (for user feedback). */
+  getIllegalMoveReason(move: MoveData): string {
+    const board = this.chess.board();
+    const fromPiece = this.getSquarePiece(move.from);
+    const toPiece = this.getSquarePiece(move.to);
+
+    // No piece to move
+    if (!fromPiece) return "empty_square";
+
+    // Trying to capture own piece
+    if (toPiece && fromPiece.color === toPiece.color) return "capture_own_piece";
+
+    // Try the move and catch the specific error
+    try {
+      this.chess.move({ from: move.from, to: move.to, promotion: move.promotion });
+      this.chess.undo();
+      return "valid"; // Should not happen
+    } catch (err) {
+      const message = err instanceof Error ? err.message.toLowerCase() : "";
+
+      // Illegal move patterns based on chess.js error messages
+      if (message.includes("illegal")) {
+        // Check if it's a pawn direction issue
+        if (fromPiece.type === "p") {
+          const isWhite = fromPiece.color === "w";
+          const toRank = parseInt(move.to[1] ?? "0");
+          const fromRank = parseInt(move.from[1] ?? "0");
+          const moveDir = toRank - fromRank;
+          if ((isWhite && moveDir < 0) || (!isWhite && moveDir > 0)) {
+            return "pawn_backward";
+          }
+          return "pawn_illegal_move";
+        }
+
+        // General illegal move
+        return "illegal_move";
+      }
+
+      // Leaving king in check
+      if (message.includes("check")) return "king_in_check";
+
+      return "illegal_move";
+    }
+  }
+
+  /** Helper: get piece at square. */
+  private getSquarePiece(square: string): { type: string; color: "w" | "b" } | null {
+    const moves = this.chess.moves({ verbose: true });
+    for (const m of moves) {
+      if (m.from === square) {
+        return { type: m.piece, color: m.color };
+      }
+    }
+    // Check board directly
+    if (square.length < 2) return null;
+    const files = "abcdefgh";
+    const file = files.indexOf(square[0]!);
+    const rank = 8 - parseInt(square[1]!);
+    const sq = this.chess.board()[rank]?.[file];
+    return sq || null;
+  }
+
   /** Check if a move is a pawn promotion (using chess.js verbose moves). */
   isPromotion(move: MoveData): boolean {
     const moves = this.chess.moves({ square: move.from as Square, verbose: true });

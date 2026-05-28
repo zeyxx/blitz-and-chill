@@ -45,6 +45,10 @@ export function useChessGame() {
     return engineRef.current.isLegal(move);
   }, []);
 
+  const getIllegalMoveReason = useCallback((move: MoveData): string => {
+    return engineRef.current.getIllegalMoveReason(move);
+  }, []);
+
   const isPromotion = useCallback((move: MoveData): boolean => {
     return engineRef.current.isPromotion(move);
   }, []);
@@ -76,6 +80,7 @@ export function useChessGame() {
     getLegalMovesForSquare,
     isLegal,
     isPromotion,
+    getIllegalMoveReason,
     newGame,
     endGame,
   };

@@ -30,9 +30,10 @@ export function useSoloGame() {
   const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{ from: string; to: string } | null>(null);
   const [confirmingResign, setConfirmingResign] = useState(false);
+  const [illegalMoveError, setIllegalMoveError] = useState<string | null>(null);
 
   // Chess engine
-  const { makeMove: rawMakeMove, getLegalMovesForSquare, isPromotion, newGame, endGame } = useChessGame();
+  const { makeMove: rawMakeMove, getLegalMovesForSquare, isPromotion, getIllegalMoveReason, newGame, endGame } = useChessGame();
 
   // Game store
   const playerColor = useGameStore((s) => s.playerColor);
@@ -111,6 +112,15 @@ export function useSoloGame() {
       return makeMove(move);
     },
     [makeMove, isPromotion, autoQueen],
+  );
+
+  const handleIllegalMove = useCallback(
+    (reason: string) => {
+      setIllegalMoveError(reason);
+      // Clear error after 2 seconds
+      setTimeout(() => setIllegalMoveError(null), 2000);
+    },
+    [],
   );
 
   const handlePromotionSelect = useCallback(
@@ -219,6 +229,7 @@ export function useSoloGame() {
     isThinking,
     boardDisabled,
     clock,
+    illegalMoveError,
 
     // Coaching
     coaching,
@@ -235,9 +246,11 @@ export function useSoloGame() {
     handleResign,
     doResign,
     handleFlipBoard,
+    handleIllegalMove,
     setConfirmingResign,
     setShowGameOver,
     setPendingPromotion,
     getLegalMovesForSquare,
+    getIllegalMoveReason,
   };
 }
