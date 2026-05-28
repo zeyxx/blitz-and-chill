@@ -136,7 +136,7 @@ export default function SoloPage() {
           getLegalMoves={getLegalMovesForSquare}
           disabled={boardDisabled || isReplaying || isExploring}
           displayFen={isExploring ? exploreFen || undefined : isReplaying ? replayFen || undefined : undefined}
-          hintArrow={!isExploring && coaching.hintMove}
+          hintArrow={!isExploring ? coaching.hintMove : undefined}
           onIllegalMove={handleIllegalMove}
           getIllegalMoveReason={getIllegalMoveReason}
         />
