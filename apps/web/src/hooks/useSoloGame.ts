@@ -7,6 +7,7 @@ import { useClock } from "@/hooks/useClock";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { useCoaching } from "@/hooks/useCoaching";
 import { useMoveReplay } from "@/hooks/useMoveReplay";
+import { useMoveExplore } from "@/hooks/useMoveExplore";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
@@ -69,6 +70,9 @@ export function useSoloGame() {
 
   // Move replay
   const moveReplay = useMoveReplay(moves);
+
+  // Move exploration
+  const moveExplore = useMoveExplore();
 
   // Sound + Coaching
   useSoundEffects();
@@ -248,6 +252,9 @@ export function useSoloGame() {
 
     // Replay
     ...moveReplay,
+
+    // Explore
+    ...moveExplore,
 
     // Actions
     handleMove,

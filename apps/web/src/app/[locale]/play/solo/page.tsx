@@ -54,6 +54,14 @@ export default function SoloPage() {
     goToPreviousMove,
     goToNextMove,
     exitReplay,
+    isExploring,
+    exploreFen,
+    exploreMoveCount,
+    canUndo,
+    enterExplore,
+    exitExplore,
+    exploreMove,
+    undoExploreMove,
   } = useSoloGame();
 
   const { show: showSaveNudge, dismiss: dismissSaveNudge } = useSaveNudge();
@@ -124,11 +132,11 @@ export default function SoloPage() {
 
         <MoveTip />
         <ChessBoard
-          onMove={handleMove}
+          onMove={isExploring ? exploreMove : handleMove}
           getLegalMoves={getLegalMovesForSquare}
-          disabled={boardDisabled || isReplaying}
-          displayFen={isReplaying ? replayFen : undefined}
-          hintArrow={coaching.hintMove}
+          disabled={boardDisabled || isReplaying || isExploring}
+          displayFen={isExploring ? exploreFen : isReplaying ? replayFen : undefined}
+          hintArrow={!isExploring && coaching.hintMove}
           onIllegalMove={handleIllegalMove}
           getIllegalMoveReason={getIllegalMoveReason}
         />
@@ -169,11 +177,38 @@ export default function SoloPage() {
 
         <PersonalityCard source="local" variant="compact" />
 
+        {isExploring && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+            <p className="text-sm text-amber-100 mb-2">
+              {t("solo.exploreMode")} ({exploreMoveCount} {exploreMoveCount === 1 ? t("solo.move") : t("solo.moves")})
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                className="flex-1"
+                size="sm"
+                onClick={undoExploreMove}
+                disabled={!canUndo}
+              >
+                {t("solo.undoExplore")}
+              </Button>
+              <Button
+                variant="accent"
+                className="flex-1"
+                size="sm"
+                onClick={exitExplore}
+              >
+                {t("solo.exitExplore")}
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" onClick={handleNewGame}>
             {t("game.newGame")}
           </Button>
-          {coaching.coachingMode === "hints" && (
+          {coaching.coachingMode === "hints" && !isExploring && (
             <Button
               variant="accent"
               onClick={coaching.requestHint}
@@ -183,10 +218,15 @@ export default function SoloPage() {
               {coaching.isEvaluating ? "..." : t("solo.hint")}
             </Button>
           )}
+          {!isExploring && (
+            <Button variant="ghost" onClick={enterExplore} title={t("solo.exploreMoves")}>
+              {t("solo.explore")}
+            </Button>
+          )}
           <Button variant="ghost" onClick={handleFlipBoard} title={t("solo.switchSides")}>
             {t("solo.flip")}
           </Button>
-          <Button variant="danger" onClick={handleResign} disabled={isGameOver}>
+          <Button variant="danger" onClick={handleResign} disabled={isGameOver || isExploring}>
             {t("game.resign")}
           </Button>
         </div>

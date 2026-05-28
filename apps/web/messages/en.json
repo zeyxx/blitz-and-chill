@@ -594,6 +594,13 @@
     "flip": "Flip",
     "switchSides": "Switch sides",
     "hint": "Hint",
+    "explore": "Explore",
+    "exploreMoves": "Simulate moves without committing",
+    "exploreMode": "Exploring moves",
+    "undoExplore": "Undo",
+    "exitExplore": "Back",
+    "move": "move",
+    "moves": "moves",
     "illegalMove": {
       "empty_square": "No piece on this square",
       "capture_own_piece": "You can't capture your own piece",

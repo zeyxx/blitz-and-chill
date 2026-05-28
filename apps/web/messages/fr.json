@@ -593,6 +593,13 @@
     "flip": "Inverser",
     "switchSides": "Changer de camp",
     "hint": "Indice",
+    "explore": "Explorer",
+    "exploreMoves": "Simuler des coups sans engagement",
+    "exploreMode": "Exploration des coups",
+    "undoExplore": "Annuler",
+    "exitExplore": "Retour",
+    "move": "coup",
+    "moves": "coups",
     "illegalMove": {
       "empty_square": "Aucune piece sur cette case",
       "capture_own_piece": "Tu ne peux pas manger ta propre piece",
