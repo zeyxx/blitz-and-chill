@@ -1,0 +1,21 @@
+{
+  "buildCommand": "turbo build --filter=@blitzchill/web",
+  "framework": "nextjs",
+  "projectSettings": {
+    "rootDirectory": "apps/web"
+  },
+  "env": [
+    "NEXT_PUBLIC_SOCKET_URL",
+    "NEXT_PUBLIC_SOLANA_NETWORK",
+    "NEXT_PUBLIC_VERCEL_ENV"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "staging": true
+    }
+  },
+  "deployment": {
+    "regions": ["iad1"]
+  }
+}
