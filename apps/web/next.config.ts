@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   // Allow importing from monorepo packages
   transpilePackages: ["@blitzchill/shared", "@blitzchill/db"],
 
+  // Turbopack configuration for monorepo
+  turbopack: {
+    resolveAlias: {
+      "@blitzchill/shared": "../../../packages/shared",
+      "@blitzchill/db": "../../../packages/db",
+    },
+  },
+
   // Security + CORS isolation headers
   async headers() {
     return [
