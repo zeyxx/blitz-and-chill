@@ -1,7 +1,6 @@
 ﻿apps/socket-server
 apps/api
 docs
-packages
 .github
 **/*.md
 .git

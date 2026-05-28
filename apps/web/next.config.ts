@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
   // Turbopack configuration for monorepo
   turbopack: {
     resolveAlias: {
-      "@blitzchill/shared": "../../../packages/shared",
-      "@blitzchill/db": "../../../packages/db",
+      "@blitzchill/shared": "../../packages/shared",
+      "@blitzchill/db": "../../packages/db",
     },
   },
 
