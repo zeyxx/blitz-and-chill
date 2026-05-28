@@ -564,12 +564,16 @@
     "tcStandard": "Standard",
     "tcChill": "Chill",
     "tcLong": "Long",
-    "difficultyCalm": "Calm",
-    "difficultyCalmDesc": "Forgiving bot",
-    "difficultyStandard": "Standard",
-    "difficultyStandardDesc": "Club level",
-    "difficultyIntense": "Intense",
-    "difficultyIntenseDesc": "Sharp bot"
+    "difficultyBeginner": "Beginner",
+    "difficultyBeginnerDesc": "Learning mode (40% misplay)",
+    "difficultyEasy": "Easy",
+    "difficultyEasyDesc": "Friendly but plays well",
+    "difficultyCalm": "Intermediate",
+    "difficultyCalmDesc": "Club level",
+    "difficultyHard": "Hard",
+    "difficultyHardDesc": "Strong opponent",
+    "difficultyIntense": "Master",
+    "difficultyIntenseDesc": "Grandmaster strength"
   },
   "solo": {
     "title": "Play vs AI",

@@ -33,20 +33,20 @@ const TC_OPTIONS: TcOption[] = [
 
 type DifficultyOption = {
   value: number;
-  labelKey: "difficultyCalm" | "difficultyStandard" | "difficultyIntense";
+  labelKey: "difficultyBeginner" | "difficultyEasy" | "difficultyCalm" | "difficultyHard" | "difficultyIntense";
   descKey:
+    | "difficultyBeginnerDesc"
+    | "difficultyEasyDesc"
     | "difficultyCalmDesc"
-    | "difficultyStandardDesc"
+    | "difficultyHardDesc"
     | "difficultyIntenseDesc";
 };
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: 2, labelKey: "difficultyCalm", descKey: "difficultyCalmDesc" },
-  {
-    value: 5,
-    labelKey: "difficultyStandard",
-    descKey: "difficultyStandardDesc",
-  },
+  { value: 1, labelKey: "difficultyBeginner", descKey: "difficultyBeginnerDesc" },
+  { value: 3, labelKey: "difficultyEasy", descKey: "difficultyEasyDesc" },
+  { value: 5, labelKey: "difficultyCalm", descKey: "difficultyCalmDesc" },
+  { value: 7, labelKey: "difficultyHard", descKey: "difficultyHardDesc" },
   {
     value: 8,
     labelKey: "difficultyIntense",
@@ -65,7 +65,7 @@ const COLOR_OPTIONS: { value: ColorChoice; labelKey: "white" | "black" | "random
 export default function GameSetup({ onStart }: GameSetupProps) {
   const t = useTranslations("setup");
   const [selectedTC, setSelectedTC] = useState<TcKey>("blitz_5_3");
-  const [difficulty, setDifficulty] = useState(2);
+  const [difficulty, setDifficulty] = useState(3);
   const [colorChoice, setColorChoice] = useState<ColorChoice>("w");
 
   const handleStart = () => {

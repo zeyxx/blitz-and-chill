@@ -564,12 +564,16 @@
     "tcStandard": "Standard",
     "tcChill": "Posee",
     "tcLong": "Longue",
-    "difficultyCalm": "Calme",
-    "difficultyCalmDesc": "Bot indulgent",
-    "difficultyStandard": "Standard",
-    "difficultyStandardDesc": "Niveau intermediaire",
+    "difficultyBeginner": "Debutant",
+    "difficultyBeginnerDesc": "Mode apprentissage (40% erreurs)",
+    "difficultyEasy": "Facile",
+    "difficultyEasyDesc": "Amical mais competent",
+    "difficultyCalm": "Intermediaire",
+    "difficultyCalmDesc": "Niveau intermediaire",
+    "difficultyHard": "Difficile",
+    "difficultyHardDesc": "Adversaire redoutable",
     "difficultyIntense": "Corse",
-    "difficultyIntenseDesc": "Bot serre"
+    "difficultyIntenseDesc": "Force de Grand Maitre"
   },
   "solo": {
     "title": "Jouer vs IA",
