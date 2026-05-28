@@ -1,2 +1,15 @@
-.next
+﻿apps/socket-server
+apps/api
+docs
+packages
+.github
+**/*.md
+.git
+.gitignore
+.env.local
+.env.*.local
 node_modules
+.turbo
+dist
+.next
+*.log

@@ -1,0 +1,11 @@
+{
+  "remoteName": "origin",
+  "projects": [
+    {
+      "id": "prj_dkhtbGEUQgUho1rQOPHZWC0SQl74",
+      "name": "blitz-and-chill-web",
+      "directory": "apps/web",
+      "orgId": "team_DICl7YRVKpYJynF9nSi8ZQSo"
+    }
+  ]
+}
