@@ -14,6 +14,7 @@ interface ChessBoardProps {
   hintArrow?: { from: string; to: string } | null;
   onIllegalMove?: (reason: string) => void;
   getIllegalMoveReason?: (move: MoveData) => string;
+  displayFen?: string;
 }
 
 export default function ChessBoard({
@@ -23,8 +24,10 @@ export default function ChessBoard({
   hintArrow = null,
   onIllegalMove,
   getIllegalMoveReason,
+  displayFen,
 }: ChessBoardProps) {
-  const fen = useGameStore((s) => s.fen);
+  const storeFen = useGameStore((s) => s.fen);
+  const fen = displayFen ?? storeFen;
   const boardOrientation = useGameStore((s) => s.boardOrientation);
   const lastMove = useGameStore((s) => s.lastMove);
   const isCheck = useGameStore((s) => s.isCheck);

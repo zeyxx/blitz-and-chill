@@ -6,6 +6,7 @@ import { useStockfish } from "@/hooks/useStockfish";
 import { useClock } from "@/hooks/useClock";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { useCoaching } from "@/hooks/useCoaching";
+import { useMoveReplay } from "@/hooks/useMoveReplay";
 import { useGameStore } from "@/stores/game-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { useLocalGamesStore } from "@/lib/chess-personality/local-games/store";
@@ -65,6 +66,9 @@ export function useSoloGame() {
 
   // Local games store
   const recordGame = useLocalGamesStore((s) => s.recordGame);
+
+  // Move replay
+  const moveReplay = useMoveReplay(moves);
 
   // Sound + Coaching
   useSoundEffects();
@@ -135,6 +139,13 @@ export function useSoloGame() {
 
   // Stockfish AI
   useStockfish({ makeMove, enabled: gameStarted });
+
+  // Auto-exit replay when player makes a move
+  useEffect(() => {
+    if (moveReplay.isReplaying && moves.length > 0) {
+      moveReplay.exitReplay();
+    }
+  }, [moves.length]); // When moves change, exit replay
 
   // Clock timeout → game over
   useEffect(() => {
@@ -233,9 +244,10 @@ export function useSoloGame() {
 
     // Coaching
     coaching,
-
-    // Coaching
     coachingContext,
+
+    // Replay
+    ...moveReplay,
 
     // Actions
     handleMove,

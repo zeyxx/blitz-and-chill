@@ -46,6 +46,14 @@ export default function SoloPage() {
     setPendingPromotion,
     getLegalMovesForSquare,
     getIllegalMoveReason,
+    isReplaying,
+    replayFen,
+    replayIndex,
+    canGoBack,
+    canGoForward,
+    goToPreviousMove,
+    goToNextMove,
+    exitReplay,
   } = useSoloGame();
 
   const { show: showSaveNudge, dismiss: dismissSaveNudge } = useSaveNudge();
@@ -118,7 +126,8 @@ export default function SoloPage() {
         <ChessBoard
           onMove={handleMove}
           getLegalMoves={getLegalMovesForSquare}
-          disabled={boardDisabled}
+          disabled={boardDisabled || isReplaying}
+          displayFen={isReplaying ? replayFen : undefined}
           hintArrow={coaching.hintMove}
           onIllegalMove={handleIllegalMove}
           getIllegalMoveReason={getIllegalMoveReason}
@@ -146,7 +155,16 @@ export default function SoloPage() {
 
         <div className="bg-card rounded-xl p-4 border border-card-border flex-1 min-h-0 flex flex-col">
           <h3 className="text-sm font-medium text-muted mb-2 shrink-0">{t("game.moves")}</h3>
-          <MoveHistory classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined} />
+          <MoveHistory
+            classifications={coaching.coachingMode !== "off" ? coaching.classifications : undefined}
+            isReplaying={isReplaying}
+            replayIndex={replayIndex}
+            canGoBack={canGoBack}
+            canGoForward={canGoForward}
+            onPrevious={goToPreviousMove}
+            onNext={goToNextMove}
+            onExit={exitReplay}
+          />
         </div>
 
         <PersonalityCard source="local" variant="compact" />
