@@ -31,6 +31,7 @@ function getRandomMove(fen: string): MoveData | null {
 export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) {
   const isInitialized = useRef(false);
   const initFailed = useRef(false);
+  const makeMoveRef = useRef(makeMove);
 
   const fen = useGameStore((s) => s.fen);
   const turn = useGameStore((s) => s.turn);
@@ -39,6 +40,11 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
   const stockfishLevel = useGameStore((s) => s.stockfishLevel);
   const mode = useGameStore((s) => s.mode);
   const setThinking = useGameStore((s) => s.setThinking);
+
+  // Keep ref in sync with latest makeMove to avoid dependency churn
+  useEffect(() => {
+    makeMoveRef.current = makeMove;
+  }, [makeMove]);
 
   // Init shared Stockfish pool on mount
   useEffect(() => {
@@ -88,7 +94,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       setTimeout(() => {
         if (cancelled) return;
         const randomMove = getRandomMove(fen);
-        if (randomMove) makeMove(randomMove);
+        if (randomMove) makeMoveRef.current(randomMove);
         setThinking(false);
       }, 300);
       return () => { cancelled = true; };
@@ -103,7 +109,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       setTimeout(() => {
         if (cancelled) return;
         const randomMove = getRandomMove(fen);
-        if (randomMove) makeMove(randomMove);
+        if (randomMove) makeMoveRef.current(randomMove);
         setThinking(false);
       }, 300 + Math.random() * 400);
       return () => { cancelled = true; };
@@ -118,7 +124,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
         const to = bestMove.slice(2, 4);
         const promotion = bestMove.length > 4 ? (bestMove[4] as "q" | "r" | "b" | "n") : undefined;
 
-        makeMove({ from, to, promotion });
+        makeMoveRef.current({ from, to, promotion });
         setThinking(false);
       })
       .catch((err) => {
@@ -128,7 +134,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
         // Fallback: play a random legal move
         const randomMove = getRandomMove(fen);
         if (randomMove) {
-          makeMove(randomMove);
+          makeMoveRef.current(randomMove);
         }
         setThinking(false);
       });
@@ -138,7 +144,7 @@ export function useStockfish({ makeMove, enabled = true }: UseStockfishOptions) 
       pool.stop();
       setThinking(false);
     };
-  }, [fen, turn, playerColor, isGameOver, mode, makeMove, setThinking, enabled]);
+  }, [fen, turn, playerColor, isGameOver, mode, setThinking, enabled]);
 
   const stopThinking = useCallback(() => {
     getStockfishPool().stop();

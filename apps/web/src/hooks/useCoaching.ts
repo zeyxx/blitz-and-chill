@@ -76,11 +76,12 @@ export function useCoaching() {
 
     setIsEvaluating(true);
 
-    // Evaluate sequentially via shared pool queue
-    pool.evaluate(fenBefore, 12)
+    // Evaluate sequentially via shared pool queue (reduced depth for mobile performance)
+    const depth = 10; // Reduced from 12 for faster mobile feedback
+    pool.evaluate(fenBefore, depth)
       .then((evalBefore) => {
         if (cancelled) return Promise.reject(new Error("cancelled"));
-        return pool.evaluate(fenAfter, 12).then((evalAfter) => ({ evalBefore, evalAfter }));
+        return pool.evaluate(fenAfter, depth).then((evalAfter) => ({ evalBefore, evalAfter }));
       })
       .then(({ evalBefore, evalAfter }) => {
         if (cancelled) return;
