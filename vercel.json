@@ -1,7 +1,3 @@
 {
-  "rootDirectory": "apps/web",
-  "framework": "nextjs",
-  "nodeVersion": "24.x",
-  "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  "rootDirectory": "apps/web"
 }

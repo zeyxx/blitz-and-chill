@@ -4,14 +4,6 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  // Disable Turbopack on Vercel to avoid Tailwind 4 native binary cascade.
-  // Local dev: next dev --turbopack (fast)
-  // Vercel/build: SWC bundler (no native binary issues with Tailwind 4)
-  experimental:
-    process.env.VERCEL === "1"
-      ? { turbopack: false }
-      : {},
-
   // Allow importing from monorepo packages
   transpilePackages: ["@blitzchill/shared", "@blitzchill/db"],
 
