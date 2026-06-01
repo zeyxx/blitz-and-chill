@@ -25,6 +25,7 @@ import {
 import { walletAdapterIdentity } from "@metaplex-foundation/umi-signer-wallet-adapters";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
 import type { MintPermit } from "./permit-signer";
+import { buildOnChainAttributes } from "./card-attributes";
 
 export interface MintTxResult {
   /** base58 transaction signature, suitable for explorer URLs. */
@@ -114,19 +115,7 @@ export async function mintCorePersonalityCard(args: {
       plugins: [
         {
           type: "Attributes",
-          attributeList: [
-            { key: "archetype", value: permit.archetype.id },
-            {
-              key: "confidence",
-              value: permit.confidence.toFixed(3),
-            },
-            { key: "issuer", value: permit.issuer },
-            { key: "permit_sig", value: permitSignatureBase58 },
-            {
-              key: "issued_at",
-              value: String(permit.issuedAt),
-            },
-          ],
+          attributeList: buildOnChainAttributes(permit, permitSignatureBase58),
         },
         {
           type: "PermanentFreezeDelegate",

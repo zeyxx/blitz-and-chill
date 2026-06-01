@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildMetadata } from "@/lib/mint-permit/metadata";
+import { buildMetadata, sampleAdequacyBucket } from "@/lib/mint-permit/metadata";
 import type { PersonalityResult } from "@blitzchill/shared";
 
 const personality: PersonalityResult = {
@@ -21,6 +21,24 @@ const personality: PersonalityResult = {
   confidence: 0.7,
 };
 
+describe("sampleAdequacyBucket", () => {
+  // Buckets mirror the existing confidence tiers reprojected onto games-played:
+  // <0.6 (sketch), 0.6-0.9 (revealed), >=0.9 (affirmed). With the legacy
+  // confidence formula those tiers fall at 5 games (0.618) and 11 games (~0.918).
+  it("returns 'sketch' below the 5-game floor", () => {
+    expect(sampleAdequacyBucket(0)).toBe("sketch");
+    expect(sampleAdequacyBucket(4)).toBe("sketch");
+  });
+  it("returns 'revealed' from 5 to 10 games", () => {
+    expect(sampleAdequacyBucket(5)).toBe("revealed");
+    expect(sampleAdequacyBucket(10)).toBe("revealed");
+  });
+  it("returns 'affirmed' from 11 games up", () => {
+    expect(sampleAdequacyBucket(11)).toBe("affirmed");
+    expect(sampleAdequacyBucket(250)).toBe("affirmed");
+  });
+});
+
 describe("buildMetadata", () => {
   it("produces a Metaplex-shaped metadata object", () => {
     const md = buildMetadata({
@@ -36,8 +54,7 @@ describe("buildMetadata", () => {
   });
 
   // C1 (privacy): the immutable, public Arweave document must not carry a
-  // wallet-keyed behavioral fingerprint. The asset pubkey already binds the
-  // owner, so the wallet is both redundant and re-identifying.
+  // wallet-keyed behavioral fingerprint. The asset pubkey already binds the owner.
   it("does not leak the wallet anywhere in the metadata", () => {
     const md = buildMetadata({
       wallet: "SECRETWALLETDONOTLEAK1111111111111",
@@ -47,8 +64,7 @@ describe("buildMetadata", () => {
     expect(JSON.stringify(md)).not.toContain("SECRETWALLETDONOTLEAK");
   });
 
-  // C1 (privacy): raw behavioral signal values (a Sweeney-style quasi-identifier)
-  // must not be published on an immutable public chain.
+  // C1 (privacy): raw behavioral signal values must not be published.
   it("does not leak raw behavioral signals as attributes", () => {
     const md = buildMetadata({
       wallet: "11111111111111111111111111111111",
@@ -63,8 +79,33 @@ describe("buildMetadata", () => {
     ).toBe(false);
   });
 
-  // C1 (FIDELITY): the card is a cosmetic style snapshot, not a "cognitive
-  // attestation" — the description must not imply verification it does not have.
+  // C2 (FIDELITY): the misleading "Confidence" float (sample-adequacy dressed as
+  // a score) is replaced by an honest "Sample Adequacy" enum; raw games count is
+  // not published either.
+  it("exposes sample adequacy as an enum, not a confidence float", () => {
+    const md = buildMetadata({
+      wallet: "11111111111111111111111111111111",
+      personality,
+      imageUrl: "https://example.com/img.png",
+    });
+    const traitTypes = md.attributes.map((a) => a.trait_type);
+    expect(traitTypes).not.toContain("Confidence");
+    expect(traitTypes).not.toContain("Games Analyzed");
+    const adequacy = md.attributes.find((a) => a.trait_type === "Sample Adequacy");
+    expect(adequacy?.value).toBe("revealed"); // 7 games
+  });
+
+  // C2: schema version lets readers distinguish v1 (legacy float) from v2 cards.
+  it("carries a card schema version", () => {
+    const md = buildMetadata({
+      wallet: "11111111111111111111111111111111",
+      personality,
+      imageUrl: "https://example.com/img.png",
+    });
+    const schema = md.attributes.find((a) => a.trait_type === "Schema Version");
+    expect(schema?.value).toBe("card/v2");
+  });
+
   it("describes the card as a cosmetic style snapshot, not a cognitive attestation", () => {
     const md = buildMetadata({
       wallet: "11111111111111111111111111111111",
