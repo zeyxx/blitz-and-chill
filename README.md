@@ -74,6 +74,6 @@ npm test           # Run all tests (775+)
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+Apache 2.0 — see [LICENSE](LICENSE)
 
-Stockfish engine: [GPLv3](apps/web/public/stockfish/COPYING) — source: [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js)
+**Stockfish engine:** [GPLv3](apps/web/public/stockfish/COPYING) — source: [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js)
