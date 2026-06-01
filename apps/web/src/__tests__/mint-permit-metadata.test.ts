@@ -33,19 +33,46 @@ describe("buildMetadata", () => {
     expect(md.image).toBe("https://example.com/img.png");
     const archAttr = md.attributes.find((a) => a.trait_type === "Archetype");
     expect(archAttr?.value).toBe("Le Sniper");
-    const confAttr = md.attributes.find((a) => a.trait_type === "Confidence");
-    expect(confAttr?.value).toBe("0.70");
-    const gamesAttr = md.attributes.find((a) => a.trait_type === "Games Analyzed");
-    expect(gamesAttr?.value).toBe(7);
   });
 
-  it("includes wallet in properties for traceability", () => {
+  // C1 (privacy): the immutable, public Arweave document must not carry a
+  // wallet-keyed behavioral fingerprint. The asset pubkey already binds the
+  // owner, so the wallet is both redundant and re-identifying.
+  it("does not leak the wallet anywhere in the metadata", () => {
+    const md = buildMetadata({
+      wallet: "SECRETWALLETDONOTLEAK1111111111111",
+      personality,
+      imageUrl: "https://example.com/img.png",
+    });
+    expect(JSON.stringify(md)).not.toContain("SECRETWALLETDONOTLEAK");
+  });
+
+  // C1 (privacy): raw behavioral signal values (a Sweeney-style quasi-identifier)
+  // must not be published on an immutable public chain.
+  it("does not leak raw behavioral signals as attributes", () => {
     const md = buildMetadata({
       wallet: "11111111111111111111111111111111",
       personality,
       imageUrl: "https://example.com/img.png",
     });
-    expect(md.properties?.wallet).toBe("11111111111111111111111111111111");
+    const traitTypes = md.attributes.map((a) => a.trait_type);
+    expect(traitTypes).not.toContain("Avg Time (ms)");
+    expect(traitTypes).not.toContain("Aggression");
+    expect(
+      traitTypes.some((t) => /time|aggression|variance|resign|opening/i.test(t)),
+    ).toBe(false);
+  });
+
+  // C1 (FIDELITY): the card is a cosmetic style snapshot, not a "cognitive
+  // attestation" — the description must not imply verification it does not have.
+  it("describes the card as a cosmetic style snapshot, not a cognitive attestation", () => {
+    const md = buildMetadata({
+      wallet: "11111111111111111111111111111111",
+      personality,
+      imageUrl: "https://example.com/img.png",
+    });
+    expect(md.description).toContain("Strike when ready");
+    expect(md.description).not.toMatch(/attestation/i);
   });
 
   it("strips trailing period from tagline so description has no '..' artefact", () => {
@@ -59,8 +86,6 @@ describe("buildMetadata", () => {
       imageUrl: "https://example.com/img.png",
     });
     expect(md.description).not.toContain("..");
-    expect(md.description).toBe(
-      "Tu n'analyses pas. Tu ressens. Cognitive attestation issued by Blitz & Chill.",
-    );
+    expect(md.description).toContain("Tu n'analyses pas. Tu ressens");
   });
 });
