@@ -19,11 +19,10 @@ export function useMoveReplay(moves: MoveRecord[]) {
     for (let i = 0; i <= replayIndex && i < moves.length; i++) {
       const move = moves[i]!;
       try {
-        chess.move({
-          from: move.from,
-          to: move.to,
-          promotion: move.promotion,
-        });
+        // Replay by SAN: chess.js reconstructs promotions, castling and
+        // captures from the canonical SAN. MoveRecord carries no promotion
+        // piece, so replaying via {from,to} would throw on any promotion.
+        chess.move(move.san);
       } catch {
         return null;
       }
