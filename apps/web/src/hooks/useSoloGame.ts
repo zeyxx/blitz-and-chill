@@ -39,6 +39,7 @@ export function useSoloGame() {
 
   // Game store
   const playerColor = useGameStore((s) => s.playerColor);
+  const recordIllegalMove = useGameStore((s) => s.recordIllegalMove);
   const isGameOver = useGameStore((s) => s.isGameOver);
   const isThinking = useGameStore((s) => s.isThinking);
   const turn = useGameStore((s) => s.turn);
@@ -92,6 +93,15 @@ export function useSoloGame() {
   })();
 
   // Move with clock integration
+  const handleIllegalMove = useCallback(
+    (reason: string) => {
+      setIllegalMoveError(reason);
+      // Clear error after 2 seconds
+      setTimeout(() => setIllegalMoveError(null), 2000);
+    },
+    [],
+  );
+
   const makeMove = useCallback(
     (move: MoveData): boolean => {
       const success = rawMakeMove(move);
@@ -108,27 +118,35 @@ export function useSoloGame() {
     [rawMakeMove, timeControl, clock, turn],
   );
 
+  // Commit a move expected to be playable now. A rejection here is a GENUINE
+  // illegal attempt (never a pending promotion — that path returns early in
+  // handleMove): record it (POH C6, log-only) and surface the explanatory
+  // reason. Fires for both click and drag, since both enter via handleMove.
+  const finishMove = useCallback(
+    (move: MoveData): boolean => {
+      const success = makeMove(move);
+      if (!success) {
+        recordIllegalMove();
+        handleIllegalMove(getIllegalMoveReason(move));
+      }
+      return success;
+    },
+    [makeMove, recordIllegalMove, handleIllegalMove, getIllegalMoveReason],
+  );
+
   // Move handler with promotion detection
   const handleMove = useCallback(
     (move: MoveData): boolean => {
-      if (move.promotion) return makeMove(move);
+      if (move.promotion) return finishMove(move);
       if (isPromotion(move)) {
-        if (autoQueen) return makeMove({ ...move, promotion: "q" });
+        if (autoQueen) return finishMove({ ...move, promotion: "q" });
+        // Legal move pending a promotion choice — open the dialog, not illegal.
         setPendingPromotion({ from: move.from, to: move.to });
         return false;
       }
-      return makeMove(move);
+      return finishMove(move);
     },
-    [makeMove, isPromotion, autoQueen],
-  );
-
-  const handleIllegalMove = useCallback(
-    (reason: string) => {
-      setIllegalMoveError(reason);
-      // Clear error after 2 seconds
-      setTimeout(() => setIllegalMoveError(null), 2000);
-    },
-    [],
+    [finishMove, isPromotion, autoQueen],
   );
 
   const handlePromotionSelect = useCallback(

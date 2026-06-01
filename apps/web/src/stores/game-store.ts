@@ -23,6 +23,11 @@ interface GameSlice {
   moves: MoveRecord[];
   captured: CapturedPieces;
 
+  // Behavioral telemetry (POH C6) — count of illegal move attempts this game.
+  // Log-only: a beginner-onboarding UX signal + a weak humanity tell (engines
+  // never attempt illegal moves). Never gates, never uploaded.
+  illegalMoveAttempts: number;
+
   // UI state
   boardOrientation: "white" | "black";
   isThinking: boolean; // Stockfish computing
@@ -48,6 +53,7 @@ interface GameSlice {
   setShowGameOver: (show: boolean) => void;
   setSelectedSquare: (square: string | null) => void;
   setBoardOrientation: (orientation: "white" | "black") => void;
+  recordIllegalMove: () => void;
   resetGame: () => void;
 }
 
@@ -71,6 +77,7 @@ export const useGameStore = create<GameSlice>((set) => ({
   // History
   moves: [],
   captured: { w: [], b: [] },
+  illegalMoveAttempts: 0,
 
   // UI
   boardOrientation: "white",
@@ -93,6 +100,8 @@ export const useGameStore = create<GameSlice>((set) => ({
   setShowGameOver: (show) => set({ showGameOver: show }),
   setSelectedSquare: (square) => set({ selectedSquare: square }),
   setBoardOrientation: (orientation) => set({ boardOrientation: orientation }),
+  recordIllegalMove: () =>
+    set((s) => ({ illegalMoveAttempts: s.illegalMoveAttempts + 1 })),
   resetGame: () =>
     set({
       fen: INITIAL_FEN,
@@ -104,6 +113,7 @@ export const useGameStore = create<GameSlice>((set) => ({
       lastMove: null,
       moves: [],
       captured: { w: [], b: [] },
+      illegalMoveAttempts: 0,
       isThinking: false,
       showGameOver: false,
       selectedSquare: null,

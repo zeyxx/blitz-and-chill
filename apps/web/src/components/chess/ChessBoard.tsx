@@ -12,8 +12,6 @@ interface ChessBoardProps {
   getLegalMoves: (square: string) => string[];
   disabled?: boolean;
   hintArrow?: { from: string; to: string } | null;
-  onIllegalMove?: (reason: string) => void;
-  getIllegalMoveReason?: (move: MoveData) => string;
   displayFen?: string;
 }
 
@@ -22,8 +20,6 @@ export default function ChessBoard({
   getLegalMoves,
   disabled = false,
   hintArrow = null,
-  onIllegalMove,
-  getIllegalMoveReason,
   displayFen,
 }: ChessBoardProps) {
   const storeFen = useGameStore((s) => s.fen);
@@ -137,13 +133,11 @@ export default function ChessBoard({
             setLegalTargets(moves);
             return;
           }
-          // Illegal move — shake
+          // Illegal move — shake. The explanatory notification + the
+          // illegalMoveAttempts counter are handled upstream in the move handler
+          // (useSoloGame.finishMove), covering both click and drag.
           if (legalTargets.includes(square)) {
             triggerShake();
-            if (getIllegalMoveReason) {
-              const reason = getIllegalMoveReason(moveAttempt);
-              onIllegalMove?.(reason);
-            }
           }
         }
         setSelectedSquare(null);
