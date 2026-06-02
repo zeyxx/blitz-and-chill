@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { createHmac } from "node:crypto";
 
 export const runtime = "nodejs";
 
@@ -11,8 +12,24 @@ import { gateClassify } from "@/lib/mint-permit/classifier-gate";
 import { signPermit } from "@/lib/mint-permit/permit-signer";
 import { getArweaveUploader } from "@/lib/mint-permit/arweave-uploader";
 import { buildMetadata } from "@/lib/mint-permit/metadata";
+import { prisma } from "@blitzchill/db";
 import type { MintPermitClaim } from "@/lib/mint-permit/canonical-message";
 import type { PlayerSignals } from "@blitzchill/shared";
+
+// HMAC-SHA256 with server-side pepper — raw SHA256 of IPv4 is brute-forceable
+// (4B possibilities, rainbow tables exist). Pepper makes inversion infeasible
+// without the key. Pepper is required in production; dev falls back to a fixed
+// placeholder that makes the hash useless for tracking but keeps the schema intact.
+const IP_PEPPER = process.env.IP_HASH_PEPPER;
+if (!IP_PEPPER && process.env.NODE_ENV === "production") {
+  throw new Error("IP_HASH_PEPPER env var required in production");
+}
+
+function hashIp(ip: string): string {
+  return createHmac("sha256", IP_PEPPER ?? "dev-placeholder")
+    .update(ip)
+    .digest("hex");
+}
 
 const MAX_CLAIM_TTL_MS = 10 * 60_000;
 
@@ -93,6 +110,12 @@ export async function POST(request: NextRequest) {
 
   const gate = gateClassify(claim.signals);
   if (!gate.ok) {
+    // Fire-and-forget: log rejected attempt as labeled training data (K15 glaive).
+    prisma.mintPermitRejection.create({
+      data: { reason: gate.reason, signals: { ...claim.signals }, ipHash: hashIp(ip) },
+    }).catch((err: unknown) => {
+      console.error("[mint-permit] rejection log failed:", err);
+    });
     return NextResponse.json({ error: gate.reason }, { status: 422 });
   }
 
