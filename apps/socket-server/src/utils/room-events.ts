@@ -7,6 +7,7 @@ import type {
 } from "@blitzchill/shared";
 import { calculateGlicko2 } from "@blitzchill/shared";
 import type { GameRoom } from "../game/GameRoom.js";
+import { observeGameEnd } from "../services/cynic.js";
 import { archiveGame, updateRatings } from "../services/persistence.js";
 import { log } from "./logger.js";
 
@@ -77,6 +78,7 @@ export function wireRoomEvents(io: TypedServer, room: GameRoom): void {
     // Fire-and-forget: persist game + update ratings (1 retry after 2s)
     withRetry(() => archiveGame(room), "archiveGame");
     withRetry(() => updateRatings(room), "updateRatings");
+    observeGameEnd(room).catch(err => log.error("cynic", "Bridge failed", err));
   };
 
   room.onDrawOffered = (from) => {
