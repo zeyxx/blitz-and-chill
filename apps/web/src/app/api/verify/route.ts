@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
 import { prisma } from "@blitzchill/db";
 
+import { observe } from "@/lib/cynic";
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
   const rl = await checkRateLimit(ip);
@@ -50,6 +51,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    observe({ tool: "verify_check", target: "external_integration", context: `Check for ${wallet}`, value: { wallet, found: !!card }, tags: ["cultscreener-hit"] });
     if (!card) {
       return NextResponse.json({
         verified: false,

@@ -12,6 +12,7 @@ import { signPermit } from "@/lib/mint-permit/permit-signer";
 import { getArweaveUploader } from "@/lib/mint-permit/arweave-uploader";
 import { buildMetadata } from "@/lib/mint-permit/metadata";
 import type { MintPermitClaim } from "@/lib/mint-permit/canonical-message";
+import { observe } from "@/lib/cynic";
 import type { PlayerSignals } from "@blitzchill/shared";
 
 const MAX_CLAIM_TTL_MS = 10 * 60_000;
@@ -56,11 +57,13 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const parsed = body as { claim?: unknown; signatureBase58?: unknown };
   if (!isMintPermitClaim(parsed.claim) || typeof parsed.signatureBase58 !== "string") {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Malformed body" }, { status: 400 });
   }
 
@@ -68,18 +71,22 @@ export async function POST(request: NextRequest) {
   const signatureBase58 = parsed.signatureBase58;
 
   if (Date.now() > claim.exp) {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Claim expired" }, { status: 400 });
   }
 
   if (claim.exp - Date.now() > MAX_CLAIM_TTL_MS) {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Claim expiration too far in future" }, { status: 400 });
   }
 
   if (!(await getNonceStore().consume(claim.nonce))) {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Invalid or expired nonce" }, { status: 400 });
   }
 
   if (!verifyWalletSignature({ claim, signatureBase58 })) {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
@@ -93,6 +100,7 @@ export async function POST(request: NextRequest) {
 
   const gate = gateClassify(claim.signals);
   if (!gate.ok) {
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: gate.reason }, { status: 422 });
   }
 
@@ -107,6 +115,7 @@ export async function POST(request: NextRequest) {
     uri = await getArweaveUploader().uploadJson(metadata);
   } catch (err) {
     console.error("[mint-permit] Arweave upload failed:", err);
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
     return NextResponse.json({ error: "Upload failed" }, { status: 502 });
   }
 
@@ -117,6 +126,7 @@ export async function POST(request: NextRequest) {
     issuedAt: Date.now(),
   });
 
+  observe({ tool: "mint_permit_success", status: "success", context: "Permit issued", value: { wallet: claim.wallet, uri }, tags: ["permit-issued"] });
   return NextResponse.json({
     permit: signed.permit,
     signatureBase58: signed.signatureBase58,
