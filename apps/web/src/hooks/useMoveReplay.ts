@@ -19,11 +19,7 @@ export function useMoveReplay(moves: MoveRecord[]) {
     for (let i = 0; i <= replayIndex && i < moves.length; i++) {
       const move = moves[i]!;
       try {
-        chess.move({
-          from: move.from,
-          to: move.to,
-          promotion: move.promotion,
-        });
+        chess.move(move.san);
       } catch {
         return null;
       }
